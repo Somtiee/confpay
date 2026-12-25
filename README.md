@@ -34,11 +34,6 @@ Open http://localhost:3000. Every variable may stay empty; sign-in is then unava
    URLs, and the same path on your deployed address.
 5. Open `/register` to create an account and an organisation.
 
-### Add the logo
-
-Put the official files at `public/brand/confpay-light.webp` (black, for light backgrounds) and
-`public/brand/confpay-dark.webp` (white, for dark backgrounds), then restart.
-
 ## Commands
 
 | Command                    | What it does                                                        |

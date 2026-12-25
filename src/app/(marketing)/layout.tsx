@@ -26,8 +26,8 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       <footer className="border-t bg-subtle">
         <div className="container-page flex flex-col gap-8 py-12 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <Logo />
-            <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+            <Logo size="lg" />
+            <p className="mt-5 max-w-sm text-sm text-muted-foreground">
               Runs on BNB Smart Chain testnet and has not been audited. Test tokens have no value.
             </p>
           </div>

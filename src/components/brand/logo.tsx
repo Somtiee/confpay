@@ -1,36 +1,30 @@
+import Image from "next/image";
 import Link from "next/link";
-import { hasLogo } from "@/env/client";
 import { cn } from "@/lib/utils";
 
+/** Both files are the same size. See public/brand/README.md. */
+const file = { width: 414, height: 378, unoptimized: true };
+
 /**
- * The official logo, black or white to suit the theme around it. The files are supplied, never
- * redrawn; until they are in public/brand the name is set as plain text.
+ * The official logo, black or white to suit the theme around it. Images load lazily, so browsers
+ * fetch only the one that is displayed.
  */
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, size = "md" }: { className?: string; size?: "md" | "lg" }) {
+  const imageStyles = size === "lg" ? "h-20 w-auto" : "h-12 w-auto";
   return (
-    <Link href="/" className={cn("inline-flex min-h-11 shrink-0 items-center", className)}>
-      {hasLogo ? (
-        <>
-          {/* Lazy, so browsers fetch only the variant that is displayed. next/image would need
-              the files' dimensions, and they are already optimised. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/confpay-light.webp"
-            alt="CONFPAY"
-            loading="lazy"
-            className="h-7 w-auto dark:hidden"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/confpay-dark.webp"
-            alt="CONFPAY"
-            loading="lazy"
-            className="hidden h-7 w-auto dark:block"
-          />
-        </>
-      ) : (
-        <span className="font-display text-lg font-semibold">CONFPAY</span>
-      )}
+    <Link href="/" className={cn("inline-flex shrink-0 items-center", className)}>
+      <Image
+        src="/brand/confpay-light.png"
+        {...file}
+        alt="CONFPAY"
+        className={cn(imageStyles, "dark:hidden")}
+      />
+      <Image
+        src="/brand/confpay-dark.png"
+        {...file}
+        alt="CONFPAY"
+        className={cn(imageStyles, "hidden dark:block")}
+      />
     </Link>
   );
 }

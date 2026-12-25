@@ -46,7 +46,7 @@ Tokens live in `src/app/globals.css`; components never use raw colours or fonts.
   someone picks a theme, which sets `data-theme` on `<html>` before first paint. The same attribute
   on any element gives that part of the page a theme of its own.
 - **Logo.** `Logo` shows the black or white file from `public/brand` to suit the theme around it. The
-  files are supplied, never redrawn. Until both exist, the name is set as text.
+  files are supplied, never redrawn.
 - **Colour.** Charcoal on warm white, white on obsidian, one blue. Blue marks the main action, the
   current place and progress. Green, amber and red mean paid, needs attention and failed, always with
   an icon and a word. Chart colours were checked for colour-blind separation on both surfaces.

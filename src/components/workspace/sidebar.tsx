@@ -35,7 +35,7 @@ export function Sidebar({
         collapsed ? "w-16.5" : "w-64",
       )}
     >
-      <div className="flex h-11 items-center justify-between">
+      <div className="flex min-h-11 items-center justify-between">
         {collapsed ? null : <Logo className="animate-fade-in px-3" />}
         <Button
           variant="ghost"

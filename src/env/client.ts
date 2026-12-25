@@ -16,6 +16,3 @@ export const supabaseConfig =
         publishableKey: clientEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       }
     : null;
-
-/** Whether both files in public/brand existed when the app started. See next.config.ts. */
-export const hasLogo = process.env.NEXT_PUBLIC_HAS_LOGO === "1";
