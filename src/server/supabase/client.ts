@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseConfig } from "@/env/client";
 import type { Database } from "./database.types";
+import { sessionCookieOptions } from "./session-cookies";
 
 /**
  * Supabase client acting as the signed-in person, so row level security applies to every query.
@@ -19,7 +20,7 @@ export async function createSupabaseClient() {
       setAll: (cookiesToSet) => {
         try {
           for (const { name, value, options } of cookiesToSet) {
-            cookieStore.set(name, value, options);
+            cookieStore.set(name, value, sessionCookieOptions(options));
           }
         } catch {
           // Server Components cannot write cookies. src/proxy.ts has already refreshed the session.
@@ -27,4 +28,11 @@ export async function createSupabaseClient() {
       },
     },
   });
+}
+
+/** For server actions, where a missing configuration is an error to report rather than a state. */
+export async function requireSupabase() {
+  const supabase = await createSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured");
+  return supabase;
 }

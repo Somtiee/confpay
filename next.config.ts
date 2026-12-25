@@ -12,7 +12,11 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
-  redirects: async () => [{ source: "/features", destination: "/product", permanent: true }],
+  redirects: async () => [
+    { source: "/features", destination: "/product", permanent: true },
+    { source: "/app/employer", destination: "/app/employer/overview", permanent: false },
+    { source: "/app/employee", destination: "/app/employee/overview", permanent: false },
+  ],
 };
 
 export default nextConfig;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId } from "react";
 import { Tooltip } from "@/components/ui/tooltip";
-import { type AppModule, modulesByWorkspace, sharedModules } from "@/config/modules";
+import { type AppModule, isActive, modulesByWorkspace } from "@/config/modules";
 import { cn } from "@/lib/utils";
 
 export function NavLinks({
@@ -23,8 +23,9 @@ export function NavLinks({
 
   const renderLinks = (modules: AppModule[]) => (
     <ul className="space-y-0.5">
-      {modules.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href;
+      {modules.map((module) => {
+        const { href, label, icon: Icon } = module;
+        const active = isActive(pathname, module);
         const link = (
           <Link
             href={href}
@@ -66,8 +67,8 @@ export function NavLinks({
 
   return (
     <nav aria-label="Workspace" className="space-y-3">
-      {renderLinks(modulesByWorkspace[workspace])}
-      <div className="border-t pt-3">{renderLinks(Object.values(sharedModules))}</div>
+      {renderLinks(modulesByWorkspace[workspace].main)}
+      <div className="border-t pt-3">{renderLinks(modulesByWorkspace[workspace].support)}</div>
     </nav>
   );
 }

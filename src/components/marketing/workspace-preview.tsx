@@ -6,7 +6,7 @@ import { ConfidentialAmount } from "@/components/product/confidential-amount";
 import { PaymentsTable } from "@/components/product/payments-table";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { TabsContent, Tabs } from "@/components/ui/tabs";
-import { employerModules } from "@/config/modules";
+import { employerModules, modulesByWorkspace } from "@/config/modules";
 import { cn } from "@/lib/utils";
 import { PayrollChart } from "./payroll-chart";
 import { PreviewFrame } from "./preview-frame";
@@ -57,12 +57,13 @@ export function WorkspacePreview() {
             className="hidden w-56 shrink-0 space-y-0.5 border-r bg-subtle p-3 text-sm text-muted-foreground lg:block"
           >
             <li className="px-3 pt-2 pb-4 font-medium text-foreground">Sample Studio</li>
-            {Object.values(employerModules).map(({ label, icon: Icon, href }) => (
+            {modulesByWorkspace.employer.main.map(({ label, icon: Icon, href }) => (
               <li
                 key={href}
                 className={cn(
                   "flex h-9 items-center gap-3 rounded-sm px-3",
-                  href === "/employer" && "bg-surface font-medium text-foreground shadow-card",
+                  href === employerModules.overview.href &&
+                    "bg-surface font-medium text-foreground shadow-card",
                 )}
               >
                 <Icon className="size-4" />

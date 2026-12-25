@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { type AppModule, bottomNavigation } from "@/config/modules";
+import { type AppModule, bottomNavigation, isActive } from "@/config/modules";
 import { cn } from "@/lib/utils";
 import { NavLinks } from "./nav-links";
 
@@ -32,8 +32,9 @@ export function BottomNav({
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto grid max-w-xl grid-cols-5">
-        {items.map(({ href, label, shortLabel, icon: Icon }) => {
-          const active = pathname === href;
+        {items.map((module) => {
+          const { href, label, shortLabel, icon: Icon } = module;
+          const active = isActive(pathname, module);
           return (
             <li key={href}>
               <Link

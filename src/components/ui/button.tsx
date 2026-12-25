@@ -10,7 +10,8 @@ const buttonVariants = cva(
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/85",
         /** The one action a screen is about. Use it at most once per view. */
-        accent: "bg-accent text-accent-foreground hover:bg-accent/88",
+        accent:
+          "bg-accent text-accent-foreground hover:bg-[color-mix(in_oklab,var(--accent),black_12%)]",
         outline:
           "border border-input/60 bg-surface text-foreground hover:border-input hover:bg-muted",
         ghost: "hover:bg-muted",

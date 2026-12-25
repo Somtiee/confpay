@@ -11,12 +11,12 @@ import { SIDEBAR_COOKIE } from "./sidebar-cookie";
 
 export function Sidebar({
   workspace,
-  organisation,
+  switcher,
   defaultCollapsed,
   footer,
 }: {
   workspace: keyof typeof modulesByWorkspace;
-  organisation: string;
+  switcher: ReactNode;
   defaultCollapsed: boolean;
   footer: ReactNode;
 }) {
@@ -48,9 +48,7 @@ export function Sidebar({
           <PanelLeft aria-hidden />
         </Button>
       </div>
-      {collapsed ? null : (
-        <p className="animate-fade-in truncate px-3 text-sm font-medium">{organisation}</p>
-      )}
+      {collapsed ? null : <div className="animate-fade-in">{switcher}</div>}
       <NavLinks workspace={workspace} collapsed={collapsed} />
       {collapsed ? null : <div className="mt-auto animate-fade-in border-t pt-3">{footer}</div>}
     </aside>

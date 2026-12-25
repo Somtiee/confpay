@@ -38,13 +38,13 @@ What to know before building on it:
 
 ## Services to connect
 
-| Service               | Needed for                   | Status                                      |
-| --------------------- | ---------------------------- | ------------------------------------------- |
-| Supabase project      | Sign-in and all stored data  | Code and migration ready; no project yet    |
-| Funded testnet wallet | Deploying, live transactions | Needed: test BNB from a BNB Chain faucet    |
-| AI model provider     | AI Payout Copilot            | Interface defined; provider not chosen      |
-| Hosting               | Public demo                  | Not set up                                  |
-| Email delivery        | Invitations                  | Supabase's built-in mailer suits demos only |
+| Service               | Needed for                   | Status                                       |
+| --------------------- | ---------------------------- | -------------------------------------------- |
+| Supabase project      | Sign-in and all stored data  | Tested on its own servers; no hosted project |
+| Funded testnet wallet | Deploying, live transactions | Needed: test BNB from a BNB Chain faucet     |
+| AI model provider     | AI Payout Copilot            | Interface defined; provider not chosen       |
+| Hosting               | Public demo                  | Not set up                                   |
+| Email delivery        | Confirmation, password reset | Needs your SMTP server before real users     |
 
 ## Main packages
 

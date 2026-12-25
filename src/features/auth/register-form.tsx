@@ -1,72 +1,64 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { fieldError, ServerForm } from "@/components/server-form";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { registerAccount } from "./actions";
-import { type RegisterInput, registerSchema } from "./schema";
-import { submitAction } from "./submit-action";
+import { ResendConfirmation } from "./resend-confirmation";
+import { registerSchema } from "./schema";
 
-export function RegisterForm() {
+/** `email` is fixed when someone registers for an invitation: only that address can accept it. */
+export function RegisterForm({ email }: { email?: string }) {
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors, isSubmitting },
-  } = useForm<RegisterInput>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: { fullName: "", email: "", password: "" },
-  });
-
-  const submit = handleSubmit(async (values) => {
-    const message = await submitAction(registerAccount(values));
-    if (message) setError("root", { message });
-    else setSentTo(values.email);
-  });
 
   if (sentTo) {
     return (
-      <Alert role="status" variant="success">
-        Check your inbox at {sentTo}. Open the link in our email to continue.
-      </Alert>
+      <div className="space-y-4">
+        <Alert role="status" variant="success">
+          Check your inbox at {sentTo}. Open the link in our email to continue.
+        </Alert>
+        <ResendConfirmation email={sentTo} />
+      </div>
     );
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
-      {errors.root ? (
-        <Alert role="alert" variant="danger">
-          {errors.root.message}
-        </Alert>
-      ) : null}
-      <Field
-        label="Your name"
-        autoComplete="name"
-        error={errors.fullName?.message}
-        {...register("fullName")}
-      />
-      <Field
-        label="Work email"
-        type="email"
-        autoComplete="email"
-        error={errors.email?.message}
-        {...register("email")}
-      />
-      <Field
-        label="Password"
-        type="password"
-        autoComplete="new-password"
-        hint="At least 10 characters"
-        error={errors.password?.message}
-        {...register("password")}
-      />
-      <Button type="submit" variant="accent" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? "Creating account…" : "Create account"}
-      </Button>
-    </form>
+    <ServerForm
+      schema={registerSchema}
+      defaultValues={{ fullName: "", email: email ?? "", password: "" }}
+      action={registerAccount}
+      onSuccess={(_, form) => setSentTo(form.getValues("email"))}
+      submitLabel="Create account"
+      pendingLabel="Creating account…"
+    >
+      {(form) => (
+        <>
+          <Field
+            label="Your name"
+            autoComplete="name"
+            error={fieldError(form, "fullName")}
+            {...form.register("fullName")}
+          />
+          <Field
+            label="Email"
+            type="email"
+            autoComplete="email"
+            readOnly={email !== undefined}
+            hint={email === undefined ? undefined : "The address your invitation was sent to"}
+            error={fieldError(form, "email")}
+            {...form.register("email")}
+          />
+          <Field
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            hint="At least 10 characters"
+            error={fieldError(form, "password")}
+            {...form.register("password")}
+          />
+        </>
+      )}
+    </ServerForm>
   );
 }

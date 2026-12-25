@@ -20,7 +20,7 @@ The server never holds a wallet key and never sees a value the browser decrypts 
 
 ```
 src/
-  app/                 Routes only: (marketing), (auth), (app)/employer, /employee, /(shared)
+  app/                 Routes only: (marketing), (auth), onboarding, welcome, app/employer, app/employee
   components/ui/       Primitives in shadcn/ui style. No product, server or blockchain imports
   components/product/  What a payment looks like: amounts, statuses, tables, payslips
   components/marketing/ Public pages. Their previews are built from components/product
@@ -31,6 +31,7 @@ src/
   blockchain/          Network constants, wallet and Zama providers
   env/                 The only place that reads process.env
 supabase/migrations/   Database schema and access rules
+supabase/templates/    Emails to paste into the Supabase dashboard
 contracts/             Foundry package
 tests/database/        Migrations and RLS policies run against in-process Postgres
 ```
@@ -60,12 +61,13 @@ Tokens live in `src/app/globals.css`; components never use raw colours or fonts.
 
 ## Privacy model
 
-| Information                           | Where it lives             | Who can read it                         |
-| ------------------------------------- | -------------------------- | --------------------------------------- |
-| Payment amounts and token balances    | Encrypted on-chain         | Holder; payer and recipient per payment |
-| Addresses, timing and token           | Public on-chain            | Anyone                                  |
-| Amounts shielded or unshielded        | Public on-chain            | Anyone                                  |
-| Names, roles, organisation membership | Postgres, protected by RLS | The person, managers, operators         |
+| Information                        | Where it lives             | Who can read it                          |
+| ---------------------------------- | -------------------------- | ---------------------------------------- |
+| Payment amounts and token balances | Encrypted on-chain         | Holder; payer and recipient per payment  |
+| Addresses, timing and token        | Public on-chain            | Anyone                                   |
+| Amounts shielded or unshielded     | Public on-chain            | Anyone                                   |
+| Names, emails, countries, roles    | Postgres, protected by RLS | The person, the employer side, operators |
+| Linked wallet addresses            | Postgres, protected by RLS | The person, the employer side, operators |
 
 Two consequences for the payroll modules:
 
@@ -82,13 +84,51 @@ data yet, so this can still go either way. It must be settled before the payroll
 
 ## Access control
 
-- `src/proxy.ts` only refreshes the session cookie. It is not a security boundary.
-- Every protected page calls `requireWorkspace` or `requireAnyWorkspace`, as does its layout. A layout
-  does not re-run on client navigation, so the call in the page is the one that counts.
-- Postgres row level security applies underneath. The app connects as the signed-in user.
-- Roles `owner`, `admin` and `finance` use the employer workspace; `employee` uses the portal. An
-  employee cannot list colleagues.
-- Memberships have no write grant. They change only through SQL functions that check the caller.
+Registering creates a person and nothing else. Access comes only from rows in `member_roles`.
+
+| Role            | Workspace | May grant                                      | Also                                |
+| --------------- | --------- | ---------------------------------------------- | ----------------------------------- |
+| Owner           | Employer  | Every role                                     | Organisation, wallet, activity log  |
+| Administrator   | Employer  | Payroll manager, auditor, employee, contractor | Organisation, wallet, activity log  |
+| Payroll manager | Employer  | Employee, contractor                           | Reads settings                      |
+| Auditor         | Employer  | Nothing                                        | Reads settings and the activity log |
+| Employee        | Employee  | Nothing                                        | Reads only their own data           |
+| Contractor      | Employee  | Nothing                                        | Reads only their own data           |
+
+Someone can belong to any number of organisations, and hold one employer role and one employee role in
+each: a finance lead is paid too.
+
+There are three layers, and each one assumes that the layer above it can be bypassed.
+
+1. **`src/proxy.ts`** refreshes the session and sends signed-out visitors to sign in. A courtesy.
+2. **Pages and server actions** call `requireWorkspace` or `authoriseEmployer`. They read roles from
+   the database on every request, so removing someone takes effect on their next click. A layout does
+   not re-run on client navigation, so the call in the page is the one that counts.
+3. **Postgres** decides. The app connects as the signed-in user, under row level security. Roles,
+   memberships and invitations have no write grant; they change only through functions that check the
+   caller with `private.may_grant`. `assignableRoles` mirrors that rule for the interface, and a test
+   compares the two for every pair of roles.
+
+The browser never states a role. It can name an organisation, which is looked up among the caller's own
+memberships; the cookie that remembers the last one used is a preference and nothing more.
+
+**Invitations.** Postgres generates the token (244 random bits), returns it once and keeps its SHA-256.
+A link works once, for 7 days, for one verified address. It stops working when it is cancelled, when it
+is replaced, or when its sender could no longer grant that role. Accepting locks the row, so two
+attempts cannot both succeed. An invitation never changes a role someone already has.
+
+**Sessions.** Supabase cookies are `HttpOnly`, `SameSite=Lax` and, over HTTPS, `Secure`. Email links
+open a page with a button, because mail scanners follow links and would use them up. Setting a password
+needs the current one, or a link opened in the last 15 minutes, and ends every other session.
+
+**Activity log.** Triggers record changes to roles, invitations and wallets, however they were made. No
+one can write, edit or delete entries through the app or the API. Whoever holds the database password
+can.
+
+**Wallets.** The server saves an address after the wallet signs a message that names the owner and the
+time. The database cannot repeat that check, so someone who calls the API directly can save an address
+they do not control, for themselves only. Payroll must therefore treat a wallet as what its owner
+stated. Only ordinary wallets can sign this way; smart contract wallets cannot be linked yet.
 
 ## AI Payout Copilot
 
@@ -112,4 +152,5 @@ Anything unexpected throws and reaches `src/app/error.tsx`, which shows a refere
 | TypeScript 6.0 and ESLint 9            | `eslint-config-next` supports TypeScript below 6.1; its plugins do not declare ESLint 10 |
 | `motion`                               | The current package name of Framer Motion                                                |
 | PGlite for database tests              | Runs the real migrations and policies on Postgres without Docker                         |
+| Invitation links are copied, not sent  | Sending needs a mail service and its secret; the link works with any channel             |
 | Fonts from npm, bundled                | No request to a font host at build or run time                                           |

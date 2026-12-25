@@ -16,6 +16,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import type { Route } from "next";
+import type { Workspace } from "@/features/access/roles";
 
 export type AppModule = {
   href: Route;
@@ -28,38 +29,38 @@ export type AppModule = {
   status: "planned" | "ready";
 };
 
-/** Every signed-in area. The sidebars, page titles and features page all read from here. */
+/** Every signed-in area. The navigation, page titles and product page all read from here. */
 export const employerModules = {
   overview: {
-    href: "/employer",
+    href: "/app/employer/overview",
     label: "Overview",
-    summary: "What is due, what needs approval and what was paid, across the organisation.",
+    summary: "Your organisation at a glance: people, set-up and what needs attention.",
     icon: LayoutDashboard,
-    status: "planned",
+    status: "ready",
   },
   workforce: {
-    href: "/employer/workforce",
+    href: "/app/employer/workforce",
     label: "Workforce",
     summary: "Employees and contractors, their invitations and the wallets they are paid to.",
     icon: Users,
-    status: "planned",
+    status: "ready",
   },
   payroll: {
-    href: "/employer/payroll",
+    href: "/app/employer/payroll",
     label: "Payroll",
     summary: "Prepare a pay run, have it approved and follow each payment to the end.",
     icon: WalletCards,
     status: "planned",
   },
   schedules: {
-    href: "/employer/schedules",
+    href: "/app/employer/schedules",
     label: "Recurring schedules",
     summary: "Pay runs that prepare themselves on a cycle and wait for your approval.",
     icon: CalendarClock,
     status: "planned",
   },
   copilot: {
-    href: "/employer/copilot",
+    href: "/app/employer/copilot",
     label: "AI Payout Copilot",
     shortLabel: "Copilot",
     summary: "Describe who to pay in plain language and get a draft to check and approve.",
@@ -67,45 +68,59 @@ export const employerModules = {
     status: "planned",
   },
   payments: {
-    href: "/employer/payments",
+    href: "/app/employer/payments",
     label: "Confidential Payments",
     summary: "Move funds into confidential tokens and pay amounts only the recipient can read.",
     icon: LockKeyhole,
     status: "planned",
   },
   transactions: {
-    href: "/employer/transactions",
+    href: "/app/employer/transactions",
     label: "Transactions",
     summary: "Every on-chain transaction with its status and a link to the block explorer.",
     icon: ArrowLeftRight,
     status: "planned",
   },
   reports: {
-    href: "/employer/reports",
+    href: "/app/employer/reports",
     label: "Reports",
     summary: "Payroll cost over time, by team and by worker type.",
     icon: ChartColumn,
     status: "planned",
   },
-  settings: {
-    href: "/employer/settings",
-    label: "Organisation settings",
-    summary: "Organisation details, team roles and approval rules.",
-    icon: Building2,
+  notifications: {
+    href: "/app/employer/notifications",
+    label: "Notifications",
+    summary: "Approvals, payments and invitations that need you.",
+    icon: Bell,
     status: "planned",
+  },
+  settings: {
+    href: "/app/employer/settings",
+    label: "Organisation settings",
+    summary: "Organisation details, payroll preferences, wallet, team roles and an activity log.",
+    icon: Building2,
+    status: "ready",
+  },
+  account: {
+    href: "/app/employer/account",
+    label: "Your account",
+    summary: "Your name, password and signed-in devices.",
+    icon: CircleUser,
+    status: "ready",
   },
 } satisfies Record<string, AppModule>;
 
 export const employeeModules = {
   overview: {
-    href: "/employee",
+    href: "/app/employee/overview",
     label: "Overview",
     summary: "Your last payment, your next one and anything that needs your attention.",
     icon: LayoutDashboard,
-    status: "planned",
+    status: "ready",
   },
   payments: {
-    href: "/employee/payments",
+    href: "/app/employee/payments",
     label: "My payments",
     shortLabel: "Payments",
     summary: "Payments you have received. Amounts decrypt in your browser with your wallet.",
@@ -113,7 +128,7 @@ export const employeeModules = {
     status: "planned",
   },
   upcoming: {
-    href: "/employee/upcoming",
+    href: "/app/employee/upcoming",
     label: "Upcoming payments",
     shortLabel: "Upcoming",
     summary: "When you will next be paid, and for what.",
@@ -121,42 +136,63 @@ export const employeeModules = {
     status: "planned",
   },
   payslips: {
-    href: "/employee/payslips",
+    href: "/app/employee/payslips",
     label: "Payslips",
     summary: "A payslip for every pay period, to read or download.",
     icon: FileText,
     status: "planned",
   },
   receipts: {
-    href: "/employee/receipts",
+    href: "/app/employee/receipts",
     label: "Payment receipts",
+    shortLabel: "Receipts",
     summary: "On-chain proof that a payment reached you.",
     icon: ReceiptText,
     status: "planned",
   },
-} satisfies Record<string, AppModule>;
-
-export const sharedModules = {
   notifications: {
-    href: "/notifications",
+    href: "/app/employee/notifications",
     label: "Notifications",
-    summary: "Approvals, payments and invitations that concern you.",
+    summary: "When a payment arrives, changes or needs something from you.",
     icon: Bell,
     status: "planned",
   },
-  account: {
-    href: "/account",
+  settings: {
+    href: "/app/employee/settings",
     label: "Profile and wallet",
-    summary: "Your details, sign-in settings and the wallet you use with CONFPAY.",
+    shortLabel: "Settings",
+    summary: "Your details, sign-in settings and the wallet you are paid to.",
     icon: CircleUser,
-    status: "planned",
+    status: "ready",
   },
 } satisfies Record<string, AppModule>;
 
+const {
+  notifications: employerNotifications,
+  settings: employerSettings,
+  account: employerAccount,
+  ...employerWork
+} = employerModules;
+const {
+  notifications: employeeNotifications,
+  settings: employeeSettings,
+  ...employeeWork
+} = employeeModules;
+
+/** Navigation in two groups: what someone comes for, then what supports it. */
 export const modulesByWorkspace = {
-  employer: Object.values(employerModules),
-  employee: Object.values(employeeModules),
-};
+  employer: {
+    main: Object.values(employerWork),
+    support: [employerNotifications, employerSettings, employerAccount],
+  },
+  employee: {
+    main: Object.values(employeeWork),
+    support: [employeeNotifications, employeeSettings],
+  },
+} satisfies Record<Workspace, { main: AppModule[]; support: AppModule[] }>;
+
+export const isActive = (pathname: string, { href }: AppModule) =>
+  pathname === href || pathname.startsWith(`${href}/`);
 
 /** The bottom bar on phones: the few places people go daily. Everything else is behind "More". */
 export const bottomNavigation = {

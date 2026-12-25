@@ -9,7 +9,7 @@ only the payer and the recipient can decrypt them.
 Built for the Zama track of the BNB Privacy Hackathon. It targets **BNB Smart Chain testnet (chain
 ID 97)**, has not been audited, and must not be used to pay real salaries.
 
-The foundation is in place and the product modules are not built yet:
+Accounts, organisations, invitations and both workspaces work. Payroll itself is not built yet:
 [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) says exactly what works.
 
 ## Run it locally
@@ -30,9 +30,21 @@ Open http://localhost:3000. Every variable may stay empty; sign-in is then unava
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In its SQL editor, run the files in `supabase/migrations` in name order.
 3. Put the project URL and publishable key in `.env.local` and restart.
-4. Under Authentication > URL Configuration, add `http://localhost:3000/auth/confirm` to the redirect
-   URLs, and the same path on your deployed address.
-5. Open `/register` to create an account and an organisation.
+4. Under Authentication > URL Configuration, set the site URL to `http://localhost:3000` and add
+   `http://localhost:3000/auth/callback` to the redirect URLs. Do the same for your deployed address.
+5. Under Authentication > Email Templates, replace "Confirm signup" and "Reset password" with the
+   files in `supabase/templates`. Supabase's own templates work too, but only in the browser that
+   asked for the email.
+6. Keep "Confirm email" switched on. CONFPAY relies on it to know that an address is someone's own.
+7. Open `/register` to create an account and an organisation.
+
+Supabase's built-in mailer is for trying things out: it is limited to a few messages an hour and to
+your own team's addresses. Set your own SMTP server before inviting anyone else.
+
+**Google sign-in (optional).** Add your Google OAuth client under Authentication > Sign In / Providers
+in Supabase. The button appears within five minutes of switching it on.
+
+**Invitations** are links that you copy or send from your own mail program. CONFPAY does not email them.
 
 ## Commands
 

@@ -11,7 +11,7 @@ import { PreviewFrame } from "@/components/marketing/preview-frame";
 import { Reveal } from "@/components/motion/reveal";
 import { NotificationItem } from "@/components/product/notification-item";
 import { Badge } from "@/components/ui/badge";
-import { type AppModule, employeeModules, employerModules, sharedModules } from "@/config/modules";
+import { type AppModule, employeeModules, employerModules } from "@/config/modules";
 
 export const metadata: Metadata = {
   title: "Product",
@@ -48,7 +48,7 @@ export default function ProductPage() {
             employerModules.transactions,
             employerModules.reports,
             employerModules.settings,
-            sharedModules.notifications,
+            employerModules.notifications,
           ]}
         >
           <div className="space-y-6">
@@ -79,10 +79,7 @@ export default function ProductPage() {
             </PreviewFrame>
           </div>
         </Area>
-        <Area
-          title="The employee portal"
-          modules={[...Object.values(employeeModules), sharedModules.account]}
-        >
+        <Area title="The employee portal" modules={Object.values(employeeModules)}>
           <PayslipDemo />
         </Area>
       </div>
