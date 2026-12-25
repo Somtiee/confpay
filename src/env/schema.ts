@@ -1,0 +1,46 @@
+import { z } from "zod";
+
+/** `.env` files and hosts represent "not set" as an empty string. */
+const emptyAsUndefined = (value: unknown) => (value === "" ? undefined : value);
+
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(emptyAsUndefined, schema.optional());
+
+export const clientEnvSchema = z
+  .object({
+    NEXT_PUBLIC_SITE_URL: z.preprocess(emptyAsUndefined, z.url().default("http://localhost:3000")),
+    NEXT_PUBLIC_SUPABASE_URL: optional(z.url()),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optional(
+      z
+        .string()
+        .refine((key) => !key.startsWith("sb_secret_"), "is a secret key and must not be public"),
+    ),
+    NEXT_PUBLIC_BNB_TESTNET_RPC_URL: optional(z.url()),
+  })
+  .refine(
+    (env) =>
+      Boolean(env.NEXT_PUBLIC_SUPABASE_URL) === Boolean(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
+    {
+      path: ["NEXT_PUBLIC_SUPABASE_URL"],
+      message: "must be set together with NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    },
+  );
+
+export const serverEnvSchema = z.object({
+  SUPABASE_SECRET_KEY: optional(
+    z
+      .string()
+      .refine((key) => !key.startsWith("sb_publishable_"), "is a publishable key, not a secret"),
+  ),
+});
+
+/** Parses variables, naming every invalid one without echoing its value. */
+export function parseEnv<T extends z.ZodType>(schema: T, values: unknown): z.output<T> {
+  const result = schema.safeParse(values);
+  if (result.success) return result.data;
+
+  const problems = result.error.issues.map(
+    (issue) => `  ${issue.path.join(".")}: ${issue.message}`,
+  );
+  throw new Error(`Invalid environment variables:\n${problems.join("\n")}`);
+}

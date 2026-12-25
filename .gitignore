@@ -1,0 +1,21 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files hold credentials. Only the example is committed.
+.env*
+!.env.example
+
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+supabase/.branches/
+supabase/.temp/
+
+.vercel/
+.DS_Store
+*.log

@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Design tokens. Components use the semantic names below, never raw colours. */
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#f5f6f3, #101411);
+  --surface: light-dark(#ffffff, #181d19);
+  --foreground: light-dark(#151a16, #eaeee9);
+  --muted: light-dark(#e9ece6, #232a25);
+  --muted-foreground: light-dark(#566058, #9faaa1);
+  --border: light-dark(#d5dad2, #303831);
+  /* Meets 3:1 against surfaces, as a control outline must. */
+  --input: light-dark(#858f87, #6a756c);
+  --primary: light-dark(#151a16, #ffd23f);
+  --primary-foreground: light-dark(#ffffff, #151a16);
+  --accent: #ffd23f;
+  --accent-foreground: #151a16;
+  --ring: light-dark(#1d6b4a, #ffd23f);
+  --success: light-dark(#1d6b4a, #6fcf9f);
+  --danger: light-dark(#b3261e, #ff9b91);
+  /* The bar that covers an encrypted amount. */
+  --sealed: light-dark(#151a16, #cdd5ce);
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-sealed: var(--sealed);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold tracking-tight text-balance;
+  }
+  p {
+    @apply text-pretty;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}

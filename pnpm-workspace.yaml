@@ -1,0 +1,18 @@
+packages:
+  - "."
+  - "contracts"
+
+# Dependency install scripts are blocked unless they are listed here.
+onlyBuiltDependencies:
+  - sharp
+  - unrs-resolver
+  - esbuild
+# The npm package falls back to its platform binary without the script.
+ignoredBuiltDependencies:
+  - "@foundry-rs/forge"
+
+peerDependencyRules:
+  allowedVersions:
+    # OpenZeppelin Confidential Contracts pins 0.11.1, which has no BNB Chain configuration.
+    # contracts/test/ToolchainCompatibility.t.sol covers the override.
+    "@openzeppelin/confidential-contracts>@fhevm/solidity": "0.14.9"
