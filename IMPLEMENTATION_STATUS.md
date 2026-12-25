@@ -30,7 +30,9 @@ Updated 25 December 2026, after Prompt 03 (authentication, onboarding, roles and
   covers cross-organisation access, escalation, invitation reuse and expiry, and the last owner.
 - A browser run of 54 checks went through both onboardings, every route restriction, replayed employer
   requests, password recovery and session expiry. It used Supabase's own Auth server (2.200.0) and
-  PostgREST (16.8) on Postgres 16, but **not a hosted Supabase project**. The scripts are not in the
+  PostgREST (16.8) on Postgres 16, but **not a hosted project**. On the hosted
+  project, the schema, its access rules for visitors, a refused sign-in and an invalid invitation were
+  checked; registration there was not. The scripts are not in the
   repository.
 - The new pages were checked at 320, 390 and 1280 pixels, the public pages up to 1920: no horizontal
   overflow, and axe-core found no WCAG 2.2 AA violations. Not checked: Safari, Firefox, physical devices
@@ -48,11 +50,10 @@ Updated 25 December 2026, after Prompt 03 (authentication, onboarding, roles and
 
 ## Blockers
 
-| Blocker                  | Blocks                     | Who resolves it              |
-| ------------------------ | -------------------------- | ---------------------------- |
-| No Supabase project      | Anyone signing in for real | Owner: create it, see README |
-| No funded testnet wallet | Deployment, live payments  | Owner: use a faucet          |
-| AI provider not chosen   | Copilot                    | Owner, before copilot        |
+| Blocker                  | Blocks                    | Who resolves it       |
+| ------------------------ | ------------------------- | --------------------- |
+| No funded testnet wallet | Deployment, live payments | Owner: use a faucet   |
+| AI provider not chosen   | Copilot                   | Owner, before copilot |
 
 ## Known gaps
 

@@ -46,6 +46,16 @@ in Supabase. The button appears within five minutes of switching it on.
 
 **Invitations** are links that you copy or send from your own mail program. CONFPAY does not email them.
 
+## Deploy to Vercel
+
+1. Import the repository at [vercel.com/new](https://vercel.com/new) and keep the settings it detects.
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, then deploy. Set
+   `NEXT_PUBLIC_SITE_URL` only to use an address other than the project's production domain.
+3. In Supabase, under Authentication > URL Configuration, set the site URL to the deployed address and
+   add it with `/auth/callback` to the redirect URLs.
+
+Changed variables take effect with the next deployment.
+
 ## Commands
 
 | Command                    | What it does                                                        |
