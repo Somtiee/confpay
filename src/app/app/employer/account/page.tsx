@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { PageHeading } from "@/components/page-heading";
 import { SettingsSection } from "@/components/settings-section";
 import { employerModules } from "@/config/modules";
-import { SecuritySettings } from "@/features/auth/security-settings";
+import { SessionSettings } from "@/features/auth/session-settings";
+import { EmailSettings } from "@/features/contact-email/email-settings";
 import { ProfileForm } from "@/features/profile/profile-form";
+import { SignInWallets } from "@/features/wallets/own-wallets";
+import { getOwnWallets } from "@/features/wallets/queries";
 import { countryOptions } from "@/lib/countries";
 import { requireWorkspace } from "@/server/auth/session";
 
@@ -12,9 +15,10 @@ export const metadata: Metadata = { title: employerModules.account.label };
 export default async function AccountPage() {
   const { session } = await requireWorkspace("employer");
   const { profile } = session;
+  const wallets = await getOwnWallets(session.userId);
   return (
     <>
-      <PageHeading title={employerModules.account.label}>{session.email}</PageHeading>
+      <PageHeading title={employerModules.account.label} />
       <SettingsSection title="Profile" description="How you appear to your organisation.">
         <ProfileForm
           countries={countryOptions()}
@@ -25,7 +29,14 @@ export default async function AccountPage() {
           }}
         />
       </SettingsSection>
-      <SecuritySettings />
+      <SettingsSection
+        title="Sign-in wallets"
+        description="Any of these signs you in. A second one keeps you from being locked out if you lose the first. Only you can see this list."
+      >
+        <SignInWallets wallets={wallets} current={session.wallet} />
+      </SettingsSection>
+      <EmailSettings email={session.email} />
+      <SessionSettings />
     </>
   );
 }

@@ -2,7 +2,10 @@ import { ActionButton } from "@/components/action-button";
 import { Badge } from "@/components/ui/badge";
 import { type MemberRole, ROLE_DETAILS } from "@/features/access/roles";
 import { formatDate } from "@/lib/format-date";
+import { shortAddress } from "@/lib/address";
 import { revokeInvitation } from "./actions";
+import { CopyLink } from "./copy-link";
+import { invitationLink } from "./invitation-link";
 import type { Invitation } from "./queries";
 
 export function InvitationList({
@@ -17,26 +20,34 @@ export function InvitationList({
   const now = new Date();
   return (
     <ul className="divide-y">
-      {invitations.map(({ id, email, role, expiresAt }) => {
+      {invitations.map(({ id, wallet, role, expiresAt }) => {
         const expired = new Date(expiresAt) <= now;
         return (
           <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
             <div className="min-w-0 flex-1 basis-56">
-              <p className="truncate text-sm font-medium">{email}</p>
+              <p className="font-mono text-xs break-all">{wallet}</p>
               <p className="text-sm text-muted-foreground">
                 {expired
-                  ? "Expired. Invite them again for a new link."
+                  ? "Expired. Invite this wallet again."
                   : `Expires ${formatDate(expiresAt)}`}
               </p>
             </div>
             <Badge>{ROLE_DETAILS[role].label}</Badge>
+            {expired ? null : (
+              <CopyLink
+                link={invitationLink(id)}
+                variant="ghost"
+                size="sm"
+                aria-label={`Copy link for ${shortAddress(wallet)}`}
+              />
+            )}
             {revocable.includes(role) ? (
               <ActionButton
                 action={revokeInvitation.bind(null, id)}
                 pendingLabel="Cancelling…"
                 variant="ghost"
                 size="sm"
-                aria-label={`Cancel the invitation for ${email}`}
+                aria-label={`Cancel the invitation for ${shortAddress(wallet)}`}
               >
                 Cancel
               </ActionButton>

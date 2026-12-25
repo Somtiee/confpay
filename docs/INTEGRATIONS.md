@@ -38,13 +38,14 @@ What to know before building on it:
 
 ## Services to connect
 
-| Service               | Needed for                   | Status                                     |
-| --------------------- | ---------------------------- | ------------------------------------------ |
-| Supabase project      | Sign-in and all stored data  | Hosted project created, migrations applied |
-| Funded testnet wallet | Deploying, live transactions | Needed: test BNB from a BNB Chain faucet   |
-| AI model provider     | AI Payout Copilot            | Interface defined; provider not chosen     |
-| Hosting               | Public demo                  | Not set up                                 |
-| Email delivery        | Confirmation, password reset | Needs your SMTP server before real users   |
+| Service               | Needed for                   | Status                                                           |
+| --------------------- | ---------------------------- | ---------------------------------------------------------------- |
+| Supabase project      | Sign-in and all stored data  | Hosted project created; the fourth migration still has to be run |
+| Funded testnet wallet | Deploying, live transactions | Needed: test BNB from a BNB Chain faucet                         |
+| AI model provider     | AI Payout Copilot            | Interface defined; provider not chosen                           |
+| Hosting               | Public demo                  | Vercel: first deployment under way                               |
+| WalletConnect project | Phone wallets by code        | Optional: free ID from dashboard.reown.com                       |
+| Email delivery        | The optional email address   | Needs your SMTP server to reach outsiders                        |
 
 ## Main packages
 
@@ -54,8 +55,9 @@ What to know before building on it:
 | `tailwindcss`, `radix-ui`                | 4.3.5, 1.9.1    | Interface                        |
 | `motion`                                 | 15.0.3          | Interface animation              |
 | `react-hook-form`, `zod`                 | 7.94.0, 4.6.7   | Forms, validation                |
-| `@supabase/ssr`, `@supabase/supabase-js` | 0.12.7, 2.121.0 | Authentication, data             |
-| `wagmi`, `viem`                          | 3.7.12, 2.58.15 | Wallet, EVM                      |
+| `@supabase/ssr`, `@supabase/supabase-js` | 0.12.7, 2.121.0 | Sessions, data                   |
+| `wagmi`, `viem`                          | 3.7.12, 2.58.15 | Wallet, sign-in message, EVM     |
+| `@walletconnect/ethereum-provider`       | 2.26.2          | WalletConnect                    |
 | `@zama-fhe/sdk`, `@zama-fhe/react-sdk`   | 3.10.0          | Encryption, decryption           |
 | `@fhevm/solidity`, `@fhevm/forge`        | 0.14.9, 0.14.2  | Contracts, contract tests        |
 | `@openzeppelin/confidential-contracts`   | 0.5.3           | ERC-7984                         |

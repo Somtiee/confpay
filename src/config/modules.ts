@@ -98,14 +98,15 @@ export const employerModules = {
   settings: {
     href: "/app/employer/settings",
     label: "Organisation settings",
-    summary: "Organisation details, payroll preferences, wallet, team roles and an activity log.",
+    summary:
+      "Organisation details, team roles, the treasury, payment approvals and an activity log.",
     icon: Building2,
     status: "ready",
   },
   account: {
     href: "/app/employer/account",
     label: "Your account",
-    summary: "Your name, password and signed-in devices.",
+    summary: "Your name, sign-in wallets, optional email and signed-in devices.",
     icon: CircleUser,
     status: "ready",
   },
@@ -161,7 +162,7 @@ export const employeeModules = {
     href: "/app/employee/settings",
     label: "Profile and wallet",
     shortLabel: "Settings",
-    summary: "Your details, sign-in settings and the wallet you are paid to.",
+    summary: "Your details, your wallets and where you are paid.",
     icon: CircleUser,
     status: "ready",
   },

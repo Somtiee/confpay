@@ -64,11 +64,8 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
-          <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
-            <Link href="/sign-in">Sign in</Link>
-          </Button>
           <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href="/register">Register</Link>
+            <Link href="/sign-in">Connect wallet</Link>
           </Button>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -98,10 +95,7 @@ export function SiteHeader() {
               </nav>
               <div className="mt-auto grid gap-2">
                 <Button asChild variant="accent" size="lg">
-                  <Link href="/register">Register your organisation</Link>
-                </Button>
-                <Button asChild variant="outline" size="lg">
-                  <Link href="/sign-in">Sign in</Link>
+                  <Link href="/sign-in">Connect wallet</Link>
                 </Button>
               </div>
             </SheetContent>

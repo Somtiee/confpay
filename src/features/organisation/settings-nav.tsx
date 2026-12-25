@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const PAGES = [
   { href: "/app/employer/settings", label: "Organisation" },
   { href: "/app/employer/settings/team", label: "Team and roles" },
+  { href: "/app/employer/settings/payments", label: "Payment control" },
   { href: "/app/employer/settings/activity", label: "Activity" },
 ] as const;
 

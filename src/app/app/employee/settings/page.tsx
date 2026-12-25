@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { BlockchainProviders } from "@/blockchain/providers";
 import { PageHeading } from "@/components/page-heading";
 import { SettingsSection } from "@/components/settings-section";
 import { employeeModules } from "@/config/modules";
-import { SecuritySettings } from "@/features/auth/security-settings";
+import { SessionSettings } from "@/features/auth/session-settings";
+import { EmailSettings } from "@/features/contact-email/email-settings";
 import { ProfileForm } from "@/features/profile/profile-form";
-import { LinkWallet } from "@/features/wallets/link-wallet";
-import { getPersonalWallet } from "@/features/wallets/queries";
+import { PayoutWallet, SignInWallets } from "@/features/wallets/own-wallets";
+import { getOwnWallets, getPayoutWallet } from "@/features/wallets/queries";
 import { countryOptions } from "@/lib/countries";
 import { requireWorkspace } from "@/server/auth/session";
 
@@ -15,10 +15,10 @@ export const metadata: Metadata = { title: employeeModules.settings.label };
 export default async function EmployeeSettingsPage() {
   const { session } = await requireWorkspace("employee");
   const { profile, userId } = session;
-  const wallet = await getPersonalWallet(userId);
+  const [wallets, payout] = await Promise.all([getOwnWallets(userId), getPayoutWallet(userId)]);
   return (
     <>
-      <PageHeading title={employeeModules.settings.label}>{session.email}</PageHeading>
+      <PageHeading title={employeeModules.settings.label} />
       <SettingsSection title="Profile" description="Your employer sees this. Colleagues do not.">
         <ProfileForm
           countries={countryOptions()}
@@ -30,14 +30,19 @@ export default async function EmployeeSettingsPage() {
         />
       </SettingsSection>
       <SettingsSection
-        title="Wallet"
-        description="Where your pay goes. Your employer can see the address and is told in their activity log when it changes."
+        title="Where you are paid"
+        description="Your employer can see the address and is told in their activity log when it changes."
       >
-        <BlockchainProviders>
-          <LinkWallet owner={{ kind: "person", id: userId }} saved={wallet} />
-        </BlockchainProviders>
+        <PayoutWallet wallets={wallets} saved={payout} />
       </SettingsSection>
-      <SecuritySettings />
+      <SettingsSection
+        title="Sign-in wallets"
+        description="Any of these signs you in. A second one keeps you from being locked out if you lose the first. Only you can see this list."
+      >
+        <SignInWallets wallets={wallets} current={session.wallet} />
+      </SettingsSection>
+      <EmailSettings email={session.email} />
+      <SessionSettings />
     </>
   );
 }

@@ -39,9 +39,7 @@ export default async function WorkforcePage() {
       <Card>
         {empty ? (
           <EmptyState icon={employerModules.workforce.icon} title="Nobody here yet" action={invite}>
-            <p>
-              People appear once they accept an invitation. They add their own details and wallet.
-            </p>
+            <p>Invite people by wallet address. They appear once that wallet has accepted.</p>
           </EmptyState>
         ) : (
           <MemberList

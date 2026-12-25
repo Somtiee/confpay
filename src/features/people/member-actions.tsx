@@ -11,18 +11,19 @@ import type { Member } from "./queries";
 
 export function MemberActions({
   member,
+  name,
   organisationId,
   workspace,
   choices,
 }: {
   member: Member;
+  name: string;
   organisationId: string;
   workspace: Workspace;
   choices: readonly MemberRole[];
 }) {
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState(member.role);
-  const name = member.name || member.email;
   const close = () => setOpen(false);
 
   return (

@@ -6,7 +6,7 @@ One Next.js application and one Foundry package, in a pnpm workspace.
 
 ```
 Browser
-  React UI ── server actions ──> Next.js server ──> Supabase (auth, Postgres with RLS)
+  React UI ── server actions ──> Next.js server ──> Supabase (sessions, Postgres with RLS)
      │                                │
      │                                └──> AI model (planned): returns a draft, nothing else
      │
@@ -28,10 +28,11 @@ src/
   config/modules.ts    Registry of signed-in areas; navigation, titles and product page read it
   features/<name>/     One folder per feature: schema, server actions, components, tests
   server/              Server-only code: auth, Supabase, AI. Imports "server-only"
-  blockchain/          Network constants, wallet and Zama providers
+  blockchain/          Network constants, connecting and signing, Zama provider
   env/                 The only place that reads process.env
 supabase/migrations/   Database schema and access rules
-supabase/templates/    Emails to paste into the Supabase dashboard
+supabase/rollback/     How to undo a migration that needs more than a restore
+supabase/templates/    Email to paste into the Supabase dashboard
 contracts/             Foundry package
 tests/database/        Migrations and RLS policies run against in-process Postgres
 ```
@@ -61,14 +62,15 @@ Tokens live in `src/app/globals.css`; components never use raw colours or fonts.
 
 ## Privacy model
 
-| Information                                  | Where it lives             | Who can read it                          |
-| -------------------------------------------- | -------------------------- | ---------------------------------------- |
-| Payment amounts and token balances           | Encrypted on-chain         | Holder; payer and recipient per payment  |
-| Addresses, timing and token                  | Public on-chain            | Anyone                                   |
-| Amounts shielded or unshielded               | Public on-chain            | Anyone                                   |
-| Names, emails, countries, roles              | Postgres, protected by RLS | The person, the employer side, operators |
-| Linked wallet addresses                      | Postgres, protected by RLS | The person, the employer side, operators |
-| Salary figures entered for payroll (planned) | Postgres, protected by RLS | The person, the employer side, operators |
+| Information                                    | Where it lives             | Who can read it                          |
+| ---------------------------------------------- | -------------------------- | ---------------------------------------- |
+| Payment amounts and token balances             | Encrypted on-chain         | Holder; payer and recipient per payment  |
+| Addresses, timing and token                    | Public on-chain            | Anyone                                   |
+| Amounts shielded or unshielded                 | Public on-chain            | Anyone                                   |
+| Names, emails, countries, roles                | Postgres, protected by RLS | The person, the employer side, operators |
+| Pay wallet, and the wallet someone joined with | Postgres, protected by RLS | The person, the employer side, operators |
+| Other sign-in wallets                          | Postgres, protected by RLS | The person, operators                    |
+| Salary figures entered for payroll (planned)   | Postgres, protected by RLS | The person, the employer side, operators |
 
 Two consequences for the payroll modules:
 
@@ -90,16 +92,16 @@ whoever operates the database can read them. What follows for the payroll schema
 
 ## Access control
 
-Registering creates a person and nothing else. Access comes only from rows in `member_roles`.
+Signing in creates a person and nothing else. Access comes only from rows in `member_roles`.
 
-| Role            | Workspace | May grant                                      | Also                                |
-| --------------- | --------- | ---------------------------------------------- | ----------------------------------- |
-| Owner           | Employer  | Every role                                     | Organisation, wallet, activity log  |
-| Administrator   | Employer  | Payroll manager, auditor, employee, contractor | Organisation, wallet, activity log  |
-| Payroll manager | Employer  | Employee, contractor                           | Reads settings                      |
-| Auditor         | Employer  | Nothing                                        | Reads settings and the activity log |
-| Employee        | Employee  | Nothing                                        | Reads only their own data           |
-| Contractor      | Employee  | Nothing                                        | Reads only their own data           |
+| Role            | Workspace | May grant                                      | Also                                   |
+| --------------- | --------- | ---------------------------------------------- | -------------------------------------- |
+| Owner           | Employer  | Every role                                     | Payment policy, treasury, activity log |
+| Administrator   | Employer  | Payroll manager, auditor, employee, contractor | Treasury, approvals, activity log      |
+| Payroll manager | Employer  | Employee, contractor                           | Prepares payments, reads settings      |
+| Auditor         | Employer  | Nothing                                        | Reads settings and the activity log    |
+| Employee        | Employee  | Nothing                                        | Reads only their own data              |
+| Contractor      | Employee  | Nothing                                        | Reads only their own data              |
 
 Someone can belong to any number of organisations, and hold one employer role and one employee role in
 each: a finance lead is paid too.
@@ -118,23 +120,17 @@ There are three layers, and each one assumes that the layer above it can be bypa
 The browser never states a role. It can name an organisation, which is looked up among the caller's own
 memberships; the cookie that remembers the last one used is a preference and nothing more.
 
-**Invitations.** Postgres generates the token (244 random bits), returns it once and keeps its SHA-256.
-A link works once, for 7 days, for one verified address. It stops working when it is cancelled, when it
-is replaced, or when its sender could no longer grant that role. Accepting locks the row, so two
-attempts cannot both succeed. An invitation never changes a role someone already has.
+**Identity.** People sign in with a wallet. Postgres honours a session only while a live wallet signature
+stands behind it. Sign-in, sessions, invitations, wallets, payment authorisation and the migration are in
+[docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md).
 
-**Sessions.** Supabase cookies are `HttpOnly`, `SameSite=Lax` and, over HTTPS, `Secure`. Email links
-open a page with a button, because mail scanners follow links and would use them up. Setting a password
-needs the current one, or a link opened in the last 15 minutes, and ends every other session.
-
-**Activity log.** Triggers record changes to roles, invitations and wallets, however they were made. No
+**Activity log.** Triggers record changes to roles, invitations, wallets and payment control, however they were made. No
 one can write, edit or delete entries through the app or the API. Whoever holds the database password
 can.
 
-**Wallets.** The server saves an address after the wallet signs a message that names the owner and the
-time. The database cannot repeat that check, so someone who calls the API directly can save an address
-they do not control, for themselves only. Payroll must therefore treat a wallet as what its owner
-stated. Only ordinary wallets can sign this way; smart contract wallets cannot be linked yet.
+**What the server vouches for.** Postgres cannot check a signature. The functions that record one, for a
+wallet, a session, a treasury or a payment, are open to the secret key alone, which only
+`src/server/supabase/admin.ts` uses. They repeat every other check, such as the caller's role.
 
 ## AI Payout Copilot
 
@@ -149,14 +145,17 @@ Anything unexpected throws and reaches `src/app/error.tsx`, which shows a refere
 
 ## Decisions
 
-| Decision                               | Reason                                                                                   |
-| -------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Foundry with `@fhevm/forge`            | Zama's current template; its chain table includes BNB testnet, so fork tests work        |
-| `@fhevm/solidity` 0.14.9, not `latest` | npm `latest` (0.13.4) has no BNB configuration and reverts on chain 97                   |
-| Zama's `cUSDCMock` as payroll token    | Official, anyone can mint its underlying, and we need no token of our own                |
-| Direct relayer access, no proxy route  | The testnet relayer needs no key. Mainnet does, and would need a server-side proxy       |
-| TypeScript 6.0 and ESLint 9            | `eslint-config-next` supports TypeScript below 6.1; its plugins do not declare ESLint 10 |
-| `motion`                               | The current package name of Framer Motion                                                |
-| PGlite for database tests              | Runs the real migrations and policies on Postgres without Docker                         |
-| Invitation links are copied, not sent  | Sending needs a mail service and its secret; the link works with any channel             |
-| Fonts from npm, bundled                | No request to a font host at build or run time                                           |
+| Decision                                | Reason                                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Foundry with `@fhevm/forge`             | Zama's current template; its chain table includes BNB testnet, so fork tests work            |
+| `@fhevm/solidity` 0.14.9, not `latest`  | npm `latest` (0.13.4) has no BNB configuration and reverts on chain 97                       |
+| Zama's `cUSDCMock` as payroll token     | Official, anyone can mint its underlying, and we need no token of our own                    |
+| Direct relayer access, no proxy route   | The testnet relayer needs no key. Mainnet does, and would need a server-side proxy           |
+| TypeScript 6.0 and ESLint 9             | `eslint-config-next` supports TypeScript below 6.1; its plugins do not declare ESLint 10     |
+| `motion`                                | The current package name of Framer Motion                                                    |
+| PGlite for database tests               | Runs the real migrations and policies on Postgres without Docker                             |
+| Invitation links are copied, not sent   | Sending needs a mail service and its secret; the link works with any channel                 |
+| Supabase sessions behind wallet sign-in | Keeps row level security and refresh working as before; no session code of our own to secure |
+| No wallet kit                           | wagmi finds installed wallets by itself; the list and its states are ours to design          |
+| `es-toolkit`, `semver` overridden       | WalletConnect pins versions with known advisories                                            |
+| Fonts from npm, bundled                 | No request to a font host at build or run time                                               |

@@ -1,16 +1,19 @@
 import "server-only";
 import type { MemberRole, Workspace } from "@/features/access/roles";
+import { shortAddress } from "@/lib/address";
 import { requireSupabase } from "@/server/supabase/client";
 
 export type Member = {
   userId: string;
   name: string;
-  email: string;
+  /** The wallet they joined with. Their other wallets are not visible here. */
+  wallet: string | null;
+  email: string | null;
   role: MemberRole;
   hasWallet: boolean;
 };
 
-export type Invitation = { id: string; email: string; role: MemberRole; expiresAt: string };
+export type Invitation = { id: string; wallet: string; role: MemberRole; expiresAt: string };
 
 /** One side of an organisation. Row level security returns nothing to people outside it. */
 export async function getMembers(organisationId: string, workspace: Workspace): Promise<Member[]> {
@@ -23,19 +26,24 @@ export async function getMembers(organisationId: string, workspace: Workspace): 
     .order("granted_at");
   if (roles.error) throw new Error("Could not load the members", { cause: roles.error });
 
-  const wallets = await supabase
-    .from("personal_wallets")
-    .select("user_id")
-    .in(
-      "user_id",
-      roles.data.map((row) => row.user_id),
-    );
-  if (wallets.error) throw new Error("Could not load the wallets", { cause: wallets.error });
-  const withWallet = new Set(wallets.data.map((row) => row.user_id));
+  const people = roles.data.map((row) => row.user_id);
+  const [wallets, joined] = await Promise.all([
+    supabase.from("personal_wallets").select("user_id").in("user_id", people),
+    supabase
+      .from("organisation_members")
+      .select("user_id, wallet_address")
+      .eq("organisation_id", organisationId)
+      .in("user_id", people),
+  ]);
+  const error = wallets.error ?? joined.error;
+  if (error) throw new Error("Could not load the wallets", { cause: error });
+  const joinedWith = new Map(joined.data!.map((row) => [row.user_id, row.wallet_address]));
+  const withWallet = new Set(wallets.data!.map((row) => row.user_id));
 
   return roles.data.map(({ user_id, role, profiles }) => ({
     userId: user_id,
     name: profiles.full_name,
+    wallet: joinedWith.get(user_id) ?? null,
     email: profiles.email,
     role,
     hasWallet: withWallet.has(user_id),
@@ -48,16 +56,21 @@ export async function getOpenInvitations(organisationId: string): Promise<Invita
     await requireSupabase()
   )
     .from("invitations")
-    .select("id, email, role, expires_at")
+    .select("id, wallet_address, role, expires_at")
     .eq("organisation_id", organisationId)
     .is("accepted_at", null)
     .is("revoked_at", null)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Could not load the invitations", { cause: error });
-  return data.map(({ id, email, role, expires_at }) => ({
+  return data.map(({ id, wallet_address, role, expires_at }) => ({
     id,
-    email,
+    // Invitations without a wallet predate wallets, and all of those were cancelled.
+    wallet: wallet_address!,
     role,
     expiresAt: expires_at,
   }));
 }
+
+/** What to call a member: their name, their wallet, or the email of an account older than wallets. */
+export const memberName = ({ name, wallet, email }: Pick<Member, "name" | "wallet" | "email">) =>
+  name || (wallet ? shortAddress(wallet) : (email ?? "Unnamed"));

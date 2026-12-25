@@ -73,7 +73,7 @@ export default function ProductPage() {
                   All 4 payments arrived in full.
                 </NotificationItem>
                 <NotificationItem icon={UserPlus} title="Priya Nair joined" time="1 Dec">
-                  They accepted your invitation and added a wallet.
+                  They accepted your invitation and chose a wallet.
                 </NotificationItem>
               </ul>
             </PreviewFrame>
@@ -85,7 +85,7 @@ export default function ProductPage() {
       </div>
 
       <ClosingCall title="Set up your organisation">
-        Accounts and organisations work today, on testnet.
+        Wallet sign-in and organisations work today, on testnet.
       </ClosingCall>
     </>
   );

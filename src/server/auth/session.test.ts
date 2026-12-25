@@ -31,10 +31,19 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/server/supabase/client", () => ({ createSupabaseClient: vi.fn() }));
 
+const WALLET = "0x52908400098527886E0F7030069857D2E4169EE7";
+
 type Row = { role: MemberRole; organisation?: string; ready?: boolean };
 
 /** Someone whose token is valid and who holds these roles in the database. */
-function signedIn(rows: Row[], { onboarded = true, claims = { sub: "me" } as object | null } = {}) {
+function signedIn(
+  rows: Row[],
+  {
+    onboarded = true,
+    claims = { sub: "me", session_id: "this" } as object | null,
+    walletSession = true,
+  } = {},
+) {
   const profile = {
     email: "me@example.com",
     full_name: "Me",
@@ -53,7 +62,15 @@ function signedIn(rows: Row[], { onboarded = true, claims = { sub: "me" } as obj
     from: (table: string) => ({
       select: () => ({
         eq: () => ({
-          maybeSingle: async () => ({ data: profile, error: null }),
+          maybeSingle: async () => ({
+            data:
+              table === "wallet_sessions"
+                ? walletSession
+                  ? { wallets: { address: WALLET } }
+                  : null
+                : profile,
+            error: null,
+          }),
           order: async () => ({ data: table === "member_roles" ? roles : [], error: null }),
         }),
       }),
@@ -71,6 +88,19 @@ it("treats a missing or expired session as signed out", async () => {
   expect(await getSession()).toBeNull();
   await expect(requireSession()).rejects.toThrow("redirect /sign-in");
   await expect(requireWorkspace("employer")).rejects.toThrow("redirect /sign-in");
+});
+
+it("opens nothing for a valid token without a live wallet session", async () => {
+  // Signed out elsewhere, expired, or a session made with an email link instead of a wallet.
+  signedIn([{ role: "owner" }], { walletSession: false });
+  expect(await getSession()).toBeNull();
+  await expect(requireWorkspace("employer")).rejects.toThrow("redirect /sign-in?notice=expired");
+  await expect(authoriseEmployer("acme", () => true)).rejects.toThrow("redirect /sign-in");
+});
+
+it("knows the wallet that signed in", async () => {
+  signedIn([]);
+  expect((await requireSession()).wallet).toBe(WALLET);
 });
 
 it.each(["employee", "contractor"] as const)(

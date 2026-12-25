@@ -52,7 +52,7 @@ export default async function EmployerOverviewPage() {
     {
       label: "Ready to pay",
       value: workforce.filter((member) => member.hasWallet).length,
-      note: "Have added a wallet",
+      note: "Have chosen a wallet",
       href: "/app/employer/workforce",
     },
     {
@@ -69,9 +69,9 @@ export default async function EmployerOverviewPage() {
       href: "/app/employer/settings",
     },
     {
-      label: "Add the wallet you pay from",
-      done: organisation.wallet !== null,
-      href: "/app/employer/settings",
+      label: "Register your treasury wallet",
+      done: Boolean(organisation.treasury?.verifiedAt),
+      href: "/app/employer/settings/payments",
     },
     {
       label: "Invite the people you pay",

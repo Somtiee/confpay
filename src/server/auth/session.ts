@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { type Membership, membershipFor, mustFinishSetup } from "@/features/access/access";
 import type { MemberRole, Workspace } from "@/features/access/roles";
+import { shortAddress } from "@/lib/address";
 import { createSupabaseClient } from "@/server/supabase/client";
 
 /** Remembers which organisation someone last worked in. A preference: it grants nothing. */
@@ -11,7 +12,11 @@ export const ORGANISATION_COOKIE = "confpay-organisation";
 
 export type Session = {
   userId: string;
-  email: string;
+  sessionId: string;
+  /** The wallet that signed in. It says who someone is, never what they may do. */
+  wallet: string;
+  /** Optional contact address, once confirmed. */
+  email: string | null;
   profile: {
     fullName: string;
     preferredName: string | null;
@@ -21,7 +26,14 @@ export type Session = {
   memberships: Membership[];
 };
 
-/** The signed-in person, read once per request. Null when signed out or auth is not configured. */
+/** What to call someone: their name, or their wallet until they give one. */
+export const sessionLabel = ({ profile, wallet }: Session) =>
+  profile.fullName || shortAddress(wallet);
+
+/**
+ * The signed-in person, read once per request. Null when signed out, when no live wallet signature
+ * stands behind the session, or when auth is not configured.
+ */
 export const getSession = cache(async (): Promise<Session | null> => {
   const supabase = await createSupabaseClient();
   if (!supabase) return null;
@@ -29,10 +41,10 @@ export const getSession = cache(async (): Promise<Session | null> => {
   // getClaims verifies the token signature; getSession would trust the cookie as it is.
   const { data } = await supabase.auth.getClaims();
   if (!data) return null;
-  const userId = data.claims.sub;
+  const { sub: userId, session_id: sessionId } = data.claims;
 
   // Roles come from the database on every request, so removing one takes effect at once.
-  const [profile, roles] = await Promise.all([
+  const [profile, roles, signedIn] = await Promise.all([
     supabase
       .from("profiles")
       .select("email, full_name, preferred_name, country, onboarded_at")
@@ -43,14 +55,23 @@ export const getSession = cache(async (): Promise<Session | null> => {
       .select("organisation_id, role, workspace, organisations(name, onboarded_at)")
       .eq("user_id", userId)
       .order("granted_at"),
+    supabase
+      .from("wallet_sessions")
+      .select("wallets(address)")
+      .eq("session_id", sessionId)
+      .maybeSingle(),
   ]);
   if (profile.error) throw new Error("Could not load the profile", { cause: profile.error });
   if (roles.error) throw new Error("Could not load memberships", { cause: roles.error });
-  // The account was deleted, but its token has not expired yet.
-  if (!profile.data) return null;
+  if (signedIn.error) throw new Error("Could not load the session", { cause: signedIn.error });
+  // The token is valid, but the database no longer honours it: signed out elsewhere, expired, wallet
+  // removed, or never opened with a wallet at all.
+  if (!profile.data || !signedIn.data) return null;
 
   return {
     userId,
+    sessionId,
+    wallet: signedIn.data.wallets.address,
     email: profile.data.email,
     profile: {
       fullName: profile.data.full_name,
@@ -69,7 +90,10 @@ export const getSession = cache(async (): Promise<Session | null> => {
 });
 
 export async function requireSession(): Promise<Session> {
-  return (await getSession()) ?? redirect("/sign-in");
+  const session = await getSession();
+  if (session) return session;
+  // src/proxy.ts already turned away visitors without a token, so this one has just stopped working.
+  redirect("/sign-in?notice=expired");
 }
 
 export async function preferredOrganisation() {

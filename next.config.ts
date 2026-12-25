@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
   redirects: async () => [
+    // From when accounts had a password.
+    ...["/register", "/forgot-password", "/reset-password", "/confirm-email"].map((source) => ({
+      source,
+      destination: "/sign-in",
+      permanent: false,
+    })),
     { source: "/features", destination: "/product", permanent: true },
     { source: "/app/employer", destination: "/app/employer/overview", permanent: false },
     { source: "/app/employee", destination: "/app/employee/overview", permanent: false },

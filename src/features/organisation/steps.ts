@@ -1,11 +1,11 @@
-/** The employer onboarding, in order. "account" is registration, so it is always done by now. */
+/** The employer onboarding, in order. "account" is signing in, so it is always done by now. */
 export const ONBOARDING_STEPS = [
-  { id: "account", label: "Your account" },
+  { id: "account", label: "Your wallet" },
   { id: "organisation", label: "Organisation" },
   { id: "profile", label: "Profile and country" },
   { id: "payroll", label: "Payroll preferences" },
   { id: "team", label: "Your team" },
-  { id: "wallet", label: "Payment wallet" },
+  { id: "wallet", label: "Treasury wallet" },
   { id: "finish", label: "Finish" },
 ] as const;
 

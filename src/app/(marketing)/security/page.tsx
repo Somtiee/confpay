@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const commitments = [
   {
     title: "Your keys stay yours",
-    body: "CONFPAY never asks for a private key or recovery phrase. Payments and decryption requests are signed in your own wallet.",
+    body: "CONFPAY never asks for a private key or recovery phrase. You sign in, authorise payments and open amounts with your own wallet.",
   },
   {
     title: "Amounts are opened in your browser",
@@ -20,7 +20,7 @@ const commitments = [
   },
   {
     title: "The copilot drafts, a person signs",
-    body: "It can suggest people and amounts. It cannot supply a wallet address, approve a run or start a payment.",
+    body: "It can suggest people and amounts. It cannot supply a wallet address, approve a run, sign or start a payment.",
   },
   {
     title: "Arrived means checked",
@@ -88,7 +88,7 @@ export default function SecurityPage() {
       </section>
 
       <ClosingCall title="Look around for yourself">
-        Create an organisation on testnet. No wallet is needed to register.
+        Create an organisation on testnet. A wallet is all you need: no email and no password.
       </ClosingCall>
     </>
   );

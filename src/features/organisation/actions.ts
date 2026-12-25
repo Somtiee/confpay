@@ -5,11 +5,14 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { WORKSPACE_HOME } from "@/features/access/access";
+import { TERMS_VERSION } from "@/config/terms";
 import { managesOrganisation, type Workspace } from "@/features/access/roles";
 import { type ActionResult, done, failed } from "@/lib/action-result";
 import { authoriseEmployer, ORGANISATION_COOKIE, requireSession } from "@/server/auth/session";
 import { requireSupabase } from "@/server/supabase/client";
 import {
+  type NewOrganisationInput,
+  newOrganisationSchema,
   type OrganisationInput,
   organisationSchema,
   type PayrollInput,
@@ -68,34 +71,40 @@ async function finishStep(organisationId: string, step: OnboardingStep): Promise
   redirect(`/onboarding/${furthestStep("profile", step)}` as Route);
 }
 
-/** Creates the organisation, with the caller as its owner, or updates it when it exists. */
+/**
+ * Creates the organisation. The database makes the wallet that signed in its owner, in the same
+ * transaction, so there is never one without an owner.
+ */
+export async function createOrganisation(input: NewOrganisationInput): Promise<ActionResult> {
+  const parsed = newOrganisationSchema.safeParse(input);
+  if (!parsed.success) return INVALID;
+  await requireSession();
+  const { data, error } = await (
+    await requireSupabase()
+  ).rpc("create_organisation", {
+    organisation_name: parsed.data.name,
+    accepted_terms: TERMS_VERSION,
+  });
+  if (error) return notSaved("the organisation", error);
+  await rememberOrganisation(data);
+  return saveOrganisation(data, parsed.data);
+}
+
 export async function saveOrganisation(
-  organisationId: string | null,
+  organisationId: string,
   input: OrganisationInput,
 ): Promise<ActionResult> {
   const parsed = organisationSchema.safeParse(input);
   if (!parsed.success) return INVALID;
   const { name, legalName, teamSize } = parsed.data;
-  await requireSession();
-  const supabase = await requireSupabase();
+  if (!(await authoriseEmployer(organisationId, managesOrganisation))) return NOT_ALLOWED;
 
-  let id = organisationId;
-  if (id === null) {
-    const { data, error } = await supabase.rpc("create_organisation", { organisation_name: name });
-    if (error?.message === "email_not_verified") {
-      return failed("Confirm your email address first, then create your organisation.");
-    }
-    if (error) return notSaved("the organisation", error);
-    id = data;
-    await rememberOrganisation(id);
-  } else if (!(await authoriseEmployer(id, managesOrganisation))) {
-    return NOT_ALLOWED;
-  }
-
-  const { data, error } = await supabase
+  const { data, error } = await (
+    await requireSupabase()
+  )
     .from("organisations")
     .update({ name, legal_name: legalName || null, team_size: teamSize })
-    .eq("id", id)
+    .eq("id", organisationId)
     .select("onboarded_at")
     .single();
   if (error) return notSaved("the organisation", error);

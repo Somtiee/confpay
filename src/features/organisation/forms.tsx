@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import type { ComponentProps } from "react";
 import { fieldError, ServerForm } from "@/components/server-form";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { Field } from "@/components/ui/field";
@@ -7,8 +9,14 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { useToast } from "@/components/ui/toast";
 import { payrollToken } from "@/blockchain/network";
 import type { CountryOption } from "@/lib/countries";
-import { saveOrganisation, saveOrganisationProfile, savePayrollSettings } from "./actions";
 import {
+  createOrganisation,
+  saveOrganisation,
+  saveOrganisationProfile,
+  savePayrollSettings,
+} from "./actions";
+import {
+  newOrganisationSchema,
   type OrganisationInput,
   organisationSchema,
   PAY_FREQUENCIES,
@@ -39,7 +47,7 @@ export function OrganisationForm({
   submitLabel,
   readOnly,
   compact,
-}: Omit<FormProps<OrganisationInput>, "organisationId"> & { organisationId: string | null }) {
+}: FormProps<OrganisationInput>) {
   const onSuccess = useSavedToast();
   return (
     <ServerForm
@@ -53,29 +61,88 @@ export function OrganisationForm({
       compact={compact}
     >
       {(form) => (
-        <>
-          <Field
-            label="Organisation name"
-            autoComplete="organization"
-            error={fieldError(form, "name")}
-            {...form.register("name")}
-          />
-          <Field
-            label="Legal name (optional)"
-            hint="If it differs from the name above"
-            error={fieldError(form, "legalName")}
-            {...form.register("legalName")}
-          />
-          <NativeSelect
-            label="People you pay"
-            placeholder="Choose a size"
-            options={TEAM_SIZES.map((value) => ({ value, label: value.replace("-", " to ") }))}
-            error={fieldError(form, "teamSize")}
-            {...form.register("teamSize")}
-          />
-        </>
+        <OrganisationFields
+          name={{ ...form.register("name"), error: fieldError(form, "name") }}
+          legalName={{ ...form.register("legalName"), error: fieldError(form, "legalName") }}
+          teamSize={{ ...form.register("teamSize"), error: fieldError(form, "teamSize") }}
+        />
       )}
     </ServerForm>
+  );
+}
+
+export function NewOrganisationForm() {
+  return (
+    <ServerForm
+      schema={newOrganisationSchema}
+      defaultValues={{ name: "", legalName: "", acceptsTerms: false }}
+      action={createOrganisation}
+      submitLabel="Create organisation"
+      pendingLabel="Creating…"
+    >
+      {(form) => {
+        const termsError = fieldError(form, "acceptsTerms");
+        return (
+          <>
+            <OrganisationFields
+              name={{ ...form.register("name"), error: fieldError(form, "name") }}
+              legalName={{ ...form.register("legalName"), error: fieldError(form, "legalName") }}
+              teamSize={{ ...form.register("teamSize"), error: fieldError(form, "teamSize") }}
+            />
+            <div>
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4 shrink-0 accent-accent"
+                  aria-invalid={termsError ? true : undefined}
+                  aria-describedby={termsError ? "terms-error" : undefined}
+                  {...form.register("acceptsTerms")}
+                />
+                <span>
+                  I accept the{" "}
+                  <Link href="/terms" target="_blank" className="underline underline-offset-4">
+                    testnet terms
+                  </Link>
+                  . I will not pay real salaries here.
+                </span>
+              </label>
+              {termsError ? (
+                <p id="terms-error" className="animate-fade-in text-sm text-danger">
+                  {termsError}
+                </p>
+              ) : null}
+            </div>
+          </>
+        );
+      }}
+    </ServerForm>
+  );
+}
+
+function OrganisationFields({
+  name,
+  legalName,
+  teamSize,
+}: {
+  name: Omit<ComponentProps<typeof Field>, "label">;
+  legalName: Omit<ComponentProps<typeof Field>, "label">;
+  teamSize: Omit<ComponentProps<typeof NativeSelect>, "label" | "placeholder" | "options">;
+}) {
+  return (
+    <>
+      <Field label="Organisation name" autoComplete="organization" {...name} />
+      <Field
+        label="Legal name (optional)"
+        hint="If it differs from the name above"
+        {...legalName}
+      />
+      <NativeSelect
+        label="People you pay"
+        placeholder="Choose a size"
+        options={TEAM_SIZES.map((value) => ({ value, label: value.replace("-", " to ") }))}
+        {...teamSize}
+      />
+    </>
   );
 }
 

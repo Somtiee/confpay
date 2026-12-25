@@ -22,7 +22,7 @@ export default async function TeamStep() {
   return (
     <>
       <StepHeading title="Who runs payroll with you?">
-        Invite colleagues to the employer side. The people you pay come later, in Workforce.
+        Invite colleagues by their wallet address. The people you pay come later, in Workforce.
       </StepHeading>
       <Card className="p-5">
         <InviteForm organisationId={id} organisationName={name} roles={roles.toReversed()} />

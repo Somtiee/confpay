@@ -10,7 +10,6 @@ import {
 } from "@/features/organisation/forms";
 import { getOrganisation } from "@/features/organisation/queries";
 import { organisationValues, profileValues } from "@/features/organisation/values";
-import { LinkWallet } from "@/features/wallets/link-wallet";
 import { countryOptions } from "@/lib/countries";
 import { requireWorkspace } from "@/server/auth/session";
 
@@ -18,7 +17,7 @@ export const metadata: Metadata = { title: employerModules.settings.label };
 
 export default async function OrganisationSettingsPage() {
   const { membership } = await requireWorkspace("employer");
-  const { details, payFrequency, wallet } = await getOrganisation(membership.organisationId);
+  const { details, payFrequency } = await getOrganisation(membership.organisationId);
   const readOnly = !managesOrganisation(membership.role);
   const form = { organisationId: details.id, submitLabel: "Save changes", readOnly, compact: true };
 
@@ -43,16 +42,6 @@ export default async function OrganisationSettingsPage() {
           {...form}
           defaultValues={{ payFrequency: payFrequency ?? undefined }}
         />
-      </SettingsSection>
-      <SettingsSection
-        title="Payment wallet"
-        description="Payroll will be paid from it. Changes appear in the activity log."
-      >
-        {readOnly ? (
-          <p className="font-mono text-sm break-all">{wallet ?? "No wallet added yet"}</p>
-        ) : (
-          <LinkWallet owner={{ kind: "organisation", id: details.id }} saved={wallet} />
-        )}
       </SettingsSection>
     </div>
   );

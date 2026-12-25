@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getAddress } from "viem";
 import { z } from "zod";
-import { clientEnv } from "@/env/client";
 import { assignableRoles, type MemberRole, type Workspace } from "@/features/access/roles";
 import { type ActionResult, done, failed } from "@/lib/action-result";
 import { authoriseEmployer, requireSession } from "@/server/auth/session";
 import { requireSupabase } from "@/server/supabase/client";
+import { invitationLink } from "./invitation-link";
 import { type InvitationInput, invitationSchema, roleSchema } from "./schema";
 
 const uuid = z.uuid();
@@ -15,7 +16,7 @@ const workspaceSchema = z.enum(["employer", "employee"]);
 /** The refusals the database functions raise. It has the last word on who may do what. */
 const REFUSALS: Record<string, string> = {
   not_allowed: "Your role does not allow this.",
-  already_member: "That person already has a role here. Change it in the list instead.",
+  already_member: "That wallet already has a role here. Change it in the list instead.",
   last_owner: "An organisation needs an owner. Make someone else an owner first.",
   invitation_used: "That invitation has already been accepted.",
 };
@@ -31,14 +32,15 @@ function outcome(action: string, error: { code?: string; message: string } | nul
   return done;
 }
 
-/** Returns the link to pass on. It cannot be shown again: only a hash of its token is stored. */
+/** Returns the link to pass on. It is a convenience: only the invited wallet can accept. */
 export async function invitePerson(
   organisationId: string,
   input: InvitationInput,
-): Promise<ActionResult<{ email: string; link: string }>> {
+): Promise<ActionResult<{ wallet: string; link: string }>> {
   const parsed = invitationSchema.safeParse(input);
-  if (!parsed.success) return failed("Check the email address and the role.");
-  const { email, role } = parsed.data;
+  if (!parsed.success) return failed("Check the wallet address and the role.");
+  const { role } = parsed.data;
+  const wallet = getAddress(parsed.data.wallet);
   const access = await authoriseEmployer(organisationId, (own) =>
     assignableRoles(own).includes(role),
   );
@@ -48,14 +50,14 @@ export async function invitePerson(
     await requireSupabase()
   ).rpc("create_invitation", {
     target_organisation: organisationId,
-    invitee_email: email,
+    invitee_wallet: wallet,
     invitee_role: role,
   });
   const result = outcome("inviting", error);
   if (!result.ok) return result;
   return {
     ok: true,
-    data: { email, link: new URL(`/invite/${data}`, clientEnv.NEXT_PUBLIC_SITE_URL).toString() },
+    data: { wallet, link: invitationLink(data!) },
   };
 }
 

@@ -6,8 +6,8 @@ import { siteLinks } from "@/components/marketing/site-links";
 
 const footerLinks = [
   ...siteLinks,
-  { href: "/register", label: "Register" },
-  { href: "/sign-in", label: "Sign in" },
+  { href: "/terms", label: "Terms" },
+  { href: "/sign-in", label: "Connect wallet" },
 ] as const;
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {

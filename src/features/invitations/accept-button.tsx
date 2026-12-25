@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { submitAction } from "@/lib/submit-action";
 import { acceptInvitation } from "./actions";
 
-export function AcceptInvitation({ token, label }: { token: string; label: string }) {
+export function AcceptInvitation({ id, label }: { id: string; label: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -23,7 +23,7 @@ export function AcceptInvitation({ token, label }: { token: string; label: strin
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
-            const result = await submitAction(acceptInvitation(token));
+            const result = await submitAction(acceptInvitation(id));
             if (result && !result.ok) setMessage(result.message);
           })
         }

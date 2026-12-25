@@ -54,7 +54,5 @@ export const config = {
     "/start",
     "/invite/:path*",
     "/sign-in",
-    "/register",
-    "/reset-password",
   ],
 };

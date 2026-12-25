@@ -15,8 +15,8 @@ export default async function ActivityPage() {
   return (
     <>
       <p className="mb-5 text-muted-foreground">
-        Changes to roles, invitations and wallets, newest first. Entries cannot be edited or deleted
-        in CONFPAY.
+        Changes to roles, invitations, wallets and payment control, newest first. Entries cannot be
+        edited or deleted in CONFPAY.
         {entries.length === LIMIT ? ` The last ${LIMIT} are shown.` : ""}
       </p>
       <Card>

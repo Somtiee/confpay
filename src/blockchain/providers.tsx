@@ -1,22 +1,11 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ZamaProvider } from "@zama-fhe/react-sdk";
 import { createConfig as createZamaConfig } from "@zama-fhe/react-sdk/wagmi";
 import { web } from "@zama-fhe/sdk/web";
-import { type ReactNode, useState } from "react";
-import { createConfig, http, injected, WagmiProvider } from "wagmi";
-import { clientEnv } from "@/env/client";
-import { chain, zamaChain } from "./network";
-
-const rpcUrl = clientEnv.NEXT_PUBLIC_BNB_TESTNET_RPC_URL ?? zamaChain.network;
-
-const wagmiConfig = createConfig({
-  chains: [chain],
-  connectors: [injected()],
-  transports: { [chain.id]: http(rpcUrl) },
-  ssr: true,
-});
+import type { ReactNode } from "react";
+import { zamaChain } from "./network";
+import { rpcUrl, wagmiConfig, WalletProviders } from "./wallet-providers";
 
 // Module level on purpose: a new config on re-render would reset the SDK and its permits.
 const zamaConfig = createZamaConfig({
@@ -25,15 +14,14 @@ const zamaConfig = createZamaConfig({
   relayers: { [zamaChain.id]: web() },
 });
 
-/** Wallet and encryption context. Mounted by the signed-in workspaces only. */
+/**
+ * Wallet and encryption context, for screens that encrypt or decrypt amounts. The rest use
+ * WalletProviders, which is much smaller.
+ */
 export function BlockchainProviders({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(() => new QueryClient());
-
   return (
-    <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>
-        <ZamaProvider config={zamaConfig}>{children}</ZamaProvider>
-      </QueryClientProvider>
-    </WagmiProvider>
+    <WalletProviders>
+      <ZamaProvider config={zamaConfig}>{children}</ZamaProvider>
+    </WalletProviders>
   );
 }

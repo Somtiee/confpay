@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { BlockchainProviders } from "@/blockchain/providers";
 import { ActionButton } from "@/components/action-button";
 import { StepHeading } from "@/components/step-heading";
 import { Card } from "@/components/ui/card";
 import { continueFrom } from "@/features/organisation/actions";
 import { requireOrganisationInSetup } from "@/features/organisation/queries";
-import { LinkWallet } from "@/features/wallets/link-wallet";
+import { TreasuryWallet } from "@/features/wallets/treasury-wallet";
 
-export const metadata: Metadata = { title: "Payment wallet" };
+export const metadata: Metadata = { title: "Treasury wallet" };
 
 export default async function WalletStep() {
   const { organisation } = await requireOrganisationInSetup();
@@ -15,19 +14,18 @@ export default async function WalletStep() {
   return (
     <>
       <StepHeading title="Which wallet pays people?">
-        Payroll will be paid from it, on BNB Smart Chain testnet. You can look around without one.
+        Your treasury, on BNB Smart Chain testnet. It can be the wallet you signed in with or a
+        separate one, but it always needs its own signature. You can do this later.
       </StepHeading>
       <Card className="p-5">
-        <BlockchainProviders>
-          <LinkWallet owner={{ kind: "organisation", id }} saved={organisation.wallet} />
-        </BlockchainProviders>
+        <TreasuryWallet organisationId={id} treasury={organisation.treasury} />
       </Card>
       <ActionButton
         className="mt-6"
         action={continueFrom.bind(null, id, "wallet")}
         pendingLabel="Continuing…"
       >
-        {organisation.wallet ? "Continue" : "Skip for now"}
+        {organisation.treasury ? "Continue" : "Skip for now"}
       </ActionButton>
     </>
   );

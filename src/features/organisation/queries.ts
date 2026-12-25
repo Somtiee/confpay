@@ -12,8 +12,8 @@ export const getOrganisation = cache(async (organisationId: string) => {
     supabase.from("organisations").select().eq("id", organisationId).single(),
     supabase.from("payroll_settings").select().eq("organisation_id", organisationId).maybeSingle(),
     supabase
-      .from("organisation_wallets")
-      .select()
+      .from("treasury_wallets")
+      .select("address, verified_at")
       .eq("organisation_id", organisationId)
       .maybeSingle(),
   ]);
@@ -22,7 +22,10 @@ export const getOrganisation = cache(async (organisationId: string) => {
   return {
     details: organisation.data!,
     payFrequency: payroll.data?.pay_frequency ?? null,
-    wallet: wallet.data?.address ?? null,
+    treasury: wallet.data && {
+      address: wallet.data.address,
+      verifiedAt: wallet.data.verified_at,
+    },
   };
 });
 

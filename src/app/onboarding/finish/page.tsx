@@ -5,13 +5,14 @@ import { completeOnboarding } from "@/features/organisation/actions";
 import { requireOrganisationInSetup } from "@/features/organisation/queries";
 import { PAY_FREQUENCIES } from "@/features/organisation/schema";
 import { getOpenInvitations } from "@/features/people/queries";
+import { shortAddress } from "@/lib/address";
 import { countryOptions } from "@/lib/countries";
 
 export const metadata: Metadata = { title: "Finish" };
 
 export default async function FinishStep() {
   const { organisation } = await requireOrganisationInSetup();
-  const { details, payFrequency, wallet } = organisation;
+  const { details, payFrequency, treasury } = organisation;
   const invitations = await getOpenInvitations(details.id);
   const country = countryOptions().find(({ value }) => value === details.country)?.label;
   const frequency = PAY_FREQUENCIES.find(({ value }) => value === payFrequency)?.label;
@@ -21,7 +22,7 @@ export default async function FinishStep() {
     ["Country", country ?? "Not chosen yet"],
     ["People are paid", frequency ?? "Not chosen yet"],
     ["Team", invitations.length === 0 ? "Just you" : `${invitations.length} invited`],
-    ["Payment wallet", wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : "Add it later"],
+    ["Treasury wallet", treasury ? shortAddress(treasury.address) : "Add it later"],
   ];
 
   return (

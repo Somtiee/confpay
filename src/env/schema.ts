@@ -16,6 +16,7 @@ export const clientEnvSchema = z
         .refine((key) => !key.startsWith("sb_secret_"), "is a secret key and must not be public"),
     ),
     NEXT_PUBLIC_BNB_TESTNET_RPC_URL: optional(z.url()),
+    NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: optional(z.string().regex(/^[0-9a-f]{32}$/)),
   })
   .refine(
     (env) =>

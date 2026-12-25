@@ -25,7 +25,7 @@ export default function HomePage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild variant="accent" size="lg">
-              <Link href="/register">Register your organisation</Link>
+              <Link href="/sign-in">Connect wallet</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
               <Link href="/how-it-works">How it works</Link>
@@ -115,8 +115,8 @@ export default function HomePage() {
       </section>
 
       <ClosingCall title="Try it on testnet">
-        CONFPAY is in development. You can create an account and an organisation today; pay runs
-        open as each part is finished.
+        CONFPAY is in development. You can sign in with a wallet and create an organisation today;
+        pay runs open as each part is finished.
       </ClosingCall>
     </>
   );

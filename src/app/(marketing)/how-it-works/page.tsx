@@ -55,7 +55,7 @@ export default function HowItWorksPage() {
         ))}
       </div>
       <ClosingCall title="Start with an organisation">
-        Create one now. You will need a browser wallet later, when pay runs open.
+        All you need is a browser wallet. Pay runs open later.
       </ClosingCall>
     </>
   );

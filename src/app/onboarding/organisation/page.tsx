@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { StepHeading } from "@/components/step-heading";
-import { OrganisationForm } from "@/features/organisation/forms";
+import { NewOrganisationForm, OrganisationForm } from "@/features/organisation/forms";
 import { findOrganisationInSetup, getOrganisation } from "@/features/organisation/queries";
 import { organisationValues } from "@/features/organisation/values";
 
@@ -13,14 +13,18 @@ export default async function OrganisationStep() {
   return (
     <>
       <StepHeading title="Tell us about your organisation">
-        You will be its owner. If you are here to be paid, do not create one: open the link in your
-        employer&rsquo;s invitation.
+        Your wallet will be its owner. If you are here to be paid, do not create one: ask your
+        employer to invite your wallet.
       </StepHeading>
-      <OrganisationForm
-        organisationId={details?.id ?? null}
-        defaultValues={organisationValues(details)}
-        submitLabel="Continue"
-      />
+      {details ? (
+        <OrganisationForm
+          organisationId={details.id}
+          defaultValues={organisationValues(details)}
+          submitLabel="Continue"
+        />
+      ) : (
+        <NewOrganisationForm />
+      )}
     </>
   );
 }

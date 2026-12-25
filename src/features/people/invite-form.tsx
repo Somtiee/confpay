@@ -1,6 +1,5 @@
 "use client";
 
-import { Check, Copy, Mail } from "lucide-react";
 import { useState } from "react";
 import { fieldError, ServerForm } from "@/components/server-form";
 import { Button } from "@/components/ui/button";
@@ -8,9 +7,10 @@ import { ChoiceGroup } from "@/components/ui/choice-group";
 import { Field } from "@/components/ui/field";
 import { type MemberRole, ROLE_DETAILS } from "@/features/access/roles";
 import { invitePerson } from "./actions";
+import { CopyLink } from "./copy-link";
 import { invitationSchema } from "./schema";
 
-/** Creates an invitation and hands over its link. CONFPAY does not send the email itself. */
+/** Invites a wallet. Whoever can sign with it can accept, and nobody else. */
 export function InviteForm({
   organisationId,
   organisationName,
@@ -21,7 +21,7 @@ export function InviteForm({
   /** The roles this person may grant. The database checks again. */
   roles: readonly MemberRole[];
 }) {
-  const [invited, setInvited] = useState<{ email: string; link: string } | null>(null);
+  const [invited, setInvited] = useState<{ wallet: string; link: string } | null>(null);
 
   if (invited) {
     return (
@@ -35,7 +35,7 @@ export function InviteForm({
   return (
     <ServerForm
       schema={invitationSchema}
-      defaultValues={{ email: "", role: roles[0] }}
+      defaultValues={{ wallet: "", role: roles[0] }}
       action={(values) => invitePerson(organisationId, values)}
       onSuccess={setInvited}
       submitLabel="Create invitation"
@@ -44,11 +44,15 @@ export function InviteForm({
       {(form) => (
         <>
           <Field
-            label="Their email"
-            type="email"
+            label="Their wallet address"
+            hint="Ask them for it. It starts with 0x."
+            placeholder="0x…"
             autoComplete="off"
-            error={fieldError(form, "email")}
-            {...form.register("email")}
+            autoCapitalize="none"
+            spellCheck={false}
+            className="font-mono text-sm"
+            error={fieldError(form, "wallet")}
+            {...form.register("wallet")}
           />
           <ChoiceGroup
             legend="Role"
@@ -63,48 +67,29 @@ export function InviteForm({
 }
 
 function InvitationLink({
-  email,
+  wallet,
   link,
   organisationName,
   onAnother,
 }: {
-  email: string;
+  wallet: string;
   link: string;
   organisationName: string;
   onAnother: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
-  const mail = `mailto:${email}?subject=${encodeURIComponent(
-    `Your invitation to ${organisationName} on CONFPAY`,
-  )}&body=${encodeURIComponent(
-    `You are invited to join ${organisationName} on CONFPAY.\n\nOpen this link to accept. It works once, for this email address, and expires in 7 days:\n${link}`,
-  )}`;
-
   return (
     <div className="space-y-4">
       <div role="status">
-        <p className="font-medium">Invitation ready for {email}</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Send them this link. It works once, only for that address, and expires in 7 days. We
-          cannot show it again.
+        <p className="font-medium">Invitation ready</p>
+        <p className="mt-1 font-mono text-xs break-all">{wallet}</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Send them this link. Only this wallet can accept, once, within 7 days. They will also see
+          the invitation from {organisationName} when they sign in with it.
         </p>
       </div>
       <p className="rounded-md bg-muted px-4 py-3 font-mono text-xs break-all select-all">{link}</p>
       <div className="flex flex-wrap gap-3">
-        <Button
-          onClick={async () => {
-            await navigator.clipboard.writeText(link);
-            setCopied(true);
-          }}
-        >
-          {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-          {copied ? "Copied" : "Copy link"}
-        </Button>
-        <Button variant="outline" asChild>
-          <a href={mail}>
-            <Mail aria-hidden /> Write an email
-          </a>
-        </Button>
+        <CopyLink link={link} />
         <Button variant="ghost" onClick={onAnother}>
           Invite someone else
         </Button>

@@ -22,6 +22,11 @@ export const organisationSchema = z.object({
   teamSize: z.enum(TEAM_SIZES, "Choose a size"),
 });
 
+/** Creating one takes the terms as well; editing it does not ask again. */
+export const newOrganisationSchema = organisationSchema.extend({
+  acceptsTerms: z.boolean().refine((accepted) => accepted, "Accept the terms to continue"),
+});
+
 export const profileSchema = z.object({
   country: z.string().refine((code) => COUNTRY_CODES.includes(code), "Choose a country"),
   industry: optionalText(80),
@@ -41,5 +46,6 @@ export const payrollSchema = z.object({
 });
 
 export type OrganisationInput = z.infer<typeof organisationSchema>;
+export type NewOrganisationInput = z.infer<typeof newOrganisationSchema>;
 export type ProfileInput = z.infer<typeof profileSchema>;
 export type PayrollInput = z.infer<typeof payrollSchema>;

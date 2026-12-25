@@ -10,9 +10,16 @@ onlyBuiltDependencies:
 # The npm package falls back to its platform binary without the script.
 ignoredBuiltDependencies:
   - "@foundry-rs/forge"
+  - "@reown/appkit"
 
 peerDependencyRules:
   allowedVersions:
     # OpenZeppelin Confidential Contracts pins 0.11.1, which has no BNB Chain configuration.
     # contracts/test/ToolchainCompatibility.t.sol covers the override.
     "@openzeppelin/confidential-contracts>@fhevm/solidity": "0.14.9"
+
+overrides:
+  # WalletConnect's provider pins versions with known vulnerabilities. Both are compatible updates.
+  # Drop them once `pnpm audit --prod` is clean without.
+  "es-toolkit@>=1.26.0 <1.53.1": "1.53.1"
+  "semver@>=7.0.0 <7.8.6": "7.8.6"

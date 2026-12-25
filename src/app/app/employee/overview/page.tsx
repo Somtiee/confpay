@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { type AppModule, employeeModules } from "@/config/modules";
 import { ROLE_DETAILS } from "@/features/access/roles";
-import { getPersonalWallet } from "@/features/wallets/queries";
+import { getPayoutWallet } from "@/features/wallets/queries";
 import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: employeeModules.overview.label };
@@ -31,7 +31,7 @@ const sections: { module: AppModule; title: string; empty: string }[] = [
 
 export default async function EmployeeOverviewPage() {
   const { session, membership } = await requireWorkspace("employee");
-  const wallet = await getPersonalWallet(session.userId);
+  const wallet = await getPayoutWallet(session.userId);
   const { preferredName, fullName } = session.profile;
 
   return (
@@ -52,7 +52,7 @@ export default async function EmployeeOverviewPage() {
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t pt-5">
           <div className="min-w-0">
             <p className="text-sm font-medium">
-              {wallet ? "Your pay goes to" : "Add a wallet to be paid"}
+              {wallet ? "Your pay goes to" : "Choose where you are paid"}
             </p>
             <p className="text-sm break-all text-muted-foreground">
               {wallet ? (
@@ -63,7 +63,9 @@ export default async function EmployeeOverviewPage() {
             </p>
           </div>
           <Button variant={wallet ? "outline" : "accent"} size="sm" asChild>
-            <Link href="/app/employee/settings">{wallet ? "Change wallet" : "Add a wallet"}</Link>
+            <Link href="/app/employee/settings">
+              {wallet ? "Change wallet" : "Choose a wallet"}
+            </Link>
           </Button>
         </div>
       </Card>

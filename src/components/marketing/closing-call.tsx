@@ -11,10 +11,10 @@ export function ClosingCall({ title, children }: { title: string; children: stri
         </div>
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="accent" size="lg">
-            <Link href="/register">Register your organisation</Link>
+            <Link href="/sign-in">Connect wallet</Link>
           </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/sign-in">Sign in</Link>
+            <Link href="/how-it-works">How it works</Link>
           </Button>
         </div>
       </div>
