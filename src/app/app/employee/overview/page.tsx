@@ -15,7 +15,7 @@ const sections: { module: AppModule; title: string; empty: string }[] = [
   {
     module: employeeModules.payments,
     title: "Payment history",
-    empty: "No payments yet. Only you and your employer will be able to read the amounts.",
+    empty: "No payments yet. Amounts will be encrypted on the blockchain.",
   },
   {
     module: employeeModules.receipts,

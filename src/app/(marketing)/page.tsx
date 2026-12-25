@@ -21,7 +21,7 @@ export default function HomePage() {
         <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <p className="max-w-xl text-lead text-muted-foreground">
             Pay employees and contractors on BNB Chain without publishing what anyone earns. Every
-            payment amount is encrypted, and only the people it concerns can read it.
+            payment amount is encrypted on-chain, so the public cannot read it.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild variant="accent" size="lg">

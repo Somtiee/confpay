@@ -48,12 +48,11 @@ Updated 25 December 2026, after Prompt 03 (authentication, onboarding, roles and
 
 ## Blockers
 
-| Blocker                                | Blocks                     | Who resolves it              |
-| -------------------------------------- | -------------------------- | ---------------------------- |
-| No Supabase project                    | Anyone signing in for real | Owner: create it, see README |
-| No funded testnet wallet               | Deployment, live payments  | Owner: use a faucet          |
-| Pay data storage (see ARCHITECTURE.md) | Payroll schema, copilot    | Owner, before payroll        |
-| AI provider not chosen                 | Copilot                    | Owner, before copilot        |
+| Blocker                  | Blocks                     | Who resolves it              |
+| ------------------------ | -------------------------- | ---------------------------- |
+| No Supabase project      | Anyone signing in for real | Owner: create it, see README |
+| No funded testnet wallet | Deployment, live payments  | Owner: use a faucet          |
+| AI provider not chosen   | Copilot                    | Owner, before copilot        |
 
 ## Known gaps
 

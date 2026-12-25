@@ -61,13 +61,14 @@ Tokens live in `src/app/globals.css`; components never use raw colours or fonts.
 
 ## Privacy model
 
-| Information                        | Where it lives             | Who can read it                          |
-| ---------------------------------- | -------------------------- | ---------------------------------------- |
-| Payment amounts and token balances | Encrypted on-chain         | Holder; payer and recipient per payment  |
-| Addresses, timing and token        | Public on-chain            | Anyone                                   |
-| Amounts shielded or unshielded     | Public on-chain            | Anyone                                   |
-| Names, emails, countries, roles    | Postgres, protected by RLS | The person, the employer side, operators |
-| Linked wallet addresses            | Postgres, protected by RLS | The person, the employer side, operators |
+| Information                                  | Where it lives             | Who can read it                          |
+| -------------------------------------------- | -------------------------- | ---------------------------------------- |
+| Payment amounts and token balances           | Encrypted on-chain         | Holder; payer and recipient per payment  |
+| Addresses, timing and token                  | Public on-chain            | Anyone                                   |
+| Amounts shielded or unshielded               | Public on-chain            | Anyone                                   |
+| Names, emails, countries, roles              | Postgres, protected by RLS | The person, the employer side, operators |
+| Linked wallet addresses                      | Postgres, protected by RLS | The person, the employer side, operators |
+| Salary figures entered for payroll (planned) | Postgres, protected by RLS | The person, the employer side, operators |
 
 Two consequences for the payroll modules:
 
@@ -77,10 +78,15 @@ Two consequences for the payroll modules:
   the balance is too low. A pay run must decrypt and compare the transferred amount before it is
   marked paid. `contracts/test/ToolchainCompatibility.t.sol` demonstrates this.
 
-**Open decision:** the employer needs salary figures off-chain to prepare a run and the copilot needs
-them to draft one. Storing them in Postgres under RLS is simple but lets the operator read them;
-encrypting them in the browser protects them but limits reports and the copilot. No table stores pay
-data yet, so this can still go either way. It must be settled before the payroll schema.
+**Decision: salary figures live in Postgres.** The employer needs them off-chain to prepare a run,
+reports and the copilot. The owner chose Postgres over encrypting them in the browser, knowing that
+whoever operates the database can read them. What follows for the payroll schema:
+
+- Row level security as for everything else: the employer side reads its own organisation's figures,
+  people read their own, colleagues and other organisations read nothing.
+- Amounts decrypted from the chain are still never sent to the server.
+- Public pages must not claim that only the payer and recipient can read a salary. That is true of the
+  on-chain amount alone, and the security page says so.
 
 ## Access control
 

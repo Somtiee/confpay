@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       aside={
         <div className="mx-auto w-full max-w-md">
           <p className="mb-8 font-display text-title font-semibold text-balance">
-            Only the people a payment concerns can read it.
+            What you are paid stays off the public record.
           </p>
           <PayslipDemo />
         </div>

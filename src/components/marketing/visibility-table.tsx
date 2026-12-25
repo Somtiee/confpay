@@ -26,6 +26,11 @@ const ROWS: readonly { information: string; state: keyof typeof STATES; readers:
     state: "offChain",
     readers: "The person, their organisation's payroll team and CONFPAY's operators",
   },
+  {
+    information: "Salary figures an employer enters to prepare payroll",
+    state: "offChain",
+    readers: "The person, their organisation's payroll team and CONFPAY's operators",
+  },
 ];
 
 export function VisibilityTable() {

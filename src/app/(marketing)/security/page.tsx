@@ -30,6 +30,10 @@ const commitments = [
 
 const limits = [
   {
+    title: "The salaries you enter are in our database",
+    body: "Preparing payroll needs the figures. They are kept off the blockchain and closed to other organisations and colleagues, but whoever operates CONFPAY's database could read them.",
+  },
+  {
     title: "Timing can say a lot",
     body: "If you deposit exactly one month's payroll the day before you pay it, the deposit gives away the total. Fund early, and in round amounts.",
   },
