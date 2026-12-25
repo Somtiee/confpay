@@ -1,69 +1,91 @@
 import type { Metadata } from "next";
+import { ClosingCall } from "@/components/marketing/closing-call";
+import { PageIntro } from "@/components/marketing/page-intro";
+import { VisibilityTable } from "@/components/marketing/visibility-table";
+import { Reveal } from "@/components/motion/reveal";
 
-export const metadata: Metadata = { title: "Security and privacy" };
+export const metadata: Metadata = {
+  title: "Security and privacy",
+  description: "What CONFPAY encrypts, what stays public, and who can read each piece.",
+};
 
-const visibility = [
-  ["Payment amounts", "Encrypted", "The payer and the recipient"],
-  ["Confidential token balances", "Encrypted", "The holder"],
-  ["Paying and receiving wallet addresses", "Public", "Anyone"],
-  ["When a payment was made, and in which token", "Public", "Anyone"],
-  ["Amounts moved into or out of the confidential token", "Public", "Anyone"],
-  [
-    "Names, roles and other payroll records",
-    "Not on-chain",
-    "The person, their organisation and CONFPAY's operators",
-  ],
-] as const;
+const commitments = [
+  {
+    title: "Your keys stay yours",
+    body: "CONFPAY never asks for a private key or recovery phrase. Payments and decryption requests are signed in your own wallet.",
+  },
+  {
+    title: "Amounts are opened in your browser",
+    body: "On-chain amounts are decrypted on the device of someone allowed to read them. The result is not sent to our server.",
+  },
+  {
+    title: "The copilot drafts, a person signs",
+    body: "It can suggest people and amounts. It cannot supply a wallet address, approve a run or start a payment.",
+  },
+  {
+    title: "Arrived means checked",
+    body: "A confidential transfer without enough funds succeeds on-chain but moves nothing. CONFPAY is designed to check the amount before it marks a payment as paid.",
+  },
+];
+
+const limits = [
+  {
+    title: "Timing can say a lot",
+    body: "If you deposit exactly one month's payroll the day before you pay it, the deposit gives away the total. Fund early, and in round amounts.",
+  },
+  {
+    title: "Privacy rests on the Zama Protocol",
+    body: "Encryption, access rules and decryption depend on its contracts, its key holders and its relayer working as documented.",
+  },
+  {
+    title: "Testnet, and not audited",
+    body: "This is a demonstration. Do not use it to pay real salaries.",
+  },
+];
 
 export default function SecurityPage() {
   return (
-    <div className="py-10 lg:py-16">
-      <h1 className="text-4xl">What stays private, and what does not</h1>
-      <p className="mt-4 max-w-prose text-muted-foreground">
-        CONFPAY uses the Zama Protocol, which lets a contract add and subtract encrypted numbers
-        without decrypting them. That hides amounts. It does not hide that a payment took place.
-      </p>
-      <div
-        className="mt-10 overflow-x-auto rounded-lg border"
-        tabIndex={0}
-        role="region"
-        aria-label="Who can see what"
-      >
-        <table className="w-full min-w-[36rem] bg-surface text-left text-sm">
-          <thead className="border-b">
-            <tr>
-              {["Information", "On the blockchain", "Who can read it"].map((heading) => (
-                <th key={heading} scope="col" className="px-4 py-3 font-medium">
-                  {heading}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {visibility.map(([information, onChain, readers]) => (
-              <tr key={information}>
-                <th scope="row" className="px-4 py-3 font-normal">
-                  {information}
-                </th>
-                <td className="px-4 py-3">{onChain}</td>
-                <td className="px-4 py-3 text-muted-foreground">{readers}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <section className="mt-12 max-w-prose space-y-4">
-        <h2 className="text-xl">Keys stay with their owners</h2>
-        <p className="text-muted-foreground">
-          CONFPAY never asks for a private key or a recovery phrase. Payments and decryption
-          requests are signed in your own wallet, and amounts are decrypted in your browser.
-        </p>
-        <h2 className="pt-4 text-xl">Testnet only</h2>
-        <p className="text-muted-foreground">
-          This is a demonstration on BNB Smart Chain testnet. It has not been audited, and it should
-          not be used to pay real salaries.
-        </p>
+    <>
+      <PageIntro title="What stays private, and what does not">
+        The Zama Protocol lets a contract add and subtract encrypted numbers without decrypting
+        them. That hides amounts. It does not hide that a payment took place.
+      </PageIntro>
+
+      <section className="container-page pb-section" aria-label="Who can read what">
+        <VisibilityTable />
       </section>
-    </div>
+
+      <section className="border-y bg-subtle">
+        <div className="container-page py-section">
+          <h2 className="max-w-2xl text-title">How CONFPAY is built to protect pay</h2>
+          <dl className="mt-12 grid gap-x-16 gap-y-10 md:grid-cols-2">
+            {commitments.map(({ title, body }, index) => (
+              <Reveal key={title} delay={(index % 2) * 0.08}>
+                <dt className="font-display text-heading font-semibold">{title}</dt>
+                <dd className="mt-2 max-w-prose text-muted-foreground">{body}</dd>
+              </Reveal>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="container-page pt-section">
+        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
+          <h2 className="text-title lg:col-span-5">What to know before you rely on it</h2>
+          <dl className="divide-y border-y lg:col-span-7">
+            {limits.map(({ title, body }) => (
+              <div key={title} className="py-6">
+                <dt className="font-medium">{title}</dt>
+                <dd className="mt-1.5 max-w-prose text-muted-foreground">{body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <ClosingCall title="Look around for yourself">
+        Create an organisation on testnet. No wallet is needed to register.
+      </ClosingCall>
+    </>
   );
 }

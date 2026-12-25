@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { formatTokenAmount } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
 
@@ -31,36 +31,40 @@ export function ConfidentialAmount({
   decimals: number;
   className?: string;
 }) {
-  const reducedMotion = useReducedMotion();
-
   return (
-    <span className={cn("relative inline-flex items-center font-mono tabular-nums", className)}>
+    <span
+      className={cn(
+        "relative inline-flex items-baseline whitespace-nowrap tabular-nums",
+        className,
+      )}
+    >
       {value.status === "revealed" ? (
         <span>
           {formatTokenAmount(value.amount, decimals)}{" "}
-          <span className="text-muted-foreground">{symbol}</span>
+          <span className="text-[0.8em] text-muted-foreground">{symbol}</span>
         </span>
       ) : (
         <>
           <span className="sr-only">{LABELS[value.status]}</span>
           {/* Fixed width: a bar as long as the number would leak its size. */}
           <span aria-hidden className="invisible">
-            00,000.00 {symbol}
+            00,000.00 <span className="text-[0.8em]">{symbol}</span>
           </span>
         </>
       )}
       <AnimatePresence initial={false}>
         {value.status !== "revealed" && (
           <motion.span
-            key="bar"
+            key="seal"
             aria-hidden
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             exit={{ scaleX: 0 }}
-            transition={{ duration: reducedMotion ? 0 : 0.25, ease: "easeOut" }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "absolute inset-x-0 inset-y-0.5 origin-right rounded-xs bg-sealed",
-              value.status === "decrypting" && "motion-safe:animate-pulse",
+              "absolute inset-x-0 inset-y-[0.12em] origin-right rounded-xs bg-sealed",
+              value.status === "decrypting" &&
+                "animate-shimmer bg-[linear-gradient(90deg,transparent_35%,var(--accent)_50%,transparent_65%)] bg-[length:200%_100%]",
               value.status === "denied" && "opacity-40",
             )}
           />

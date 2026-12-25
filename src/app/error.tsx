@@ -13,7 +13,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
 
   return (
     <div role="alert" className="mx-auto flex max-w-md flex-col items-start gap-4 px-4 py-16">
-      <h1 className="text-2xl">This page did not load</h1>
+      <h1 className="text-title">This page did not load</h1>
       <p className="text-muted-foreground">
         Nothing was changed or paid. Try again, and if it keeps happening, quote the reference
         below.

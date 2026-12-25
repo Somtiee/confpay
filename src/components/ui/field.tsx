@@ -1,34 +1,40 @@
 import { type ComponentProps, useId } from "react";
 import { cn } from "@/lib/utils";
 
-/** A labelled text input whose error is announced and linked to the control. */
+export const controlStyles =
+  "h-11 w-full rounded-md border border-input/70 bg-surface px-3.5 text-base transition-colors hover:border-input placeholder:text-muted-foreground aria-invalid:border-danger disabled:opacity-55 sm:text-sm";
+
+/** A labelled text input whose hint and error are linked to the control. */
 export function Field({
   label,
+  hint,
   error,
   className,
   ...props
-}: ComponentProps<"input"> & { label: string; error?: string }) {
+}: ComponentProps<"input"> & { label: string; hint?: string; error?: string }) {
   const id = useId();
-  const errorId = `${id}-error`;
+  const noteId = `${id}-note`;
+  const note = error ?? hint;
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        className={cn(
-          "h-11 w-full rounded-md border border-input bg-surface px-3 text-base aria-invalid:border-danger sm:text-sm",
-          className,
-        )}
+        aria-describedby={note ? noteId : undefined}
+        className={cn(controlStyles, className)}
         {...props}
       />
-      {error ? (
-        <p id={errorId} className="text-sm text-danger">
-          {error}
+      {note ? (
+        <p
+          id={noteId}
+          key={note}
+          className={cn("animate-fade-in text-sm", error ? "text-danger" : "text-muted-foreground")}
+        >
+          {note}
         </p>
       ) : null}
     </div>

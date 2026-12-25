@@ -26,7 +26,8 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "6.0.0",
+    "@fontsource-variable/funnel-display": "6.0.0",
+    "@fontsource-variable/funnel-sans": "6.0.0",
     "@fontsource-variable/jetbrains-mono": "6.0.0",
     "@hookform/resolvers": "7.0.29",
     "@supabase/ssr": "0.12.7",

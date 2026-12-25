@@ -37,5 +37,6 @@ export const config = {
     "/notifications",
     "/account",
     "/sign-in",
+    "/register",
   ],
 };

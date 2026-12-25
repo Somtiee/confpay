@@ -30,14 +30,14 @@ Open http://localhost:3000. Every variable may stay empty; sign-in is then unava
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In its SQL editor, run the files in `supabase/migrations` in name order.
 3. Put the project URL and publishable key in `.env.local` and restart.
-4. Registration is not built yet, so add a user under Authentication > Users, then give that user an
-   organisation from the SQL editor:
+4. Under Authentication > URL Configuration, add `http://localhost:3000/auth/confirm` to the redirect
+   URLs, and the same path on your deployed address.
+5. Open `/register` to create an account and an organisation.
 
-   ```sql
-   with org as (insert into organisations (name) values ('Acme') returning id)
-   insert into organisation_members (organisation_id, user_id, role)
-   select org.id, users.id, 'owner' from org, auth.users where users.email = 'you@example.com';
-   ```
+### Add the logo
+
+Put the official files at `public/brand/confpay-light.webp` (black, for light backgrounds) and
+`public/brand/confpay-dark.webp` (white, for dark backgrounds), then restart.
 
 ## Commands
 

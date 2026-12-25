@@ -20,6 +20,8 @@ import type { Route } from "next";
 export type AppModule = {
   href: Route;
   label: string;
+  /** For the bottom bar, where `label` is too long. */
+  shortLabel?: string;
   summary: string;
   icon: LucideIcon;
   /** Flip to "ready" when the module replaces its placeholder page. */
@@ -59,6 +61,7 @@ export const employerModules = {
   copilot: {
     href: "/employer/copilot",
     label: "AI Payout Copilot",
+    shortLabel: "Copilot",
     summary: "Describe who to pay in plain language and get a draft to check and approve.",
     icon: Sparkles,
     status: "planned",
@@ -104,6 +107,7 @@ export const employeeModules = {
   payments: {
     href: "/employee/payments",
     label: "My payments",
+    shortLabel: "Payments",
     summary: "Payments you have received. Amounts decrypt in your browser with your wallet.",
     icon: WalletCards,
     status: "planned",
@@ -111,6 +115,7 @@ export const employeeModules = {
   upcoming: {
     href: "/employee/upcoming",
     label: "Upcoming payments",
+    shortLabel: "Upcoming",
     summary: "When you will next be paid, and for what.",
     icon: CalendarDays,
     status: "planned",
@@ -151,4 +156,20 @@ export const sharedModules = {
 export const modulesByWorkspace = {
   employer: Object.values(employerModules),
   employee: Object.values(employeeModules),
+};
+
+/** The bottom bar on phones: the few places people go daily. Everything else is behind "More". */
+export const bottomNavigation = {
+  employer: [
+    employerModules.overview,
+    employerModules.payroll,
+    employerModules.copilot,
+    employerModules.workforce,
+  ],
+  employee: [
+    employeeModules.overview,
+    employeeModules.payments,
+    employeeModules.upcoming,
+    employeeModules.payslips,
+  ],
 };

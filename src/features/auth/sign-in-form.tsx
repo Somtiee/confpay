@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { signIn } from "./actions";
 import { type SignInInput, signInSchema } from "./schema";
+import { submitAction } from "./submit-action";
 
 export function SignInForm() {
   const {
@@ -20,15 +21,8 @@ export function SignInForm() {
   });
 
   const submit = handleSubmit(async (values) => {
-    try {
-      const result = await signIn(values);
-      // On success the action redirects, and there is no result.
-      if (result && !result.ok) setError("root", { message: result.message });
-    } catch (error) {
-      // Next.js signals the redirect by throwing; it has to pass through.
-      if (error instanceof Error && "digest" in error) throw error;
-      setError("root", { message: "We could not reach CONFPAY. Check your connection." });
-    }
+    const message = await submitAction(signIn(values));
+    if (message) setError("root", { message });
   });
 
   return (
@@ -52,7 +46,7 @@ export function SignInForm() {
         error={errors.password?.message}
         {...register("password")}
       />
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" variant="accent" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? "Signing in…" : "Sign in"}
       </Button>
     </form>

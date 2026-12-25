@@ -1,11 +1,20 @@
 import type { ReactNode } from "react";
-import { Logo } from "@/components/brand/logo";
+import { FocusedLayout } from "@/components/focused-layout";
+import { PayslipDemo } from "@/components/marketing/payslip-demo";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-sm flex-col px-4 py-6">
-      <Logo />
-      <main className="flex flex-1 flex-col justify-center py-12">{children}</main>
-    </div>
+    <FocusedLayout
+      aside={
+        <div className="mx-auto w-full max-w-md">
+          <p className="mb-8 font-display text-title font-semibold text-balance">
+            Only the people a payment concerns can read it.
+          </p>
+          <PayslipDemo />
+        </div>
+      }
+    >
+      {children}
+    </FocusedLayout>
   );
 }

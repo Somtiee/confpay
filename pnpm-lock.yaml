@@ -8,7 +8,10 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/instrument-sans':
+      '@fontsource-variable/funnel-display':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource-variable/funnel-sans':
         specifier: 6.0.0
         version: 6.0.0
       '@fontsource-variable/jetbrains-mono':
@@ -338,8 +341,11 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/instrument-sans@6.0.0':
-    resolution: {integrity: sha512-UJWJYFz3JCywONO20dGkJZKIUUgQqQ0RmjMrI57pbz+YbujPUWU1bwyvLo+/mNy/e0Hi6H7qJwVdtkD0zrQn2A==}
+  '@fontsource-variable/funnel-display@6.0.0':
+    resolution: {integrity: sha512-HZdY0e1CNfIlcMlWEswgf525tqmY3w5yZg0eGyT/3TNxoCBcng9jZ8DPCkyXNxcSQdk7FPziCoEnQxW1pCrHRQ==}
+
+  '@fontsource-variable/funnel-sans@6.0.0':
+    resolution: {integrity: sha512-Rlcyi9vW8TyhTAjmdEKugd8e0WWBA8UXsZARHTpbGqQehP+YQdQ0Z85PtsflCwARoS76a8RHgu/WZ66Lkf3Otg==}
 
   '@fontsource-variable/jetbrains-mono@6.0.0':
     resolution: {integrity: sha512-AT+eaG6UbSPcSRfaavnNI7qQMYWUW8lZEOM88VXM5LnTjCyIcLEkQvq8SK2/tvMpSUnBB3m40Ac6WoqhVR4eXg==}
@@ -4319,7 +4325,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/instrument-sans@6.0.0': {}
+  '@fontsource-variable/funnel-display@6.0.0': {}
+
+  '@fontsource-variable/funnel-sans@6.0.0': {}
 
   '@fontsource-variable/jetbrains-mono@6.0.0': {}
 

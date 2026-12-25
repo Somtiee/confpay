@@ -1,16 +1,16 @@
-import type { AppModule } from "@/config/modules";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import type { AppModule } from "@/config/modules";
 
 /** Holds a module's place until it is built. Says so plainly and shows no invented data. */
 export function PlannedModule({ module }: { module: AppModule }) {
-  const { label, summary, icon: Icon } = module;
   return (
     <>
-      <h1 className="text-2xl">{label}</h1>
-      <Card className="mt-6 flex flex-col items-start gap-4 p-6 sm:p-10">
-        <Icon aria-hidden className="size-6 text-muted-foreground" />
-        <p className="max-w-prose">{summary}</p>
-        <p className="text-sm text-muted-foreground">This area is not available yet.</p>
+      <h1 className="text-title">{module.label}</h1>
+      <Card className="mt-8">
+        <EmptyState icon={module.icon} title="This area is not available yet">
+          <p>{module.summary}</p>
+        </EmptyState>
       </Card>
     </>
   );

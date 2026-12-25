@@ -22,8 +22,10 @@ The server never holds a wallet key and never sees a value the browser decrypts 
 src/
   app/                 Routes only: (marketing), (auth), (app)/employer, /employee, /(shared)
   components/ui/       Primitives in shadcn/ui style. No product, server or blockchain imports
-  components/          Shared product components, such as ConfidentialAmount and the workspace shell
-  config/modules.ts    Registry of signed-in areas; sidebars, titles and features page read it
+  components/product/  What a payment looks like: amounts, statuses, tables, payslips
+  components/marketing/ Public pages. Their previews are built from components/product
+  components/          Also brand (logo), theme, motion and the workspace shell
+  config/modules.ts    Registry of signed-in areas; navigation, titles and product page read it
   features/<name>/     One folder per feature: schema, server actions, components, tests
   server/              Server-only code: auth, Supabase, AI. Imports "server-only"
   blockchain/          Network constants, wallet and Zama providers
@@ -35,6 +37,26 @@ tests/database/        Migrations and RLS policies run against in-process Postgr
 
 ESLint enforces the `env` and `components/ui` rules. `server-only` breaks the build if server code is
 imported into the browser bundle.
+
+## Design system
+
+Tokens live in `src/app/globals.css`; components never use raw colours or fonts.
+
+- **Themes.** Each token has a light and a dark value, chosen separately. The device decides until
+  someone picks a theme, which sets `data-theme` on `<html>` before first paint. The same attribute
+  on any element gives that part of the page a theme of its own.
+- **Logo.** `Logo` shows the black or white file from `public/brand` to suit the theme around it. The
+  files are supplied, never redrawn. Until both exist, the name is set as text.
+- **Colour.** Charcoal on warm white, white on obsidian, one blue. Blue marks the main action, the
+  current place and progress. Green, amber and red mean paid, needs attention and failed, always with
+  an icon and a word. Chart colours were checked for colour-blind separation on both surfaces.
+- **Sealed amounts.** `ConfidentialAmount` covers an encrypted value with a bar of fixed width, so the
+  bar does not hint at the size of the number. Every on-chain amount is shown with it.
+- **Motion.** CSS for anything on the first screen, Motion for shared indicators, scroll entrances and
+  toasts. Both respect the reduced motion setting.
+- **Small screens.** `DataTable` becomes a list when its container is narrow. Workspaces have a bottom
+  bar and a drawer in place of the sidebar. Dialogs rise from the bottom edge.
+- **Previews.** Public pages use the real product components with invented data, and say so.
 
 ## Privacy model
 

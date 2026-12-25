@@ -4,6 +4,7 @@ import { Wallet } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { useConnect, useConnection, useConnectors, useDisconnect, useSwitchChain } from "wagmi";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 import { chain } from "./network";
 
 const subscribe = () => () => {};
@@ -17,9 +18,11 @@ export function WalletButton() {
   );
   const connection = useConnection();
   const connectors = useConnectors();
-  const connect = useConnect();
+  const toast = useToast();
+  const onError = (error: Error) => toast({ tone: "danger", ...describeError(error) });
+  const connect = useConnect({ mutation: { onError } });
+  const switchChain = useSwitchChain({ mutation: { onError } });
   const disconnect = useDisconnect();
-  const switchChain = useSwitchChain();
 
   if (!hydrated) {
     return (
@@ -29,52 +32,55 @@ export function WalletButton() {
     );
   }
 
-  const error = connect.error ?? switchChain.error;
   const connector = connectors[0];
 
+  if (!connection.address) {
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={connect.isPending || !connector}
+        onClick={() => connector && connect.mutate({ connector, chainId: chain.id })}
+      >
+        <Wallet aria-hidden /> {connect.isPending ? "Connecting…" : "Connect wallet"}
+      </Button>
+    );
+  }
+  if (connection.chainId !== chain.id) {
+    return (
+      <Button
+        size="sm"
+        disabled={switchChain.isPending}
+        onClick={() => switchChain.mutate({ chainId: chain.id })}
+      >
+        Switch network
+      </Button>
+    );
+  }
   return (
-    <div className="flex items-center gap-3">
-      <p role="status" className="max-w-56 truncate text-sm text-danger empty:hidden">
-        {error ? describeError(error) : null}
-      </p>
-      {!connection.address ? (
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={connect.isPending || !connector}
-          onClick={() => connector && connect.mutate({ connector, chainId: chain.id })}
-        >
-          <Wallet aria-hidden /> {connect.isPending ? "Connecting…" : "Connect wallet"}
-        </Button>
-      ) : connection.chainId !== chain.id ? (
-        <Button
-          size="sm"
-          disabled={switchChain.isPending}
-          onClick={() => switchChain.mutate({ chainId: chain.id })}
-        >
-          Switch to {chain.name}
-        </Button>
-      ) : (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => disconnect.mutate({})}
-          aria-label={`Disconnect wallet ${connection.address}`}
-        >
-          <Wallet aria-hidden />
-          <span className="font-mono">
-            {connection.address.slice(0, 6)}…{connection.address.slice(-4)}
-          </span>
-        </Button>
-      )}
-    </div>
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => disconnect.mutate({})}
+      aria-label={`Disconnect wallet ${connection.address}`}
+    >
+      <Wallet aria-hidden />
+      <span className="font-mono">
+        {connection.address.slice(0, 6)}…{connection.address.slice(-4)}
+      </span>
+    </Button>
   );
 }
 
 function describeError(error: Error) {
   if (error.name === "ConnectorNotFoundError" || error.name === "ProviderNotFoundError") {
-    return "No browser wallet found";
+    return {
+      title: "No browser wallet found",
+      description: "Install a wallet extension such as MetaMask, then reload this page.",
+    };
   }
-  if (error.name === "UserRejectedRequestError") return "Request declined in your wallet";
-  return "Your wallet could not connect";
+  if (error.name === "UserRejectedRequestError") {
+    return { title: "Request declined", description: "You declined it in your wallet." };
+  }
+  return { title: "Your wallet could not connect", description: "Unlock it and try again." };
 }
