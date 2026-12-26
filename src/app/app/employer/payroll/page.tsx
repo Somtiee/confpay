@@ -25,8 +25,8 @@ export default async function PayrollPage() {
         Choose people, set amounts and see what still stands in the way.
       </PageHeading>
       <DevelopmentNotice>
-        You can draft and check a run with your own people. Drafts are not saved, and nothing can be
-        sent yet.
+        You can draft and check a run with your own people. Drafts are not saved, and a whole run
+        cannot be sent yet. To pay one person now, use Confidential Payments.
       </DevelopmentNotice>
       <Card className="overflow-hidden">
         {payees.length === 0 ? (

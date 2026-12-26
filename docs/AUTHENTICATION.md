@@ -108,9 +108,10 @@ Being signed in is not consent to pay. Neither is approving. A payment needs all
    that request, its contents, its treasury and a single-use nonce.
 
 The database checks each step, and checks the policy and treasury again at the last one. The copilot has
-no part in it: it holds no key, and nothing it returns can sign or approve. **No screen raises a payment
-yet.** Payroll will call `src/server/payments/authorisation.ts`, and must not submit anything unless
-`authorisePayment()` succeeds.
+no part in it: it holds no key, and nothing it returns can sign or approve. The contents are one hash
+over the network, the token, the treasury and each wallet with its amount. The server works that hash
+out again from the stored rows before anyone can sign, so a row changed in between stops the payment.
+What happens next is in [PAYMENTS.md](./PAYMENTS.md).
 
 This controls what CONFPAY will submit. The treasury is still an ordinary wallet: whoever holds its key
 can move its funds without us.

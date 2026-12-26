@@ -7,6 +7,7 @@ import { requireSession } from "@/server/auth/session";
 import { supabaseAdmin } from "@/server/supabase/admin";
 import { requireSupabase } from "@/server/supabase/client";
 import { consumeChallenge, issueChallenge, verifySigner } from "@/server/wallet/challenge";
+import { hashContents } from "./contents";
 
 /*
  * The last gate before a payment leaves the treasury. Signing in is not consent to pay, and neither
@@ -59,19 +60,35 @@ const REFUSALS: Record<string, string> = {
   not_allowed: "Your wallet has not been appointed to authorise payments.",
   payment_not_approved: "This payment does not have the approvals it needs.",
   payment_expired: "This payment request has expired. Prepare it again.",
+  recipient_changed:
+    "Someone in this payment has changed the wallet they are paid to. Prepare it again.",
   treasury_changed: "The treasury wallet has changed since this was approved. Prepare it again.",
 };
 
-/** Read as the signed-in person, so only the employer side of the organisation finds it. */
-async function findRequest(requestId: string) {
+/**
+ * Read as the signed-in person, so only the employer side of the organisation finds it. Also null
+ * when what it would pay is not what its hash, and so its approval, stands for.
+ */
+export async function findRequest(requestId: string): Promise<PaymentRequest | null> {
   const { data } = await (
     await requireSupabase()
   )
     .from("payment_requests")
-    .select("id, reference, contents_hash, payee_count, treasury_address")
+    .select(
+      "id, reference, contents_hash, contents_salt, payee_count, treasury_address, payment_items(recipient_address, amount)",
+    )
     .eq("id", requestId)
     .maybeSingle();
-  return data;
+  if (!data?.contents_salt) return null;
+  const items = data.payment_items.map(({ recipient_address, amount }) => ({
+    address: recipient_address,
+    amount: BigInt(amount),
+  }));
+  const intact =
+    items.length === data.payee_count &&
+    hashContents(data.treasury_address, items, data.contents_salt) === data.contents_hash;
+  if (!intact) console.error("[payments] contents do not match their hash", { id: data.id });
+  return intact ? data : null;
 }
 
 /** What the appointed wallet has to sign. */

@@ -255,7 +255,9 @@ function SimulatedRun({
 }
 
 export function TransactionsScene() {
-  return <TransactionCentre transactions={sampleTransactions} explorer="" {...SAMPLE_TOKEN} />;
+  return (
+    <TransactionCentre simulated transactions={sampleTransactions} explorer="" {...SAMPLE_TOKEN} />
+  );
 }
 
 const { name, amount } = samplePeople[0];

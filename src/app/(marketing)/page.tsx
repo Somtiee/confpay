@@ -81,7 +81,7 @@ export default function HomePage() {
       <section className="border-y bg-subtle">
         <div className="container-page py-section">
           <SectionHeading lead="From funding to payslip" title="in five steps" className="mb-14">
-            Pay runs are still being built. This is how one will go.
+            Paying one person works today, with test money. This is how a whole run will go.
           </SectionHeading>
           <Steps />
         </div>

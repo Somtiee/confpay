@@ -2,28 +2,17 @@ import "server-only";
 import {
   type Address,
   compactSignatureToSignature,
-  createPublicClient,
   type Hash,
   type Hex,
-  http,
   isAddressEqual,
   parseCompactSignature,
   recoverAddress,
   serializeSignature,
   size,
 } from "viem";
-import { chain, zamaChain } from "@/blockchain/network";
-import { clientEnv } from "@/env/client";
+import { chainReader } from "@/server/chain";
 
 export type WalletKind = "externally_owned" | "smart_contract";
-
-const publicClient = createPublicClient({
-  chain,
-  transport: http(clientEnv.NEXT_PUBLIC_BNB_TESTNET_RPC_URL ?? zamaChain.network, {
-    timeout: 8_000,
-    retryCount: 1,
-  }),
-});
 
 /**
  * What kind of wallet signed, or null when the signature is not the wallet's.
@@ -40,9 +29,9 @@ export async function signingWallet(
   const signer = await recoverAddress({ hash, signature: ordinary(signature) }).catch(() => null);
   if (signer && isAddressEqual(signer, address)) return "externally_owned";
 
-  if (await publicClient.verifyHash({ address, hash, signature })) return "smart_contract";
+  if (await chainReader.verifyHash({ address, hash, signature })) return "smart_contract";
   // viem also says no when the call never arrived. Ask something with a known answer to tell apart.
-  await publicClient.getChainId();
+  await chainReader.getChainId();
   return null;
 }
 

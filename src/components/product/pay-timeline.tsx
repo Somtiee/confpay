@@ -44,21 +44,25 @@ export function PayTimeline({ steps }: { steps: readonly PayStep[] }) {
 }
 
 /** The road to a first payment, from what this person can know about it. */
-export const firstPaymentSteps = (employer: string, walletChosen: boolean): PayStep[] => [
+export const firstPaymentSteps = (
+  employer: string,
+  walletChosen: boolean,
+  paid: boolean,
+): PayStep[] => [
   {
     title: "Choose where you are paid",
     detail: walletChosen ? "Your wallet is set." : "Pick a wallet and confirm it with a signature.",
     done: walletChosen,
   },
   {
-    title: `${employer} schedules a payment`,
-    detail: "The date will appear here. The amount will be yours to open.",
-    done: false,
+    title: `${employer} prepares a payment`,
+    detail: "The payroll team approves it and signs for it.",
+    done: paid,
   },
   {
     title: "The payment arrives",
-    detail: "CONFPAY checks the full amount came through before calling it paid.",
-    done: false,
+    detail: "The network records it, with the amount encrypted.",
+    done: paid,
   },
   {
     title: "You open your amount",

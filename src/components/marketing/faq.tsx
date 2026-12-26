@@ -34,7 +34,7 @@ const QUESTIONS = [
   {
     question: "What works today?",
     answer:
-      "Wallet sign-in, organisations, invitations, roles, treasury registration, approval policies and both workspaces. Pay runs are not open yet, so every payment you see on this site is a simulation.",
+      "You can sign in, set up an organisation, invite people and pay them one at a time with encrypted test money. Whole pay runs, schedules and the AI model are not open yet. The payments shown on these public pages are simulations.",
   },
   {
     question: "Can I pay real salaries with it?",

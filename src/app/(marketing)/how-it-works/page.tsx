@@ -18,7 +18,8 @@ export default function HowItWorksPage() {
   return (
     <>
       <PageIntro title="A pay run, from funding to payslip">
-        Pay runs are not open yet. Here is each step, with the interface being built for it.
+        You can pay one person at a time today, with test money. Whole pay runs are still being
+        built. Here is each step.
       </PageIntro>
 
       <div className="container-page pb-section">
@@ -40,7 +41,7 @@ export default function HowItWorksPage() {
       <section className="container-page pt-section">
         <SectionHeading lead="Sometimes a payment stops." title="You should know why.">
           A confidential transfer from an underfunded treasury goes through on-chain and moves
-          nothing. CONFPAY is designed to check what arrived before it calls anyone paid.
+          nothing. CONFPAY checks what arrived before it calls anyone paid.
         </SectionHeading>
         <Reveal className="mt-12">
           <SampleFrame title="December payments" note="Simulated with sample data">

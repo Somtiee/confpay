@@ -1,6 +1,6 @@
 # Dependency and integration checklist
 
-Versions are pinned exactly in `package.json`. Last verified 25 December 2026.
+Versions are pinned exactly in `package.json`. Last verified 26 December 2026.
 
 ## Zama Protocol on BNB Smart Chain testnet
 
@@ -13,6 +13,8 @@ Versions are pinned exactly in `package.json`. Last verified 25 December 2026.
 | Coprocessor        | `0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08`                                          | `ZamaConfig.sol`             |
 | KMS verifier       | `0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB`                                          | SDK preset, `ZamaConfig.sol` |
 | Input verifier     | `0xDd378841F0125656b97818d9d371e1027Df4c424`                                          | SDK preset                   |
+| HCU limit          | `0x7bDfa66E82659de3e47C6bc69E97B82f7142441E`                                          | Zama protocol registry       |
+| Wrapper registry   | `0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43`; names this token, valid                 | SDK preset, read on chain    |
 | Payroll test token | `cUSDCMock` `0xbD875FBC6048461f703691793049Da082CeF9e78`, 6 decimals                  | Zama token list              |
 | Its underlying     | Mock USDC `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`, open `mint(address, uint256)` | Zama token list, fork test   |
 
@@ -21,16 +23,16 @@ re-checks them against the live network.
 
 - [x] Contracts deployed, relayer up, token matches the token list
 - [x] Shield, confidential transfer and decryption, on a fork of live testnet state
-- [x] `@zama-fhe/sdk` encrypts for chain 97 through the live relayer, from Node.js
-- [ ] The same from a browser with a wallet
-- [ ] A transaction broadcast to the testnet
+- [x] The registry names the token; it is ERC-7984, rate 1 to 1, not paused, with no observers
+- [x] The SDK encrypts, pays and decrypts on the live testnet, from Node.js and from a browser
+- [x] Transactions on the testnet: [TESTNET_EVIDENCE.md](./TESTNET_EVIDENCE.md)
+- [ ] The same with a real wallet extension and on a phone
 
 What to know before building on it:
 
 - The BNB testnet preset verifies encryption keys against **Ethereum Sepolia**, so browsers also need
   to reach a Sepolia RPC (`ethereum-sepolia-rpc.publicnode.com` by default).
-- Encryption took about 10 s for the first value and 6 s after that. The interface needs a progress
-  state, and a run should encrypt several amounts in one call.
+- Encryption took about 10 s for the first value and 6 s after that, so the interface shows each step.
 - A Content Security Policy must allow `'wasm-unsafe-eval'`, `worker-src 'self' blob:`, both RPCs, the
   relayer, `raw.githubusercontent.com` and the key storage that `/v2/keyurl` names.
 - `@openzeppelin/confidential-contracts` 0.5.3 declares `@fhevm/solidity` 0.11.1. We override it with
@@ -38,14 +40,14 @@ What to know before building on it:
 
 ## Services to connect
 
-| Service               | Needed for                   | Status                                          |
-| --------------------- | ---------------------------- | ----------------------------------------------- |
-| Supabase project      | Sign-in and all stored data  | Hosted project running with all four migrations |
-| Funded testnet wallet | Deploying, live transactions | Needed: test BNB from a BNB Chain faucet        |
-| AI model provider     | AI Payout Copilot            | Interface defined; provider not chosen          |
-| Hosting               | Public demo                  | Live at https://confpay.vercel.app              |
-| WalletConnect project | Phone wallets by code        | Optional: free ID from dashboard.reown.com      |
-| Email delivery        | The optional email address   | Needs your SMTP server to reach outsiders       |
+| Service               | Needed for                  | Status                                                  |
+| --------------------- | --------------------------- | ------------------------------------------------------- |
+| Supabase project      | Sign-in and all stored data | Hosted project; the fifth migration must be run by hand |
+| Test BNB              | Fees of every transaction   | The treasury wallet needs a little, from a faucet       |
+| AI model provider     | AI Payout Copilot           | Interface defined; provider not chosen                  |
+| Hosting               | Public demo                 | Live at https://confpay.vercel.app                      |
+| WalletConnect project | Phone wallets by code       | Optional: free ID from dashboard.reown.com              |
+| Email delivery        | The optional email address  | Needs your SMTP server to reach outsiders               |
 
 ## Main packages
 

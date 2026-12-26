@@ -22,7 +22,7 @@ function Dot({ tone }: { tone: "good" | "warning" | "idle" }) {
   );
 }
 
-/** Which network the wallet is on. Signing works on any; payments will need the right one. */
+/** Which network the wallet is on. Signing in works on any; money only moves on the right one. */
 export function NetworkStatus() {
   const { chainId } = useConnection();
   const switchChain = useSwitchChain();
@@ -47,7 +47,7 @@ export function NetworkStatus() {
       {right ? null : (
         <p role="status" className="basis-full text-muted-foreground">
           {switchChain.error ? `${walletError(switchChain.error).title}. ` : ""}
-          You can sign now and switch later. Payments will need BNB Smart Chain testnet.
+          Signing in works from here. Moving money needs BNB Smart Chain testnet.
         </p>
       )}
     </div>

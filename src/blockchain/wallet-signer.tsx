@@ -1,7 +1,7 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
-import { type ReactNode, useState, useSyncExternalStore, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { useConnection, useDisconnect, useSignMessage } from "wagmi";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -9,18 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ActionResult } from "@/lib/action-result";
 import { sameAddress } from "@/lib/address";
 import { submitAction } from "@/lib/submit-action";
+import { useHydrated } from "@/lib/use-hydrated";
 import { ConnectWallet } from "./connect-wallet";
 import { NetworkStatus } from "./network-status";
 import { walletError } from "./wallet-error";
-
-const subscribe = () => () => {};
-/** False on the server and in the first render, which must not depend on the browser's wallets. */
-const useHydrated = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
 
 type Step = "idle" | "preparing" | "signing" | "verifying";
 const PROGRESS: Record<Exclude<Step, "idle">, string> = {

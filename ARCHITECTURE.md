@@ -48,6 +48,8 @@ for sample data.
 
 ## Privacy model
 
+In full, with the threat model and who can decrypt what: [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md).
+
 | Information                                    | Where it lives             | Who can read it                          |
 | ---------------------------------------------- | -------------------------- | ---------------------------------------- |
 | Payment amounts and token balances             | Encrypted on-chain         | Holder; payer and recipient per payment  |
@@ -56,22 +58,23 @@ for sample data.
 | Names, emails, countries, roles                | Postgres, protected by RLS | The person, the employer side, operators |
 | Pay wallet, and the wallet someone joined with | Postgres, protected by RLS | The person, the employer side, operators |
 | Other sign-in wallets                          | Postgres, protected by RLS | The person, operators                    |
-| Salary figures entered for payroll (planned)   | Postgres, protected by RLS | The person, the employer side, operators |
+| Amounts entered for payments                   | Postgres, protected by RLS | The employer side, operators             |
 
-Two consequences for the payroll modules:
+Two consequences for anything that pays:
 
 - **Funding can leak.** Shielding exactly one month's payroll publishes its total. The product should
   encourage round or early top-ups.
 - **A successful transaction is not proof of payment.** ERC-7984 moves zero, without reverting, when
-  the balance is too low. A pay run must decrypt and compare the transferred amount before it is
-  marked paid. `contracts/test/ToolchainCompatibility.t.sol` demonstrates this.
+  the balance is too low. A payment is marked paid only after the payer has decrypted and compared the
+  transferred amount. `contracts/test/ToolchainCompatibility.t.sol` demonstrates this.
 
 **Decision: salary figures live in Postgres.** The employer needs them off-chain to prepare a run,
 reports and the copilot. The owner chose Postgres over encrypting them in the browser, knowing that
-whoever operates the database can read them. What follows for the payroll schema:
+whoever operates the database can read them. What follows:
 
 - Row level security as for everything else: the employer side reads its own organisation's figures,
-  people read their own, colleagues and other organisations read nothing.
+  colleagues and other organisations read nothing. The person paid is not sent the figure either; they
+  decrypt what arrived.
 - Amounts decrypted from the chain are still never sent to the server.
 - Public pages must not claim that only the payer and recipient can read a salary. That is true of the
   on-chain amount alone, and the security page says so.
@@ -118,6 +121,15 @@ can.
 wallet, a session, a treasury or a payment, are open to the secret key alone, which only
 `src/server/supabase/admin.ts` uses. They repeat every other check, such as the caller's role.
 
+## Payments
+
+The treasury wallet pays each person directly through Zama's ERC-7984 token. The server decides whether
+a payment may start, holds no key, and believes a transaction only after reading it on chain. The steps,
+states, files and the interface for payroll are in [docs/PAYMENTS.md](./docs/PAYMENTS.md).
+
+`payment_requests` hold what was approved, `payment_items` who gets what, and `payment_transfers` each
+attempt to send it. A request's hash covers its items, and is checked again before anyone signs.
+
 ## AI Payout Copilot
 
 `src/server/ai/payout-copilot.ts` fixes the contract before a provider is chosen. The model returns
@@ -142,6 +154,9 @@ Anything unexpected throws and reaches `src/app/error.tsx`, which shows a refere
 | PGlite for database tests               | Runs the real migrations and policies on Postgres without Docker                             |
 | Invitation links are copied, not sent   | Sending needs a mail service and its secret; the link works with any channel                 |
 | Supabase sessions behind wallet sign-in | Keeps row level security and refresh working as before; no session code of our own to secure |
+| No contract of our own                  | Zama's token already does confidential transfers; a vault would hold funds and add risk      |
+| Decryption keys in memory only          | The SDK's default keeps them, and opened amounts, unencrypted in the browser for a month     |
+| One transfer per person                 | The token has no batch transfer                                                              |
 | No wallet kit                           | wagmi finds installed wallets by itself; the list and its states are ours to design          |
 | `es-toolkit`, `semver` overridden       | WalletConnect pins versions with known advisories                                            |
 | Fonts from npm, bundled                 | No request to a font host at build or run time                                               |

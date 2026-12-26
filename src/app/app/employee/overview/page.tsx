@@ -1,16 +1,19 @@
 import { ArrowRight, ArrowUpRight, BellRing, ShieldCheck, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { chain } from "@/blockchain/network";
+import { chain, payrollToken } from "@/blockchain/network";
 import { AnimatedCard } from "@/components/motion/animated-card";
+import { ConfidentialAmount } from "@/components/product/confidential-amount";
 import { PayCard } from "@/components/product/pay-card";
 import { firstPaymentSteps, PayTimeline } from "@/components/product/pay-timeline";
 import { Button } from "@/components/ui/button";
 import { CardHeader } from "@/components/ui/card";
 import { type AppModule, employeeModules } from "@/config/modules";
 import { ROLE_DETAILS } from "@/features/access/roles";
+import { getReceivedPayments } from "@/features/payments/queries";
 import { getPayoutWallet } from "@/features/wallets/queries";
 import { shortAddress } from "@/lib/address";
+import { formatDate } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: employeeModules.overview.label };
@@ -18,14 +21,18 @@ export const metadata: Metadata = { title: employeeModules.overview.label };
 const { settings, payments, payslips, receipts } = employeeModules;
 
 const places: { module: AppModule; empty: string }[] = [
-  { module: payments, empty: "No payments yet" },
+  { module: payments, empty: "Every payment, and your balance" },
   { module: payslips, empty: "One for every pay period" },
   { module: receipts, empty: "Proof that you were paid" },
 ];
 
 export default async function EmployeeOverviewPage() {
   const { session, membership } = await requireWorkspace("employee");
-  const wallet = await getPayoutWallet(session.userId);
+  const [wallet, received] = await Promise.all([
+    getPayoutWallet(session.userId),
+    getReceivedPayments(membership.organisationId),
+  ]);
+  const latest = received[0];
   const { preferredName, fullName } = session.profile;
   const employer = membership.organisationName;
 
@@ -40,9 +47,32 @@ export default async function EmployeeOverviewPage() {
 
       <PayCard
         className="animate-enter [animation-delay:70ms]"
-        label="Your next payment"
-        amount={<h2>Nothing scheduled yet</h2>}
-        detail={`When ${employer} schedules a payment, its date appears here. The amount will be sealed until you open it.`}
+        label={latest ? "Your latest payment" : "Your next payment"}
+        amount={
+          latest ? (
+            <h2>
+              <ConfidentialAmount
+                value={{ status: "sealed" }}
+                symbol={payrollToken.symbol}
+                decimals={payrollToken.decimals}
+              />
+            </h2>
+          ) : (
+            <h2>Nothing scheduled yet</h2>
+          )
+        }
+        detail={
+          latest ? (
+            <>
+              {latest.reference}, {latest.confirmed ? "recorded" : "sent"} {formatDate(latest.at)}.{" "}
+              <Link href={payments.href} className="font-semibold underline underline-offset-4">
+                Open the amount
+              </Link>
+            </>
+          ) : (
+            `When ${employer} pays you, it appears here. The amount stays sealed until you open it.`
+          )
+        }
         footer={
           <>
             <span className="min-w-0">
@@ -95,7 +125,13 @@ export default async function EmployeeOverviewPage() {
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
         <AnimatedCard index={0}>
           <CardHeader title="Your road to payday" />
-          <PayTimeline steps={firstPaymentSteps(employer, wallet !== null)} />
+          <PayTimeline
+            steps={firstPaymentSteps(
+              employer,
+              wallet !== null,
+              received.some(({ confirmed }) => confirmed),
+            )}
+          />
         </AnimatedCard>
         <div className="grid gap-4">
           <AnimatedCard index={1}>

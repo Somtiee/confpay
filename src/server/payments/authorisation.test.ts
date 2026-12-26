@@ -1,15 +1,30 @@
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { beforeEach, expect, it, vi } from "vitest";
 import { authorisePayment, preparePaymentAuthorisation } from "./authorisation";
+import { hashContents } from "./contents";
 
 const wallet = privateKeyToAccount(generatePrivateKey());
 const stranger = privateKeyToAccount(generatePrivateKey());
+const salt = `0x${"ab".repeat(32)}`;
+const items = Array.from({ length: 12 }, (_, index) => ({
+  recipient_address: `0x${String(index + 1).padStart(40, "0")}`,
+  amount: 1_000_000 + index,
+}));
 const request = {
   id: "8c1c6bd4-6a3b-4a53-9d7f-0c8f7a1f8f10",
   reference: "December payroll",
-  contents_hash: `0x${"ab".repeat(32)}`,
+  contents_hash: hashContents(
+    stranger.address,
+    items.map(({ recipient_address, amount }) => ({
+      address: recipient_address,
+      amount: BigInt(amount),
+    })),
+    salt,
+  ),
+  contents_salt: salt,
   payee_count: 12,
   treasury_address: stranger.address,
+  payment_items: items,
 };
 const state = vi.hoisted(() => ({
   wallet: "",
@@ -115,5 +130,19 @@ it("refuses a request the person cannot see, or a session that switched wallet",
   expect((await authorisePayment(request.id, signature)).ok).toBe(false);
   state.found = null;
   expect((await preparePaymentAuthorisation(request.id)).ok).toBe(false);
+  expect(state.calls).toEqual([]);
+});
+
+it("refuses a request whose payees no longer match what was approved", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const signature = await wallet.signTypedData(await prepare());
+  const raised = [{ ...items[0]!, amount: 9_000_000 }, ...items.slice(1)];
+  const redirected = [{ ...items[0]!, recipient_address: wallet.address }, ...items.slice(1)];
+  for (const payment_items of [raised, redirected, items.slice(1)]) {
+    state.found = { ...request, payment_items };
+    expect((await preparePaymentAuthorisation(request.id)).ok).toBe(false);
+  }
+  state.found = { ...request, payment_items: raised };
+  expect((await authorisePayment(request.id, signature)).ok).toBe(false);
   expect(state.calls).toEqual([]);
 });

@@ -1,20 +1,31 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { MemberRole } from "@/features/access/roles";
-import { createDatabase, type Person } from "./harness";
+import { createDatabase, migratedDatabase, type Person, runFile } from "./harness";
 
 const { db, person, as, server, newAddress } = await createDatabase();
 const HASH = `0x${"ab".repeat(32)}`;
+const SALT = `0x${"cd".repeat(32)}`;
 const TEAM = ["admin", "payroll_manager", "auditor", "employee"] as const;
 const team = {} as Record<MemberRole, Person>;
 let acme: string;
 
-const request = async (by: Person) =>
+const request = async (by: Person, items: object[] = [pay(team.employee)]) =>
   (
-    await as<{ id: string }>(by, "select request_payment($1, 'December', $2, 3) as id", [
+    await as<{ id: string }>(by, "select request_payment($1, 'December', $2, $3, $4) as id", [
       acme,
       HASH,
+      SALT,
+      JSON.stringify(items),
     ])
   )[0]!.id;
+const pay = (to: Person, amount = "2500000000", address = to.wallet) => ({
+  recipient: to.id,
+  address,
+  amount,
+});
+/** Chooses the wallet someone signed in with as the one they are paid to. */
+const choosePayWallet = (who: Person) =>
+  as(who, "select set_payout_wallet((select id from wallets where address = $1))", [who.wallet]);
 const decide = async (by: Person, id: string, approve = true) =>
   (await as<{ status: string }>(by, "select decide_payment($1, $2) as status", [id, approve]))[0]!
     .status;
@@ -47,6 +58,7 @@ beforeAll(async () => {
     );
     await as(team[role], "select * from accept_invitation($1)", [row!.id]);
   }
+  await choosePayWallet(team.employee);
 });
 
 describe("the treasury", () => {
@@ -155,4 +167,228 @@ describe("authorisation", () => {
     ]);
     await expect(authorise(team.payroll_manager, next)).rejects.toThrow("not_allowed");
   });
+});
+
+describe("what a payment pays", () => {
+  it("is only people here, at the wallet they chose, and never the treasury", async () => {
+    const stranger = await person("Stranger");
+    await choosePayWallet(stranger);
+    for (const items of [
+      [pay(stranger)],
+      [pay(team.employee, "1", newAddress())],
+      [pay(team.owner)],
+    ]) {
+      await expect(request(team.owner, items)).rejects.toThrow("recipient_unverified");
+    }
+    await expect(request(team.owner, [pay(team.employee, "0")])).rejects.toThrow();
+    await expect(request(team.owner, [])).rejects.toThrow();
+    // Twice in one payment would be a mistake, whatever the amounts.
+    await expect(request(team.owner, [pay(team.employee), pay(team.employee)])).rejects.toThrow();
+
+    const [{ address }] = (await as(team.owner, "select address from treasury_wallets")) as [
+      { address: string },
+    ];
+    await treasury(team.owner, team.employee.wallet);
+    await expect(request(team.owner)).rejects.toThrow("recipient_is_treasury");
+    await treasury(team.owner, address);
+  });
+
+  it("is readable by the employer side only, and changeable by nobody", async () => {
+    const id = await request(team.owner);
+    const read = "select amount from payment_items where request_id = $1";
+    expect(await as(team.auditor, read, [id])).toEqual([{ amount: 2_500_000_000 }]);
+    expect(await as(team.employee, read, [id])).toEqual([]);
+    expect(await as(await person(), read, [id])).toEqual([]);
+    await expect(as(team.owner, "update payment_items set amount = 1")).rejects.toThrow(
+      "permission denied",
+    );
+  });
+});
+
+describe("sending", () => {
+  const BALANCE = `0x${"11".repeat(32)}`;
+  const AMOUNT = `0x${"22".repeat(32)}`;
+  let hashes = 0;
+  const hash = () => `0x${(++hashes).toString(16).padStart(64, "0")}`;
+  const proof = { encrypted_amount: AMOUNT, log_index: 4, block_number: 7, confirmed_at: "now" };
+
+  const start = async (by: Person, item: string) =>
+    (
+      await server<{ id: string }>("select start_transfer($1, $2, 5, $3) as id", [
+        by.id,
+        item,
+        BALANCE,
+      ])
+    )[0]!.id;
+  const record = (id: string, transaction: string, by = team.owner) =>
+    server("select record_transfer($1, $2, $3)", [by.id, id, transaction]);
+  const settle = (id: string, transaction: string, found: object | null = proof) =>
+    server("select settle_transfer($1, $2, $3, $4)", [
+      team.owner.id,
+      id,
+      transaction,
+      found && JSON.stringify(found),
+    ]);
+  const check = (id: string, inFull: boolean) =>
+    server("select check_transfer($1, $2, $3)", [team.owner.id, id, inFull]);
+  const release = (id: string) => server("select release_transfer($1, $2)", [team.owner.id, id]);
+  const mine = (who: Person) =>
+    as<{ status: string; tx_hash: string }>(who, "select * from my_payments()");
+
+  /** One person's part of a payment that is ready to go. */
+  const authorised = async (to = team.employee) => {
+    const id = await request(team.owner, [pay(to)]);
+    await decide(team.owner, id);
+    await authorise(team.owner, id);
+    const [row] = await as<{ id: string }>(
+      team.owner,
+      "select id from payment_items where request_id = $1",
+      [id],
+    );
+    return { request: id, item: row!.id };
+  };
+
+  beforeAll(async () => {
+    await executor(team.owner, team.owner);
+  });
+
+  it("is for the server, and only after someone appointed has authorised it", async () => {
+    const { item } = await authorised();
+    await expect(
+      as(team.owner, "select start_transfer($1, $2, 5, $3)", [team.owner.id, item, BALANCE]),
+    ).rejects.toThrow("permission denied");
+    await expect(start(team.auditor, item)).rejects.toThrow("not_allowed");
+    await expect(start(team.employee, item)).rejects.toThrow("not_allowed");
+
+    const waiting = await request(team.owner);
+    const [row] = await as<{ id: string }>(
+      team.owner,
+      "select id from payment_items where request_id = $1",
+      [waiting],
+    );
+    await expect(start(team.owner, row!.id)).rejects.toThrow("payment_not_authorised");
+  });
+
+  it("pays each person once, however many browsers try", async () => {
+    const { item } = await authorised();
+    const attempts = await Promise.allSettled([start(team.owner, item), start(team.owner, item)]);
+    expect(attempts.map(({ status }) => status).sort()).toEqual(["fulfilled", "rejected"]);
+    const id = attempts.flatMap((at) => (at.status === "fulfilled" ? [at.value] : []))[0]!;
+
+    const transaction = hash();
+    await record(id, transaction);
+    await expect(start(team.owner, item)).rejects.toThrow("transfer_exists");
+    await settle(id, transaction);
+    await expect(start(team.owner, item)).rejects.toThrow("transfer_exists");
+    await expect(settle(id, transaction, null)).rejects.toThrow("transfer_settled");
+    await expect(release(id)).rejects.toThrow("transfer_settled");
+    await check(id, true);
+    await expect(check(id, false)).rejects.toThrow("transfer_settled");
+    await expect(start(team.owner, item)).rejects.toThrow("transfer_exists");
+  });
+
+  it("can be tried again after it was given up, reverted or moved too little", async () => {
+    const { item } = await authorised();
+    await release(await start(team.owner, item));
+
+    const reverted = await start(team.owner, item);
+    await settle(reverted, hash(), null);
+
+    const short = await start(team.owner, item);
+    await settle(short, hash());
+    await check(short, false);
+
+    await start(team.owner, item);
+    const rows = await as<{ status: string }>(
+      team.auditor,
+      "select status from payment_transfers where item_id = $1 order by started_at, status",
+      [item],
+    );
+    expect(rows.map(({ status }) => status).sort()).toEqual([
+      "failed",
+      "released",
+      "sending",
+      "short",
+    ]);
+  });
+
+  it("never lets one transaction settle two payments", async () => {
+    const [first, second] = [await authorised(), await authorised()];
+    const transaction = hash();
+    await settle(await start(team.owner, first.item), transaction);
+    const again = await start(team.owner, second.item);
+    await expect(settle(again, transaction.toUpperCase().replace("0X", "0x"))).rejects.toThrow(
+      "transaction_used",
+    );
+  });
+
+  it("stops when the person changed their wallet, or the treasury changed", async () => {
+    const payee = await person("Mover");
+    const [row] = await as<{ id: string }>(
+      team.owner,
+      "select create_invitation($1, $2, 'contractor') as id",
+      [acme, payee.wallet],
+    );
+    await as(payee, "select * from accept_invitation($1)", [row!.id]);
+    await choosePayWallet(payee);
+    const { item } = await authorised(payee);
+    const approved = await request(team.owner, [pay(payee)]);
+    await decide(team.owner, approved);
+
+    const next = newAddress();
+    await server("select link_wallet($1, $2, $3, 'externally_owned')", [
+      payee.id,
+      payee.session,
+      next,
+    ]);
+    await choosePayWallet({ ...payee, wallet: next });
+    await expect(start(team.owner, item)).rejects.toThrow("recipient_changed");
+    await expect(authorise(team.owner, approved)).rejects.toThrow("recipient_changed");
+
+    const other = await authorised();
+    await treasury(team.owner, newAddress());
+    await expect(start(team.owner, other.item)).rejects.toThrow("treasury_changed");
+  });
+
+  it("shows people their own payments, without the amount", async () => {
+    const { item } = await authorised();
+    const before = await mine(team.employee);
+    const id = await start(team.owner, item);
+    // Nothing to see until the wallet has sent it.
+    expect(await mine(team.employee)).toHaveLength(before.length);
+    const transaction = hash();
+    await settle(id, transaction);
+    const after = await mine(team.employee);
+    expect(after).toHaveLength(before.length + 1);
+    expect(after.find(({ tx_hash }) => tx_hash === transaction)).toMatchObject({
+      status: "confirmed",
+      reference: "December",
+      recipient_address: team.employee.wallet,
+      encrypted_amount: AMOUNT,
+    });
+    expect(Object.keys(after[0]!)).not.toContain("amount");
+
+    expect(await mine(team.owner)).toEqual([]);
+    expect(await mine(await person())).toEqual([]);
+    expect(await as(team.employee, "select * from payment_transfers")).toEqual([]);
+  });
+
+  it("is written down with the transaction and without the amount", async () => {
+    const entries = await as<{ action: string; details: Record<string, string> }>(
+      team.auditor,
+      "select action, details from audit_log where action like 'payment.%'",
+    );
+    const actions = new Set(entries.map(({ action }) => action));
+    for (const action of ["payment.sent", "payment.confirmed", "payment.short", "payment.failed"]) {
+      expect(actions).toContain(action);
+    }
+    expect(JSON.stringify(entries)).not.toContain("2500000000");
+  });
+});
+
+it("can be undone", async () => {
+  const other = await migratedDatabase();
+  const MIGRATION = "20261228000000_confidential_payments.sql";
+  await runFile(other, `rollback/${MIGRATION}`);
+  await runFile(other, `migrations/${MIGRATION}`);
 });

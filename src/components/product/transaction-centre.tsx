@@ -2,8 +2,11 @@
 
 import { ArrowUpRight, ChevronRight, RefreshCw, Search, ShieldAlert } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import type { Route } from "next";
+import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { glide, settle } from "@/components/motion/transitions";
+import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Tabs } from "@/components/ui/tabs";
@@ -24,6 +27,8 @@ export type TransactionRecord = {
   at: string;
   /** Null until the network has it, and always for a simulation. */
   hash: string | null;
+  /** Where it can be acted on. */
+  href?: Route;
   failure?: { title: string; detail: string; next: string; retry: boolean };
 };
 
@@ -32,9 +37,16 @@ const FILTERS: readonly { value: string; label: string; statuses?: readonly Paym
   {
     value: "moving",
     label: "In progress",
-    statuses: ["awaiting-approval", "encrypting", "confirming"],
+    statuses: [
+      "awaiting-approval",
+      "awaiting-signature",
+      "ready",
+      "sending",
+      "encrypting",
+      "confirming",
+    ],
   },
-  { value: "attention", label: "Needs you", statuses: ["underfunded", "failed"] },
+  { value: "attention", label: "Needs you", statuses: ["underfunded", "failed", "unchecked"] },
   { value: "paid", label: "Paid", statuses: ["paid"] },
 ];
 
@@ -44,12 +56,15 @@ export function TransactionCentre({
   symbol,
   decimals,
   explorer,
+  simulated = false,
 }: {
   transactions: readonly TransactionRecord[];
   symbol: string;
   decimals: number;
   /** Where transactions can be looked up, without a trailing slash. */
   explorer: string;
+  /** For invented records, which never have a transaction. */
+  simulated?: boolean;
 }) {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
@@ -141,6 +156,7 @@ export function TransactionCentre({
             <Detail
               transaction={opened}
               explorer={explorer}
+              simulated={simulated}
               amount={<Amount transaction={opened} symbol={symbol} decimals={decimals} />}
             />
           ) : null}
@@ -170,12 +186,14 @@ function Amount({
 }
 
 function Detail({
-  transaction: { payee, run, status, stage, at, hash, failure },
+  transaction: { payee, run, status, stage, at, hash, failure, href },
   explorer,
+  simulated,
   amount,
 }: {
   transaction: TransactionRecord;
   explorer: string;
+  simulated: boolean;
   amount: ReactNode;
 }) {
   return (
@@ -210,9 +228,9 @@ function Detail({
       ) : null}
       <dl className="divide-y border-y text-sm">
         <Row term="Amount">{amount}</Row>
-        <Row term="Pay run">{run}</Row>
+        <Row term="For">{run}</Row>
         <Row term="Paid to">
-          <span className="font-mono text-xs">{payee.address}</span>
+          <span className="font-mono text-xs break-all">{payee.address}</span>
         </Row>
         <Row term="Updated">{at}</Row>
         <Row term="Transaction">
@@ -228,10 +246,17 @@ function Detail({
               <span className="sr-only">Opens the block explorer</span>
             </a>
           ) : (
-            <span className="text-muted-foreground">None: this is a simulation</span>
+            <span className="text-muted-foreground">
+              {simulated ? "None: this is a simulation" : "None yet"}
+            </span>
           )}
         </Row>
       </dl>
+      {href ? (
+        <Button asChild variant="accent" className="w-full">
+          <Link href={href}>Open payment</Link>
+        </Button>
+      ) : null}
       <TransactionTimeline current={stage} failed={failure !== undefined} />
     </div>
   );

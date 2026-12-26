@@ -31,7 +31,7 @@ const commitments = [
   {
     icon: SearchCheck,
     title: "Arrived means checked",
-    body: "A confidential transfer without enough funds succeeds on-chain but moves nothing. CONFPAY is designed to check the amount before it marks a payment as paid.",
+    body: "A confidential transfer without enough funds succeeds on-chain but moves nothing. CONFPAY has the payer's wallet open what really moved, and compares it, before it calls a payment paid.",
   },
 ];
 
@@ -47,6 +47,10 @@ const limits = [
   {
     title: "Privacy rests on the Zama Protocol",
     body: "Encryption, access rules and decryption depend on its contracts, its key holders and its relayer working as documented.",
+  },
+  {
+    title: "The test token has an owner",
+    body: "Zama runs it. As its owner, Zama can replace the token's code, block an address or let someone read every amount in it. We check that nobody has been given that view.",
   },
   {
     title: "Testnet, and not audited",

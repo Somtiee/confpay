@@ -3,9 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { type ActionResult, done, failed } from "@/lib/action-result";
+import { payrollToken } from "@/blockchain/network";
+import { parseTokenAmount } from "@/lib/token-amount";
 import { authoriseEmployer } from "@/server/auth/session";
+import * as authorisation from "@/server/payments/authorisation";
+import { preparePayment } from "@/server/payments/request";
+import * as transfers from "@/server/payments/transfers";
 import { requireSupabase } from "@/server/supabase/client";
-import { type PolicyInput, policySchema } from "./schema";
+import { mayPrepare } from "./roles";
+import { type PaymentInput, paymentSchema, type PolicyInput, policySchema } from "./schema";
 
 const REFUSALS: Record<string, string> = {
   not_allowed: "Only owners can change how payments are controlled.",
@@ -60,4 +66,103 @@ export async function setExecutor(
     allowed,
   });
   return outcome(error);
+}
+
+const DECISIONS: Record<string, string> = {
+  not_allowed: "Your role cannot do that with this payment.",
+  payment_decided: "This payment has already been decided. Reload the page.",
+  payment_expired: "This payment has expired. Prepare it again.",
+  own_payment: "Your policy asks someone else to approve a payment you prepared.",
+};
+
+function decided(error: { code?: string; message: string } | null): ActionResult {
+  if (error) {
+    const refusal = DECISIONS[error.message];
+    if (!refusal) console.error("[payments] decision failed", { code: error.code });
+    return failed(refusal ?? "That did not work. Try again in a moment.");
+  }
+  revalidatePath("/app/employer", "layout");
+  return done;
+}
+
+const isId = (value: unknown): value is string => z.uuid().safeParse(value).success;
+const UNKNOWN = "We cannot find that payment.";
+
+/** Prepares a payment to one person and leaves it waiting for approval. */
+export async function requestPayment(
+  organisationId: string,
+  input: PaymentInput,
+): Promise<ActionResult<{ id: string }>> {
+  const parsed = paymentSchema.safeParse(input);
+  if (!parsed.success) return failed("Check the highlighted details.");
+  if (!(await authoriseEmployer(organisationId, mayPrepare))) {
+    return failed("Your role cannot prepare payments.");
+  }
+  const { recipientId, amount, reference } = parsed.data;
+  const prepared = await preparePayment({
+    organisationId,
+    reference,
+    payees: [{ userId: recipientId, amount: parseTokenAmount(amount, payrollToken.decimals)! }],
+  });
+  if (prepared.ok) revalidatePath("/app/employer", "layout");
+  return prepared;
+}
+
+export async function decidePayment(requestId: string, approve: boolean): Promise<ActionResult> {
+  if (!isId(requestId) || typeof approve !== "boolean") return failed(UNKNOWN);
+  const { error } = await (
+    await requireSupabase()
+  ).rpc("decide_payment", { target_request: requestId, approve });
+  return decided(error);
+}
+
+export async function cancelPayment(requestId: string): Promise<ActionResult> {
+  if (!isId(requestId)) return failed(UNKNOWN);
+  const { error } = await (
+    await requireSupabase()
+  ).rpc("cancel_payment", { target_request: requestId });
+  return decided(error);
+}
+
+/*
+ * The steps of authorising and sending, for the browser. src/server/payments decides and records;
+ * these only check that what arrived has the right shape.
+ */
+
+export async function prepareAuthorisation(requestId: string) {
+  return isId(requestId) ? authorisation.preparePaymentAuthorisation(requestId) : failed(UNKNOWN);
+}
+
+export async function authorisePayment(
+  requestId: string,
+  signature: string,
+): Promise<ActionResult> {
+  if (!isId(requestId) || typeof signature !== "string") return failed(UNKNOWN);
+  const result = await authorisation.authorisePayment(requestId, signature);
+  if (result.ok) revalidatePath("/app/employer", "layout");
+  return result;
+}
+
+export async function startTransfer(itemId: string) {
+  return isId(itemId) ? transfers.startTransfer(itemId) : failed(UNKNOWN);
+}
+
+export async function recordTransfer(transferId: string, hash: string): Promise<ActionResult> {
+  return isId(transferId) ? transfers.recordTransfer(transferId, hash) : failed(UNKNOWN);
+}
+
+export async function settleTransfer(transferId: string, hash?: string) {
+  return isId(transferId) ? transfers.settleTransfer(transferId, hash) : failed(UNKNOWN);
+}
+
+export async function releaseTransfer(transferId: string, stopped: boolean): Promise<ActionResult> {
+  return isId(transferId)
+    ? transfers.releaseTransfer(transferId, stopped === true)
+    : failed(UNKNOWN);
+}
+
+export async function checkTransfer(transferId: string, inFull: boolean): Promise<ActionResult> {
+  return isId(transferId) && typeof inFull === "boolean"
+    ? transfers.checkTransfer(transferId, inFull)
+    : failed(UNKNOWN);
 }

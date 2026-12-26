@@ -72,14 +72,14 @@ export const employerModules = {
     label: "Confidential Payments",
     summary: "Move funds into confidential tokens and pay amounts the public cannot read.",
     icon: LockKeyhole,
-    status: "planned",
+    status: "ready",
   },
   transactions: {
     href: "/app/employer/transactions",
     label: "Transactions",
     summary: "Every on-chain transaction with its status and a link to the block explorer.",
     icon: ArrowLeftRight,
-    status: "planned",
+    status: "ready",
   },
   reports: {
     href: "/app/employer/reports",
@@ -126,7 +126,7 @@ export const employeeModules = {
     shortLabel: "Payments",
     summary: "Payments you have received. Amounts decrypt in your browser with your wallet.",
     icon: WalletCards,
-    status: "planned",
+    status: "ready",
   },
   upcoming: {
     href: "/app/employee/upcoming",
@@ -149,7 +149,7 @@ export const employeeModules = {
     shortLabel: "Receipts",
     summary: "On-chain proof that a payment reached you.",
     icon: ReceiptText,
-    status: "planned",
+    status: "ready",
   },
   notifications: {
     href: "/app/employee/notifications",

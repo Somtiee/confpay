@@ -63,6 +63,14 @@ export function describe({ action, actor_id, subject_id, details, ...entry }: En
       return `${actor} stopped ${subject} authorising payments`;
     case "payment.requested":
       return `${actor} asked for approval of ${details.reference}`;
+    case "payment.sent":
+      return `${actor} sent ${details.reference} to ${subject}`;
+    case "payment.confirmed":
+      return `The network recorded ${details.reference} to ${subject}`;
+    case "payment.short":
+      return `${details.reference} to ${subject} moved another amount than was owed`;
+    case "payment.failed":
+      return `The network refused ${details.reference} to ${subject}`;
     case "payment.approved":
     case "payment.rejected":
     case "payment.cancelled":

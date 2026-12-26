@@ -6,6 +6,7 @@ import { useConnectionEffect, useConnection } from "wagmi";
 import { Button } from "@/components/ui/button";
 import { sameAddress, shortAddress } from "@/lib/address";
 import { signOut } from "./actions";
+import { SignOutForm } from "./sign-out-form";
 
 /**
  * Says so when the browser wallet moves to an account this person did not sign in with. The session
@@ -28,11 +29,11 @@ export function WalletWatcher({ ownWallets }: { ownWallets: readonly string[] })
           not on this account. You are still signed in as before.
         </p>
         <div className="flex gap-1">
-          <form action={signOut}>
+          <SignOutForm action={signOut}>
             <Button variant="outline" size="sm">
               Sign in with it
             </Button>
-          </form>
+          </SignOutForm>
           <Button variant="ghost" size="sm" onClick={() => setIgnored(address)}>
             Stay here
           </Button>

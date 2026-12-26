@@ -4,6 +4,7 @@ import { PayCard } from "@/components/product/pay-card";
 import { firstPaymentSteps, PayTimeline } from "@/components/product/pay-timeline";
 import { Card, CardHeader } from "@/components/ui/card";
 import { employeeModules } from "@/config/modules";
+import { getReceivedPayments } from "@/features/payments/queries";
 import { getPayoutWallet } from "@/features/wallets/queries";
 import { requireWorkspace } from "@/server/auth/session";
 
@@ -13,7 +14,10 @@ export const metadata: Metadata = { title: upcoming.label };
 
 export default async function UpcomingPage() {
   const { session, membership } = await requireWorkspace("employee");
-  const wallet = await getPayoutWallet(session.userId);
+  const [wallet, received] = await Promise.all([
+    getPayoutWallet(session.userId),
+    getReceivedPayments(membership.organisationId),
+  ]);
   const employer = membership.organisationName;
 
   return (
@@ -27,7 +31,13 @@ export default async function UpcomingPage() {
         />
         <Card>
           <CardHeader title="What happens next" />
-          <PayTimeline steps={firstPaymentSteps(employer, wallet !== null)} />
+          <PayTimeline
+            steps={firstPaymentSteps(
+              employer,
+              wallet !== null,
+              received.some(({ confirmed }) => confirmed),
+            )}
+          />
         </Card>
       </div>
     </>

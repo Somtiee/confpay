@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ToastProvider } from "@/components/ui/toast";
 import { employerModules } from "@/config/modules";
 import { WalletWatcher } from "@/features/auth/wallet-watcher";
+import { getOrganisation } from "@/features/organisation/queries";
 import { getOwnWallets } from "@/features/wallets/queries";
 import type { Membership } from "@/features/access/access";
 import type { Session } from "@/server/auth/session";
@@ -33,7 +34,12 @@ export async function EmployerShell({
   children: ReactNode;
 }) {
   const sidebar = (await cookies()).get(SIDEBAR_COOKIE)?.value;
-  const wallets = await getOwnWallets(session.userId);
+  const [wallets, { treasury }] = await Promise.all([
+    getOwnWallets(session.userId),
+    getOrganisation(membership.organisationId),
+  ]);
+  // Paying takes the treasury's wallet, so switching to it here is nothing to warn about.
+  const expected = [...wallets, ...(treasury ? [treasury] : [])].map(({ address }) => address);
   const footer = <SignOutButton session={session} />;
   const switcher = { current: membership, memberships: session.memberships };
 
@@ -62,7 +68,7 @@ export async function EmployerShell({
                 <AccountWallet address={session.wallet} href={employerModules.account.href} />
               </div>
             </header>
-            <WalletWatcher ownWallets={wallets.map(({ address }) => address)} />
+            <WalletWatcher ownWallets={expected} />
             <main
               id="content"
               className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:px-8 lg:pb-14"

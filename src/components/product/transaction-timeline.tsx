@@ -66,16 +66,19 @@ export const PAYMENT_STAGES: readonly {
 export function TransactionTimeline({
   current,
   failed = false,
+  waiting = false,
   onSelect,
 }: {
   current: number;
   failed?: boolean;
+  /** Nothing is happening: `current` comes next, once someone acts. */
+  waiting?: boolean;
   onSelect?: (stage: number) => void;
 }) {
   const status =
     current >= PAYMENT_STAGES.length
       ? "Payment complete"
-      : `${PAYMENT_STAGES[current]!.title}: ${failed ? "failed" : "in progress"}`;
+      : `${PAYMENT_STAGES[current]!.title}: ${failed ? "failed" : waiting ? "next" : "in progress"}`;
 
   return (
     <div>
@@ -94,7 +97,8 @@ export function TransactionTimeline({
                 className={cn(
                   "relative z-1 flex size-9 shrink-0 items-center justify-center rounded-sm border bg-surface transition-colors duration-300",
                   done && "border-transparent bg-success-soft text-success",
-                  active && !broken && "border-accent bg-accent text-accent-foreground",
+                  active && !broken && !waiting && "border-accent bg-accent text-accent-foreground",
+                  active && waiting && "border-accent text-accent-text",
                   broken && "border-transparent bg-danger-soft text-danger",
                   !done && !active && "text-muted-foreground",
                 )}
@@ -111,7 +115,7 @@ export function TransactionTimeline({
                 ) : (
                   <Icon className="size-4" />
                 )}
-                {active && !broken ? (
+                {active && !broken && !waiting ? (
                   <motion.span
                     layoutId="timeline-halo"
                     className="absolute -inset-1.5 -z-1 rounded-md bg-glow"

@@ -19,7 +19,8 @@ import { ApprovalPanel } from "@/components/product/approval-panel";
 import { CopilotMark } from "@/components/product/copilot-mark";
 import { DashboardHeader } from "@/components/product/dashboard-header";
 import { FinancialMetricCard } from "@/components/product/financial-metric-card";
-import { Avatar } from "@/components/product/person";
+import { PaymentStatusBadge } from "@/components/product/payment-status";
+import { Avatar, Person } from "@/components/product/person";
 import { Button } from "@/components/ui/button";
 import { CardHeader } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -33,7 +34,8 @@ import {
 } from "@/features/access/roles";
 import { getActivity } from "@/features/activity/activity";
 import { ActivityList } from "@/features/activity/activity-list";
-import { getOpenPayments } from "@/features/payments/queries";
+import { progressOf } from "@/features/payments/progress";
+import { getOpenPayments, getPayments } from "@/features/payments/queries";
 import { getPayrollReadiness } from "@/features/payroll/readiness";
 import { getMembers, getOpenInvitations } from "@/features/people/queries";
 import { shortAddress } from "@/lib/address";
@@ -47,13 +49,14 @@ const { workforce, payroll, schedules, copilot, transactions } = employerModules
 export default async function EmployerOverviewPage() {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, organisationName, role } = membership;
-  const [{ organisation, payees, frequency }, team, invitations, open, activity] =
+  const [{ organisation, payees, frequency }, team, invitations, open, activity, payments] =
     await Promise.all([
       getPayrollReadiness(organisationId),
       getMembers(organisationId, "employer"),
       getOpenInvitations(organisationId),
       getOpenPayments(organisationId),
       readsAuditLog(role) ? getActivity(organisationId, 6) : null,
+      getPayments(organisationId, 5),
     ]);
   const manages = managesOrganisation(role);
   const treasury = organisation.treasury?.verifiedAt ? organisation.treasury.address : null;
@@ -197,7 +200,7 @@ export default async function EmployerOverviewPage() {
           <QuietChart>
             <p className="font-semibold">Your first pay run starts this chart</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              No runs yet. Sending payroll is still being built.
+              No runs yet. You can already pay one person at a time.
             </p>
             <Button asChild variant="outline" size="sm" className="mt-4">
               <Link href={employerModules.reports.href}>See it with sample data</Link>
@@ -235,6 +238,11 @@ export default async function EmployerOverviewPage() {
               ...request,
               detail: formatDate(request.createdAt),
             }))}
+            action={({ id }) => (
+              <Button asChild size="sm" variant="outline">
+                <Link href={`${employerModules.payments.href}/${id}` as Route}>Open</Link>
+              </Button>
+            )}
             empty={
               <Quiet icon={<UserCheck aria-hidden className="size-4" />}>
                 Nothing to approve. Payments wait here until your approval policy is met.
@@ -304,10 +312,28 @@ export default async function EmployerOverviewPage() {
             title="Recent transactions"
             action={<MoreLink href={transactions.href}>Open</MoreLink>}
           />
-          <Quiet icon={<WalletCards aria-hidden className="size-4" />}>
-            Nothing has been paid. Each payment will show its status and a link to the block
-            explorer.
-          </Quiet>
+          {payments.length > 0 ? (
+            <ul className="divide-y">
+              {payments.flatMap((payment) =>
+                payment.items.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={`${employerModules.payments.href}/${payment.id}` as Route}
+                      className="flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-muted/60"
+                    >
+                      <Person name={item.name} detail={payment.reference} />
+                      <PaymentStatusBadge status={progressOf(payment, item.transfer).status} />
+                    </Link>
+                  </li>
+                )),
+              )}
+            </ul>
+          ) : (
+            <Quiet icon={<WalletCards aria-hidden className="size-4" />}>
+              Nothing has been paid. Each payment will show its status and a link to the block
+              explorer.
+            </Quiet>
+          )}
         </AnimatedCard>
         {activity ? (
           <AnimatedCard index={1}>

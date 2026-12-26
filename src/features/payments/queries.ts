@@ -1,10 +1,7 @@
 import "server-only";
-import type { MemberRole } from "@/features/access/roles";
+import { memberName } from "@/features/people/queries";
+import { latestTransfer, type PaymentState, type TransferState } from "./progress";
 import { requireSupabase } from "@/server/supabase/client";
-
-/** Whose wallets an owner may appoint. Mirrors set_payment_executor in the database. */
-export const mayAuthorise = (role: MemberRole) =>
-  role === "owner" || role === "admin" || role === "payroll_manager";
 
 export async function getPaymentControls(organisationId: string) {
   const supabase = await requireSupabase();
@@ -55,4 +52,114 @@ export async function getOpenPayments(organisationId: string) {
     status: request.status,
     createdAt: request.created_at,
   }));
+}
+
+const PAYMENT_COLUMNS =
+  "id, reference, status, payee_count, required_approvals, treasury_address, requested_by, created_at, expires_at, payment_decisions(user_id, approved, decided_at), payment_items(id, recipient_id, recipient_address, amount, profiles(full_name, email), payment_transfers(id, status, tx_hash, encrypted_amount, block_number, started_by, started_at, confirmed_at, amount_checked_at))";
+
+export type PaymentItem = {
+  id: string;
+  name: string;
+  address: string;
+  /** What the payroll team recorded, in the token's smallest unit. */
+  amount: bigint;
+  /** The attempt that counts, or null when there is none yet. */
+  transfer: TransferState | null;
+};
+export type Payment = PaymentState & {
+  id: string;
+  reference: string;
+  treasury: string;
+  requestedBy: string | null;
+  createdAt: string;
+  required: number;
+  approvals: number;
+  decidedBy: string[];
+  items: PaymentItem[];
+};
+
+async function loadPayments(organisationId: string, filter: { id?: string; limit: number }) {
+  const query = (await requireSupabase())
+    .from("payment_requests")
+    .select(PAYMENT_COLUMNS)
+    .eq("organisation_id", organisationId)
+    .order("created_at", { ascending: false })
+    .limit(filter.limit);
+  const { data, error } = await (filter.id ? query.eq("id", filter.id) : query);
+  if (error) throw new Error("Could not load the payments", { cause: error });
+  return data
+    .filter(({ payment_items }) => payment_items.length > 0)
+    .map((row): Payment => ({
+      id: row.id,
+      reference: row.reference,
+      status: row.status,
+      expiresAt: row.expires_at,
+      treasury: row.treasury_address,
+      requestedBy: row.requested_by,
+      createdAt: row.created_at,
+      required: row.required_approvals,
+      approvals: row.payment_decisions.filter(({ approved }) => approved).length,
+      decidedBy: row.payment_decisions.map(({ user_id }) => user_id),
+      items: row.payment_items.map((item) => ({
+        id: item.id,
+        name: memberName({
+          name: item.profiles?.full_name ?? "",
+          wallet: item.recipient_address,
+          email: null,
+        }),
+        address: item.recipient_address,
+        amount: BigInt(item.amount),
+        transfer: latestTransfer(
+          item.payment_transfers.map((transfer) => ({
+            id: transfer.id,
+            status: transfer.status,
+            hash: transfer.tx_hash,
+            encryptedAmount: transfer.encrypted_amount,
+            blockNumber: transfer.block_number,
+            startedAt: transfer.started_at,
+            confirmedAt: transfer.confirmed_at,
+            checked: transfer.amount_checked_at !== null,
+          })),
+        ),
+      })),
+    }));
+}
+
+/** The organisation's payments, newest first. Row level security keeps them to the employer side. */
+export const getPayments = (organisationId: string, limit = 50) =>
+  loadPayments(organisationId, { limit });
+
+export async function getPayment(organisationId: string, id: string): Promise<Payment | null> {
+  return (await loadPayments(organisationId, { id, limit: 1 }))[0] ?? null;
+}
+
+export type ReceivedPayment = {
+  id: string;
+  reference: string;
+  confirmed: boolean;
+  from: string;
+  to: string;
+  hash: string;
+  encryptedAmount: string | null;
+  blockNumber: number | null;
+  at: string;
+};
+
+/** What the signed-in person has been paid here. The database has no way to tell them the amount. */
+export async function getReceivedPayments(organisationId: string): Promise<ReceivedPayment[]> {
+  const { data, error } = await (await requireSupabase()).rpc("my_payments", {});
+  if (error) throw new Error("Could not load your payments", { cause: error });
+  return data
+    .filter((row) => row.organisation_id === organisationId)
+    .map((row) => ({
+      id: row.id,
+      reference: row.reference,
+      confirmed: row.status === "confirmed",
+      from: row.payer_address,
+      to: row.recipient_address,
+      hash: row.tx_hash,
+      encryptedAmount: row.encrypted_amount,
+      blockNumber: row.block_number,
+      at: row.confirmed_at ?? row.started_at,
+    }));
 }

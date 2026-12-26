@@ -27,9 +27,9 @@ const ROWS: readonly { information: string; state: keyof typeof STATES; readers:
     readers: "The person, their organisation's payroll team and CONFPAY's operators",
   },
   {
-    information: "Salary figures an employer enters to prepare payroll",
+    information: "Amounts an employer enters to prepare payments",
     state: "offChain",
-    readers: "The person, their organisation's payroll team and CONFPAY's operators",
+    readers: "Their organisation's payroll team and CONFPAY's operators",
   },
 ];
 

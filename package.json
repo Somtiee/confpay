@@ -23,6 +23,7 @@
     "contracts:test:fork": "pnpm --filter @confpay/contracts test:fork",
     "contracts:format:check": "pnpm --filter @confpay/contracts format:check",
     "check:zama": "node scripts/check-zama.ts",
+    "acceptance:testnet": "node scripts/acceptance-testnet.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {

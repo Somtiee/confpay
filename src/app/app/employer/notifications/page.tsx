@@ -2,19 +2,26 @@ import {
   Activity,
   CalendarClock,
   Landmark,
+  type LucideIcon,
   MailWarning,
+  PenLine,
+  Send,
+  ShieldCheck,
+  TriangleAlert,
   UserCheck,
   UserPlus,
   WalletMinimal,
 } from "lucide-react";
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import { PageHeading } from "@/components/page-heading";
 import { type Notification, NotificationCentre } from "@/components/product/notification-centre";
+import type { PaymentStatus } from "@/components/product/payment-status";
 import { Card } from "@/components/ui/card";
 import { employerModules } from "@/config/modules";
 import { managesOrganisation, readsAuditLog, workspaceOf } from "@/features/access/roles";
 import { describe, getActivity } from "@/features/activity/activity";
-import { getOpenPayments } from "@/features/payments/queries";
+import { progressOf } from "@/features/payments/progress";
+import { getOpenPayments, getPayments } from "@/features/payments/queries";
 import { getPayrollReadiness } from "@/features/payroll/readiness";
 import { getOpenInvitations } from "@/features/people/queries";
 import { formatDateTime } from "@/lib/format-date";
@@ -22,15 +29,49 @@ import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: employerModules.notifications.label };
 
+/** What each unfinished payment needs from someone. */
+const UNFINISHED: Partial<
+  Record<PaymentStatus, { icon: LucideIcon; title: string; body: string }>
+> = {
+  "awaiting-signature": {
+    icon: PenLine,
+    title: "needs a signature",
+    body: "It is approved. Someone appointed has to authorise it.",
+  },
+  ready: { icon: Send, title: "is ready to send", body: "The treasury wallet can send it." },
+  sending: {
+    icon: TriangleAlert,
+    title: "was not heard of again",
+    body: "A wallet was asked to send it. Say whether it did.",
+  },
+  unchecked: {
+    icon: ShieldCheck,
+    title: "needs its amount checked",
+    body: "It is on the blockchain. The treasury has to open the amount.",
+  },
+  underfunded: {
+    icon: TriangleAlert,
+    title: "moved another amount",
+    body: "Shield more, then send it again.",
+  },
+  failed: {
+    icon: TriangleAlert,
+    title: "was refused by the network",
+    body: "Nothing was paid. It can be sent again.",
+  },
+};
+
 export default async function NotificationsPage() {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
-  const [{ organisation, payees, frequency }, open, invitations, activity] = await Promise.all([
-    getPayrollReadiness(organisationId),
-    getOpenPayments(organisationId),
-    getOpenInvitations(organisationId),
-    readsAuditLog(role) ? getActivity(organisationId, 15) : [],
-  ]);
+  const [{ organisation, payees, frequency }, open, invitations, activity, payments] =
+    await Promise.all([
+      getPayrollReadiness(organisationId),
+      getOpenPayments(organisationId),
+      getOpenInvitations(organisationId),
+      readsAuditLog(role) ? getActivity(organisationId, 15) : [],
+      getPayments(organisationId, 30),
+    ]);
   const now = new Date();
   const expired = invitations.filter(({ expiresAt }) => new Date(expiresAt) <= now);
   const expiredAt = (workspace: "employer" | "employee") =>
@@ -46,8 +87,22 @@ export default async function NotificationsPage() {
         icon: UserCheck,
         title: `${reference} is waiting for approval`,
         body: `${given} of ${required} approvals`,
-        href: employerModules.payments.href,
+        href: `${employerModules.payments.href}/${id}` as Route,
       })),
+    ...payments.flatMap((payment) =>
+      payment.items.flatMap((item) => {
+        const copy = UNFINISHED[progressOf(payment, item.transfer).status];
+        return copy
+          ? {
+              id: item.id,
+              icon: copy.icon,
+              title: `${payment.reference} to ${item.name} ${copy.title}`,
+              body: copy.body,
+              href: `${employerModules.payments.href}/${payment.id}` as Route,
+            }
+          : [];
+      }),
+    ),
     manages &&
       !organisation.treasury?.verifiedAt && {
         id: "treasury",

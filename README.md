@@ -9,8 +9,10 @@ only the payer and the recipient can decrypt them.
 Built for the Zama track of the BNB Privacy Hackathon. It targets **BNB Smart Chain testnet (chain
 ID 97)**, has not been audited, and must not be used to pay real salaries.
 
-Wallet sign-in, organisations, invitations and both workspaces work. Payroll itself is not built yet:
-[IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) says exactly what works.
+You can sign in with a wallet, invite people, shield test USDC and pay one person at a time with a real
+confidential transfer: [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md) lists the transactions.
+Whole pay runs are not built yet. [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) says exactly
+what works.
 
 ## Run it locally
 
@@ -64,11 +66,15 @@ Changed variables take effect with the next deployment.
 | `pnpm contracts:test`      | Contract tests on a local FHE stack                                 |
 | `pnpm contracts:test:fork` | Contract tests against live BNB testnet state                       |
 | `pnpm check:zama`          | Checks the live RPC, Zama contracts, relayer and payroll test token |
+| `pnpm acceptance:testnet`  | Makes real testnet payments with throwaway wallets; needs test BNB  |
 
 ## Documentation
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md): structure, boundaries, privacy model and decisions
 - [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md): what is built, verified and blocked
 - [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md): sign-in, wallets, invitations, payment authorisation
+- [docs/PAYMENTS.md](./docs/PAYMENTS.md): how a confidential payment works, and how to build on it
+- [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md): what is private, who can decrypt what, threats, limits
+- [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md): real transactions on BNB testnet
 - [docs/INTEGRATIONS.md](./docs/INTEGRATIONS.md): dependency and integration checklist
 - [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md): required notices

@@ -59,6 +59,8 @@ type WalletChallenge = {
   issued_at: string;
   expires_at: string;
 };
+export type TransferStatus =
+  "sending" | "submitted" | "confirmed" | "short" | "failed" | "released";
 export type PaymentRequestStatus = "pending" | "approved" | "authorised" | "rejected" | "cancelled";
 /** A table the API can read and only database functions write. */
 type ReadOnly<Row, Relationships extends unknown[] = []> = {
@@ -153,6 +155,8 @@ export type Database = {
         organisation_id: string;
         reference: string;
         contents_hash: string;
+        /** Null for a request from before payments recorded who they pay. */
+        contents_salt: string | null;
         payee_count: number;
         treasury_address: string;
         required_approvals: number;
@@ -161,12 +165,47 @@ export type Database = {
         created_at: string;
         expires_at: string;
       }>;
-      payment_decisions: ReadOnly<{
-        request_id: string;
-        user_id: string;
-        approved: boolean;
-        decided_at: string;
-      }>;
+      payment_decisions: ReadOnly<
+        {
+          request_id: string;
+          user_id: string;
+          approved: boolean;
+          decided_at: string;
+        },
+        [References<"payment_decisions_request_id_fkey", "request_id", "payment_requests">]
+      >;
+      payment_items: ReadOnly<
+        {
+          id: string;
+          request_id: string;
+          recipient_id: string | null;
+          recipient_address: string;
+          /** In the token's smallest unit. The database keeps it small enough to be exact here. */
+          amount: number;
+        },
+        [
+          References<"payment_items_request_id_fkey", "request_id", "payment_requests">,
+          References<"payment_items_recipient_id_fkey", "recipient_id", "profiles">,
+        ]
+      >;
+      payment_transfers: ReadOnly<
+        {
+          id: string;
+          item_id: string;
+          status: TransferStatus;
+          started_by: string | null;
+          started_at: string;
+          treasury_nonce: number;
+          recipient_balance: string;
+          tx_hash: string | null;
+          encrypted_amount: string | null;
+          log_index: number | null;
+          block_number: number | null;
+          confirmed_at: string | null;
+          amount_checked_at: string | null;
+        },
+        [References<"payment_transfers_item_id_fkey", "item_id", "payment_items">]
+      >;
       invitations: {
         Row: {
           id: string;
@@ -257,12 +296,29 @@ export type Database = {
           target_organisation: string;
           payment_reference: string;
           payment_hash: string;
-          payees: number;
+          payment_salt: string;
+          items: { recipient: string; address: string; amount: string }[];
         };
         Returns: string;
       };
       decide_payment: { Args: { target_request: string; approve: boolean }; Returns: string };
       cancel_payment: { Args: { target_request: string }; Returns: undefined };
+      my_payments: {
+        Args: Record<never, never>;
+        Returns: {
+          id: string;
+          organisation_id: string;
+          reference: string;
+          status: Extract<TransferStatus, "submitted" | "confirmed">;
+          payer_address: string;
+          recipient_address: string;
+          tx_hash: string;
+          encrypted_amount: string | null;
+          block_number: number | null;
+          started_at: string;
+          confirmed_at: string | null;
+        }[];
+      };
 
       // The functions below answer to the secret key only.
       issue_wallet_challenge: {
@@ -315,6 +371,42 @@ export type Database = {
           signed_nonce: string;
           signed: string;
         };
+        Returns: undefined;
+      };
+      start_transfer: {
+        Args: {
+          target_user: string;
+          target_item: string;
+          sender_nonce: number;
+          recipient_balance: string;
+        };
+        Returns: string;
+      };
+      record_transfer: {
+        Args: { target_user: string; target_transfer: string; transaction_hash: string };
+        Returns: undefined;
+      };
+      release_transfer: {
+        Args: { target_user: string; target_transfer: string };
+        Returns: undefined;
+      };
+      settle_transfer: {
+        Args: {
+          target_user: string;
+          target_transfer: string;
+          transaction_hash: string;
+          /** Left out when the transaction was reverted. */
+          proof?: {
+            encrypted_amount: string;
+            log_index: number;
+            block_number: number;
+            confirmed_at: string;
+          };
+        };
+        Returns: undefined;
+      };
+      check_transfer: {
+        Args: { target_user: string; target_transfer: string; in_full: boolean };
         Returns: undefined;
       };
     };
