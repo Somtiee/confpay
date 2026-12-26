@@ -58,7 +58,9 @@ Updated 26 December 2026, after Prompt 05 (workforce and organisation data).
   own session was then turned on the database's API in 26 ways and got nothing that was not theirs. A
   payroll manager, administrator, auditor and stranger were each held to their role. A payment on BNB
   testnet and its decryption passed again afterwards. 21 pages fit at 360, 768, 1024 and 1280 pixels, and
-  15 were checked with axe-core; one finding, fixed. **Not yet run on the hosted database.**
+  15 were checked with axe-core; one finding, fixed. On the hosted site, with its own database and key, a test company
+  then recorded and opened agreed pay and shared a payslip; the employee opened it and a colleague was
+  refused. Importing, approving wallets and suspending were not repeated there.
 - Browser runs of 87 checks went through both onboardings, every route restriction, replayed requests
   and signatures, several wallets, account switching, sessions ending and the optional email. They used
   Supabase's own Auth server (2.200.0) and PostgREST (16.8) on Postgres 16, and a simulated browser
@@ -92,12 +94,10 @@ Updated 26 December 2026, after Prompt 05 (workforce and organisation data).
 
 ## Blockers
 
-| Blocker                             | Blocks                | Who resolves it        |
-| ----------------------------------- | --------------------- | ---------------------- |
-| No test BNB in the treasury wallet  | Shielding and paying  | Owner: use a faucet    |
-| Sixth migration not run on Supabase | All signed-in pages   | Owner: SQL editor      |
-| `DATA_ENCRYPTION_KEY` not set       | Agreed pay, documents | Owner: Vercel settings |
-| AI provider not chosen              | Copilot               | Owner, before copilot  |
+| Blocker                            | Blocks               | Who resolves it       |
+| ---------------------------------- | -------------------- | --------------------- |
+| No test BNB in the treasury wallet | Shielding and paying | Owner: use a faucet   |
+| AI provider not chosen             | Copilot              | Owner, before copilot |
 
 ## Known gaps
 
