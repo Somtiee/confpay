@@ -137,7 +137,6 @@ export type ReceivedPayment = {
   id: string;
   reference: string;
   confirmed: boolean;
-  from: string;
   to: string;
   hash: string;
   encryptedAmount: string | null;
@@ -155,7 +154,6 @@ export async function getReceivedPayments(organisationId: string): Promise<Recei
       id: row.id,
       reference: row.reference,
       confirmed: row.status === "confirmed",
-      from: row.payer_address,
       to: row.recipient_address,
       hash: row.tx_hash,
       encryptedAmount: row.encrypted_amount,

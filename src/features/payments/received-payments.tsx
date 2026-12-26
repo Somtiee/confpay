@@ -20,7 +20,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { TransactionLink } from "@/features/money/transaction-link";
 import { useReveal } from "@/features/money/use-reveal";
 import { WalletRequired } from "@/features/money/wallet-required";
-import { sameAddress, shortAddress } from "@/lib/address";
+import { sameAddress } from "@/lib/address";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 import type { ReceivedPayment } from "./queries";
 
@@ -96,8 +96,11 @@ const NothingArrived = () => (
 const arrivedEmpty = (value: ConfidentialValue) =>
   value.status === "revealed" && value.amount === 0n;
 
+/** The paying wallet is left out: anyone can look it up on the transaction, but it is not ours to list. */
+type Props = { payments: readonly ReceivedPayment[]; employer: string };
+
 /** Everything someone has been paid, sealed until they open it. */
-export function ReceivedPayments({ payments }: { payments: readonly ReceivedPayment[] }) {
+export function ReceivedPayments({ payments, employer }: Props) {
   const [open, setOpen] = useState(false);
   const { values, problem } = useAmounts(payments, open);
   return (
@@ -113,7 +116,7 @@ export function ReceivedPayments({ payments }: { payments: readonly ReceivedPaym
         ) : null}
       </div>
       <ul className="divide-y border-t">
-        {payments.map(({ id, reference, confirmed, at, from, hash }, index) => (
+        {payments.map(({ id, reference, confirmed, at, hash }, index) => (
           <li
             key={id}
             className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-5 py-4 text-sm"
@@ -125,7 +128,7 @@ export function ReceivedPayments({ payments }: { payments: readonly ReceivedPaym
               <div className="min-w-0">
                 <p className="truncate font-medium">{reference}</p>
                 <p className="text-xs text-muted-foreground">
-                  {formatDate(at)} from <span className="font-mono">{shortAddress(from)}</span>
+                  {formatDate(at)} from {employer}
                 </p>
               </div>
             </div>
@@ -153,7 +156,7 @@ export function ReceivedPayments({ payments }: { payments: readonly ReceivedPaym
 }
 
 /** One receipt per payment the network has recorded. */
-export function Receipts({ payments }: { payments: readonly ReceivedPayment[] }) {
+export function Receipts({ payments, employer }: Props) {
   const [open, setOpen] = useState(false);
   const { values, problem } = useAmounts(payments, open);
   return (
@@ -182,7 +185,7 @@ export function Receipts({ payments }: { payments: readonly ReceivedPayment[] })
               note={arrivedEmpty(values[index]!) ? <NothingArrived /> : undefined}
               facts={[
                 { term: "Recorded", detail: formatDateTime(payment.at) },
-                { term: "From", detail: payment.from, mono: true },
+                { term: "From", detail: employer },
                 { term: "To", detail: payment.to, mono: true },
                 { term: "Network", detail: chain.name },
                 { term: "Block", detail: String(payment.blockNumber), mono: true },

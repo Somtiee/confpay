@@ -25,7 +25,7 @@ export default async function ReceiptsPage() {
       </PageHeading>
       {recorded.length > 0 ? (
         <ConfidentialProvider>
-          <Receipts payments={recorded} />
+          <Receipts payments={recorded} employer={membership.organisationName} />
         </ConfidentialProvider>
       ) : (
         <>

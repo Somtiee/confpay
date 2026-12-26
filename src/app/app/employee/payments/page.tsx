@@ -30,7 +30,7 @@ export default async function EmployeePaymentsPage() {
       <ConfidentialProvider>
         <div className="space-y-4">
           {received.length > 0 ? (
-            <ReceivedPayments payments={received} />
+            <ReceivedPayments payments={received} employer={membership.organisationName} />
           ) : (
             <Card>
               <EmptyState icon={payments.icon} title="No payments yet">

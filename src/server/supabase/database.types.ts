@@ -310,7 +310,6 @@ export type Database = {
           organisation_id: string;
           reference: string;
           status: Extract<TransferStatus, "submitted" | "confirmed">;
-          payer_address: string;
           recipient_address: string;
           tx_hash: string;
           encrypted_amount: string | null;
