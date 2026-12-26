@@ -39,6 +39,7 @@ Updated 26 December 2026, after Prompt 04 (confidential payments).
   screens: [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md). The app ran on a local copy of the
   stack with a scripted wallet that signs and sends for real. A colleague and an auditor were added
   there: the colleague got nothing through pages or the database's API, the auditor could press nothing.
+  The hosted site then made a payment too, with its own database.
 - Contract tests: 9 on a local chain and 1 on a fork, **both with simulated encryption**.
 - `pnpm check` runs 223 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
@@ -74,17 +75,15 @@ Updated 26 December 2026, after Prompt 04 (confidential payments).
 
 ## Blockers
 
-| Blocker                                                | Blocks                      | Who resolves it            |
-| ------------------------------------------------------ | --------------------------- | -------------------------- |
-| `20261228000000_confidential_payments.sql` not yet run | Payments on the hosted site | Owner: Supabase SQL editor |
-| No test BNB in the treasury wallet                     | Shielding and paying        | Owner: use a faucet        |
-| AI provider not chosen                                 | Copilot                     | Owner, before copilot      |
+| Blocker                            | Blocks               | Who resolves it       |
+| ---------------------------------- | -------------------- | --------------------- |
+| No test BNB in the treasury wallet | Shielding and paying | Owner: use a faucet   |
+| AI provider not chosen             | Copilot              | Owner, before copilot |
 
 ## Known gaps
 
 - What confidentiality does not cover is in [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md#8-what-remains).
-- No payment has been made with a real wallet extension, on a phone, from a smart-contract treasury or
-  on the hosted site.
+- No payment has been made with a real wallet extension, on a phone or from a smart-contract treasury.
 - No Content Security Policy yet. INTEGRATIONS.md lists what it must allow.
 - No browser end-to-end tests in the repository.
 - `@reown/appkit`, inside WalletConnect, pins zod 3.22.4, which has a high-severity advisory

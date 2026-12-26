@@ -1,7 +1,7 @@
 # Evidence from BNB Smart Chain testnet
 
 Made on 26 December 2026 with throwaway wallets, on chain 97, with Zama's `cUSDCMock`
-(`0xbD875FBC6048461f703691793049Da082CeF9e78`). Every transaction succeeded. Look one up at
+(`0xbD875FBC6048461f703691793049Da082CeF9e78`). Every transaction succeeded except one, explained below. Look one up at
 `https://testnet.bscscan.com/tx/<hash>`. The amounts of the payments are written here because it is a
 test; the explorer cannot show them.
 
@@ -54,6 +54,25 @@ it to be sent again; a hash of another payment was refused; more than the balanc
 wallet was asked; the employee opened their amount and it was sealed again when the wallet changed;
 nothing decrypted was left in browser storage.
 
+## On the hosted site
+
+The same at https://confpay.vercel.app, with its own database, new accounts and the scripted wallet: an
+organisation was created, a treasury registered, and an employee and a colleague invited.
+
+| What                                             | Block     | Transaction                                                          |
+| ------------------------------------------------ | --------- | -------------------------------------------------------------------- |
+| Shield 25.00                                     | 150754143 | `0x3345f5e11f1170bf4e94718c5d5d27d5cf2a8783627f0de3caf20d0ea73bd291` |
+| **Payment of 17.65**                             | 150754866 | `0x4d02b907cbfb9c9daf939a53c2af2c72caf55edfa2a633d3ff4d81a23144598a` |
+| Unshield 5.00, first step                        | 150755060 | `0x5f6943cfd0a0875cd1d9753c6e68ce10ade3b78e540d511f4ad6cc8c88184f31` |
+| Unshield 5.00, second step, sent by someone else | 150755095 | `0x00195e9a6b7af483599962bd5e523b37e314516798455e01d0c7f3d6235366df` |
+
+Another wallet completed that unshield just before ours, in the same block. Ours,
+`0x70d08053e881f93a13ded778654536000fd5060b65d49ad3d576d9ecc0f6de6a`, therefore reverted. The 5.00 reached
+the treasury once, its public balance going from 2,382 to 2,387, and the app reported it as unshielded.
+
+The employee opened 17.65 with their wallet. The site never sent them the figure. The colleague saw no
+payment, was kept off its page, and got nothing from the database's API.
+
 ## Not shown by this
 
-A real wallet extension, a phone, a smart-contract treasury, or the hosted site making a payment.
+A real wallet extension, a phone or a smart-contract treasury.

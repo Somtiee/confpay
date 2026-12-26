@@ -40,14 +40,14 @@ What to know before building on it:
 
 ## Services to connect
 
-| Service               | Needed for                  | Status                                                  |
-| --------------------- | --------------------------- | ------------------------------------------------------- |
-| Supabase project      | Sign-in and all stored data | Hosted project; the fifth migration must be run by hand |
-| Test BNB              | Fees of every transaction   | The treasury wallet needs a little, from a faucet       |
-| AI model provider     | AI Payout Copilot           | Interface defined; provider not chosen                  |
-| Hosting               | Public demo                 | Live at https://confpay.vercel.app                      |
-| WalletConnect project | Phone wallets by code       | Optional: free ID from dashboard.reown.com              |
-| Email delivery        | The optional email address  | Needs your SMTP server to reach outsiders               |
+| Service               | Needed for                  | Status                                            |
+| --------------------- | --------------------------- | ------------------------------------------------- |
+| Supabase project      | Sign-in and all stored data | Hosted project running with all five migrations   |
+| Test BNB              | Fees of every transaction   | The treasury wallet needs a little, from a faucet |
+| AI model provider     | AI Payout Copilot           | Interface defined; provider not chosen            |
+| Hosting               | Public demo                 | Live at https://confpay.vercel.app                |
+| WalletConnect project | Phone wallets by code       | Optional: free ID from dashboard.reown.com        |
+| Email delivery        | The optional email address  | Needs your SMTP server to reach outsiders         |
 
 ## Main packages
 

@@ -83,7 +83,8 @@ the amount, so that alone is not enough.
 - `@zama-fhe/sdk` 3.10.0. `ZamaProvider` wraps only the screens that need it, because it is large.
 - `token.confidentialTransfer` checks the balance first, encrypts, and returns once mined. That check
   needs the permission to decrypt, so the page asks for the signature before starting.
-- `UnshieldAlreadyFinalizedError` is a success: someone else sent the second transaction.
+- `UnshieldAlreadyFinalizedError` is a success: someone else sent the second transaction. If both were sent at once, the
+  later one shows as failed in the wallet, and the money has still arrived.
 - The first encryption in a tab takes longest, while keys and code load.
 - The public RPC refuses `eth_getLogs`, so we keep transaction hashes and read receipts.
 - Browsers without cross-origin isolation encrypt on one thread. It works, a little slower.
