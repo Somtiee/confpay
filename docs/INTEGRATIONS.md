@@ -26,7 +26,8 @@ re-checks them against the live network.
 - [x] The registry names the token; it is ERC-7984, rate 1 to 1, not paused, with no observers
 - [x] The SDK encrypts, pays and decrypts on the live testnet, from Node.js and from a browser
 - [x] Transactions on the testnet: [TESTNET_EVIDENCE.md](./TESTNET_EVIDENCE.md)
-- [ ] The same with a real wallet extension and on a phone
+- [x] A payment with a real wallet extension, by the project owner
+- [ ] The same on a phone
 
 What to know before building on it:
 

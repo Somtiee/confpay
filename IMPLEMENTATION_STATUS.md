@@ -83,7 +83,8 @@ Updated 26 December 2026, after Prompt 04 (confidential payments).
 ## Known gaps
 
 - What confidentiality does not cover is in [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md#8-what-remains).
-- No payment has been made with a real wallet extension, on a phone or from a smart-contract treasury.
+- No payment has been made on a phone or from a smart-contract treasury. The project owner has made one on
+  the hosted site with a real browser wallet.
 - No Content Security Policy yet. INTEGRATIONS.md lists what it must allow.
 - No browser end-to-end tests in the repository.
 - `@reown/appkit`, inside WalletConnect, pins zod 3.22.4, which has a high-severity advisory

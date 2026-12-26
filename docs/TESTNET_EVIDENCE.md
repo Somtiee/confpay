@@ -75,4 +75,5 @@ payment, was kept off its page, and got nothing from the database's API.
 
 ## Not shown by this
 
-A real wallet extension, a phone or a smart-contract treasury.
+A phone or a smart-contract treasury. The project owner has since paid someone on the hosted site with a real
+wallet extension; that transaction is not listed here because it is theirs.

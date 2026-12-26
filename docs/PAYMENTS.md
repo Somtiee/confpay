@@ -94,8 +94,8 @@ the amount, so that alone is not enough.
 - One transaction per person. The token has no batch transfer.
 - A smart-contract treasury is checked by balance alone, since it has no transaction count of its own.
   This has not been run with a real one.
-- Not tried with a real wallet extension or a phone. The live runs used a scripted browser wallet that
-  signs and sends for real.
+- Not tried on a phone. Automated live runs used a scripted browser wallet that signs and sends for real;
+  the project owner has also paid someone with a real wallet extension.
 - If the public RPC is down, nothing can start or be confirmed. Records stay as they are.
 
 ## Testing
