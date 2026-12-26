@@ -41,7 +41,7 @@ Updated 26 December 2026, after Prompt 04 (confidential payments).
   there: the colleague got nothing through pages or the database's API, the auditor could press nothing.
   The hosted site then made a payment too, with its own database.
 - Contract tests: 9 on a local chain and 1 on a fork, **both with simulated encryption**.
-- `pnpm check` runs 223 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- `pnpm check` runs 224 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the upgrade from email accounts and its rollback.

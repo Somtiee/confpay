@@ -1,7 +1,12 @@
 import { matchZamaError, ZamaError, ZamaErrorCode } from "@zama-fhe/sdk";
 import { walletError } from "./wallet-error";
 
-export type Problem = { title: string; description: string };
+export type Problem = {
+  title: string;
+  description: string;
+  /** Set when shielding more is what solves it, for a screen that can lead there. */
+  needsShielding?: true;
+};
 
 const problem = (title: string, description: string): Problem => ({ title, description });
 const NOTHING_MOVED = "Nothing has moved.";
@@ -19,8 +24,13 @@ export function moneyProblem(error: unknown): Problem {
     matchZamaError(error, {
       SIGNING_REJECTED: () =>
         problem("Declined in your wallet", `You declined the request. ${NOTHING_MOVED}`),
-      INSUFFICIENT_CONFIDENTIAL_BALANCE: () =>
-        problem("Not enough confidential balance", `Shield more first. ${NOTHING_MOVED}`),
+      INSUFFICIENT_CONFIDENTIAL_BALANCE: () => ({
+        ...problem(
+          "Not enough confidential balance",
+          `Public test USDC does not count until you shield it. ${NOTHING_MOVED}`,
+        ),
+        needsShielding: true,
+      }),
       INSUFFICIENT_ERC20_BALANCE: () =>
         problem("Not enough test USDC", `This wallet holds less than that. ${NOTHING_MOVED}`),
       TRANSACTION_REVERTED: ({ cause }) =>

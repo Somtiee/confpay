@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { LoaderCircle, Send, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { Hex } from "viem";
@@ -194,6 +195,11 @@ export function SendPayment({
             <Alert role="alert" variant="danger">
               <p className="font-medium">{problem.title}</p>
               <p>{problem.description}</p>
+              {problem.needsShielding ? (
+                <Button asChild variant="outline" size="sm" className="mt-3">
+                  <Link href="/app/employer/payments">Shield test USDC</Link>
+                </Button>
+              ) : null}
             </Alert>
           ) : null}
           {live ? (

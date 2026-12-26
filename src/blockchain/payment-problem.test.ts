@@ -1,4 +1,5 @@
 import {
+  InsufficientConfidentialBalanceError,
   SigningRejectedError,
   TransactionOutcomeUnknownError,
   TransactionReplacedError,
@@ -47,4 +48,14 @@ it("does not blame the wallet for Zama's side", () => {
   expect(moneyProblem(unforeseen).title).toBe("That did not finish");
   // Codes may be logged. Messages can hold an amount.
   expect(warn.mock.calls.flat().join(" ")).not.toContain("12.34");
+});
+
+it("leads to shielding only when that is what is missing", () => {
+  const empty = new InsufficientConfidentialBalanceError("too little", {
+    requested: 5_000_000n,
+    available: 0n,
+    token: "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  });
+  expect(moneyProblem(empty).needsShielding).toBe(true);
+  expect(moneyProblem(new SigningRejectedError("no")).needsShielding).toBeUndefined();
 });
