@@ -33,6 +33,8 @@ export const serverEnvSchema = z.object({
       .string()
       .refine((key) => !key.startsWith("sb_publishable_"), "is a publishable key, not a secret"),
   ),
+  /** Encrypts agreed pay and documents. Losing or changing it makes what is stored unreadable. */
+  DATA_ENCRYPTION_KEY: optional(z.string().min(32, "needs at least 32 characters")),
 });
 
 /** Parses variables, naming every invalid one without echoing its value. */

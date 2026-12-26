@@ -9,7 +9,7 @@ only the payer and the recipient can decrypt them.
 Built for the Zama track of the BNB Privacy Hackathon. It targets **BNB Smart Chain testnet (chain
 ID 97)**, has not been audited, and must not be used to pay real salaries.
 
-You can sign in with a wallet, invite people, shield test USDC and pay one person at a time with a real
+You can sign in with a wallet, keep a workforce with documents and agreed pay, invite people, shield test USDC and pay one person at a time with a real
 confidential transfer: [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md) lists the transactions.
 Whole pay runs are not built yet. [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) says exactly
 what works.
@@ -36,7 +36,9 @@ People sign in with a wallet such as MetaMask. There are no passwords.
 3. Put the project URL, publishable key and secret key in `.env.local` and restart.
 4. In Supabase, under Authentication > Sign In / Providers, keep Email on and turn off "Allow new users
    to sign up". Only our server creates accounts.
-5. Open `/sign-in` at the exact address in `NEXT_PUBLIC_SITE_URL` (`http://localhost:3000` by default).
+5. To keep agreed pay and documents, set `DATA_ENCRYPTION_KEY` to at least 32 random characters, for
+   example from `openssl rand -base64 32`. Keep a copy: without it they cannot be read again.
+6. Open `/sign-in` at the exact address in `NEXT_PUBLIC_SITE_URL` (`http://localhost:3000` by default).
 
 [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md) covers the optional email address, moving from the
 earlier email accounts, and undoing that.
@@ -49,12 +51,13 @@ phone wallet.
 ## Deploy to Vercel
 
 1. Import the repository at [vercel.com/new](https://vercel.com/new) and keep the settings it detects.
-2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`, then
-   deploy. Paste the secret key there and nowhere else.
+2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` `SUPABASE_SECRET_KEY` and
+   `DATA_ENCRYPTION_KEY`, then deploy. Paste the last two there and nowhere else.
 3. Set `NEXT_PUBLIC_SITE_URL` only to use an address other than the project's production domain. Wallets
    sign in to that one address, so sign-in does not work on preview deployments.
 
-Changed variables take effect with the next deployment.
+Changed variables take effect with the next deployment. When an update brings a new file in
+`supabase/migrations`, run it in the SQL editor; the site says so until you have.
 
 ## Commands
 
@@ -75,6 +78,7 @@ Changed variables take effect with the next deployment.
 - [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md): sign-in, wallets, invitations, payment authorisation
 - [docs/PAYMENTS.md](./docs/PAYMENTS.md): how a confidential payment works, and how to build on it
 - [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md): what is private, who can decrypt what, threats, limits
+- [docs/DATA_CLASSIFICATION.md](./docs/DATA_CLASSIFICATION.md): every kind of data, its protection and who reads it
 - [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md): real transactions on BNB testnet
 - [docs/INTEGRATIONS.md](./docs/INTEGRATIONS.md): dependency and integration checklist
 - [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md): required notices

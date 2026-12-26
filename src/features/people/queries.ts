@@ -73,6 +73,57 @@ export async function getOpenInvitations(organisationId: string): Promise<Invita
   }));
 }
 
+export type InvitationState = "waiting" | "expired" | "accepted" | "cancelled";
+export type InvitationRecord = {
+  id: string;
+  wallet: string;
+  role: MemberRole;
+  /** Who it was for, where the employer wrote that down. */
+  name: string | null;
+  workerId: string | null;
+  createdAt: string;
+  expiresAt: string;
+  state: InvitationState;
+  /** The latest for someone who has not joined, so a new one can take its place. */
+  renewable: boolean;
+};
+
+/** The invitations of people to pay, answered ones included, newest first. */
+export async function getWorkforceInvitations(organisationId: string): Promise<InvitationRecord[]> {
+  const { data, error } = await (
+    await requireSupabase()
+  )
+    .from("invitations")
+    .select(
+      "id, wallet_address, role, worker_id, created_at, expires_at, accepted_at, revoked_at, workers(worker_name, status)",
+    )
+    .eq("organisation_id", organisationId)
+    .in("role", ["employee", "contractor"])
+    .not("wallet_address", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error("Could not load the invitations", { cause: error });
+  const now = new Date();
+  const latest = new Map(data.toReversed().map((row) => [row.worker_id, row.id]));
+  return data.map((row) => ({
+    id: row.id,
+    renewable: row.workers?.status === "invited" && latest.get(row.worker_id) === row.id,
+    wallet: row.wallet_address!,
+    role: row.role,
+    name: row.workers?.worker_name ?? null,
+    workerId: row.worker_id,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+    state: row.accepted_at
+      ? "accepted"
+      : row.revoked_at
+        ? "cancelled"
+        : new Date(row.expires_at) <= now
+          ? "expired"
+          : "waiting",
+  }));
+}
+
 /** What to call a member: their name, their wallet, or the email of an account older than wallets. */
 export const memberName = ({ name, wallet, email }: Pick<Member, "name" | "wallet" | "email">) =>
   name || (wallet ? shortAddress(wallet) : (email ?? "Unnamed"));

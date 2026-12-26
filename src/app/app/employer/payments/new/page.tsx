@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "New payment" };
 export default async function NewPaymentPage() {
   const { membership } = await requireWorkspace("employer", mayPrepare);
   const { payees, organisation, approvals } = await getPayrollReadiness(membership.organisationId);
-  const payable = payees.filter(({ hasWallet }) => hasWallet);
+  const payable = payees.filter(({ blocker }) => blocker === null);
 
   return (
     <div className="mx-auto max-w-xl">
@@ -48,7 +48,10 @@ export default async function NewPaymentPage() {
               </Button>
             }
           >
-            <p>Someone has to accept an invitation and choose the wallet they are paid to.</p>
+            <p>
+              Someone has to accept an invitation, choose the wallet they are paid to and be part of
+              payroll. The workforce list says what each person is missing.
+            </p>
           </EmptyState>
         ) : (
           <>

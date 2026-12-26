@@ -1,0 +1,79 @@
+import type { Route } from "next";
+import { type MemberRole, ROLE_DETAILS, type Workspace } from "@/features/access/roles";
+import { shortAddress } from "@/lib/address";
+
+export type Told = { title: string; body?: string; href?: Route };
+
+/** What a stored notification says, in words, and where it leads. Amounts are never part of it. */
+export function tell(kind: string, details: Record<string, string>, workspace: Workspace): Told {
+  const { reference = "A payment", person = "Someone", title = "a document", to } = details;
+  const at = `/app/${workspace}`;
+  const payment = { href: `${at}/payments/${details.payment}` as Route };
+  const worker = {
+    href: `${at}/workforce${details.worker ? `/${details.worker}` : ""}` as Route,
+  };
+  const wallet = details.wallet ? shortAddress(details.wallet) : "A wallet";
+  switch (kind) {
+    case "payment.requested":
+      return { title: `${reference} was put up for approval`, ...payment };
+    case "payment.approved":
+      return { title: `${reference} was approved`, ...payment };
+    case "payment.rejected":
+      return { title: `${reference} was rejected`, body: "Nothing is paid.", ...payment };
+    case "payment.unsigned":
+      return { title: `${reference} waits for your signature`, ...payment };
+    case "payment.received":
+      return {
+        title: `${reference} was paid to you`,
+        body: "Open it with your wallet to read the amount.",
+        href: `${at}/payments` as Route,
+      };
+    case "people.joined":
+      return { title: `${person} accepted your invitation`, ...(details.worker ? worker : {}) };
+    case "people.payout_wallet":
+      return {
+        title: `${person} ${details.first ? "chose" : "changed"} where they are paid`,
+        body: details.first ? undefined : "Ask them, in person or by phone, whether it was them.",
+        ...worker,
+      };
+    case "people.payout_approved":
+      return {
+        title: "Your pay wallet was approved",
+        body: "You can be paid to it now.",
+        href: `${at}/employment` as Route,
+      };
+    case "people.status":
+      return {
+        title:
+          to === "active"
+            ? "You are active again"
+            : to === "suspended"
+              ? "Your pay is suspended"
+              : "Your employment has ended",
+        body:
+          to === "active"
+            ? "You can be paid again."
+            : "Ask your employer if you did not expect this. Your records stay open to you.",
+        href: `${at}/employment` as Route,
+      };
+    case "people.role":
+      return { title: `You are now ${ROLE_DETAILS[to as MemberRole]?.label ?? "a member"}` };
+    case "document.shared":
+      return { title: `${title} was shared with you`, href: `${at}/documents` as Route };
+    case "document.received":
+      return { title: `${person} sent you ${title}`, ...worker };
+    case "security.wallet_added":
+      return {
+        title: `${wallet} can now sign in to your account`,
+        body: "If this was not you, remove it and sign out everywhere.",
+        href: (workspace === "employer" ? `${at}/account` : `${at}/settings`) as Route,
+      };
+    case "security.wallet_removed":
+      return {
+        title: `${wallet} can no longer sign in to your account`,
+        href: (workspace === "employer" ? `${at}/account` : `${at}/settings`) as Route,
+      };
+    default:
+      return { title: "Something changed in your account" };
+  }
+}

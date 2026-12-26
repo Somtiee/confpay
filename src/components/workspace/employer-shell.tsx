@@ -1,20 +1,20 @@
-import { Bell } from "lucide-react";
 import { cookies } from "next/headers";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { WalletProviders } from "@/blockchain/wallet-providers";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { Button } from "@/components/ui/button";
 import { ToastProvider } from "@/components/ui/toast";
 import { employerModules } from "@/config/modules";
 import { WalletWatcher } from "@/features/auth/wallet-watcher";
 import { getOrganisation } from "@/features/organisation/queries";
+import { getSavedTheme } from "@/features/preferences/queries";
+import { ThemeSync } from "@/features/preferences/theme-sync";
 import { getOwnWallets } from "@/features/wallets/queries";
 import type { Membership } from "@/features/access/access";
 import type { Session } from "@/server/auth/session";
 import { AccountWallet } from "./account-wallet";
 import { CurrentPage } from "./current-page";
 import { MobileNavigation } from "./mobile-navigation";
+import { NotificationBell } from "./notification-bell";
 import { ResponsiveSidebar } from "./responsive-sidebar";
 import { SIDEBAR_COOKIE } from "./sidebar-cookie";
 import { SignOutButton } from "./sign-out-button";
@@ -34,9 +34,10 @@ export async function EmployerShell({
   children: ReactNode;
 }) {
   const sidebar = (await cookies()).get(SIDEBAR_COOKIE)?.value;
-  const [wallets, { treasury }] = await Promise.all([
+  const [wallets, { treasury }, theme] = await Promise.all([
     getOwnWallets(session.userId),
     getOrganisation(membership.organisationId),
+    getSavedTheme(session.userId),
   ]);
   // Paying takes the treasury's wallet, so switching to it here is nothing to warn about.
   const expected = [...wallets, ...(treasury ? [treasury] : [])].map(({ address }) => address);
@@ -46,6 +47,7 @@ export async function EmployerShell({
   return (
     <WalletProviders>
       <ToastProvider>
+        <ThemeSync saved={theme} />
         <SkipLink />
         <div className="flex min-h-dvh">
           <ResponsiveSidebar
@@ -59,11 +61,10 @@ export async function EmployerShell({
               <WorkspaceSwitcher {...switcher} className="-ml-3 lg:hidden" />
               <CurrentPage />
               <div className="ml-auto flex shrink-0 items-center gap-1">
-                <Button variant="ghost" size="icon" asChild className="hidden sm:inline-flex">
-                  <Link href={notifications.href} aria-label={notifications.label}>
-                    <Bell aria-hidden />
-                  </Link>
-                </Button>
+                <NotificationBell
+                  organisationId={membership.organisationId}
+                  href={notifications.href}
+                />
                 <ThemeToggle />
                 <AccountWallet address={session.wallet} href={employerModules.account.href} />
               </div>

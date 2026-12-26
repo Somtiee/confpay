@@ -1,16 +1,6 @@
 "use client";
 
-import {
-  Check,
-  Copy,
-  Download,
-  LayoutGrid,
-  List,
-  UsersRound,
-  WalletCards,
-  WalletMinimal,
-  X,
-} from "lucide-react";
+import { Check, Copy, Download, LayoutGrid, List, UsersRound, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Route } from "next";
 import Link from "next/link";
@@ -19,11 +9,11 @@ import { glide } from "@/components/motion/transitions";
 import { Avatar } from "@/components/product/person";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { Tabs } from "@/components/ui/tabs";
 import { downloadCsv } from "@/lib/csv";
 import { cn } from "@/lib/utils";
+import type { PayState } from "@/server/supabase/database.types";
+import { PAY_STATES } from "./pay-state";
 
 export type DirectoryEntry = {
   id: string;
@@ -33,41 +23,29 @@ export type DirectoryEntry = {
   kind: "employee" | "contractor";
   wallet: string | null;
   email: string | null;
-  /** Whether they have chosen the wallet they are paid to. */
-  ready: boolean;
+  state: PayState;
   href?: Route;
-  /** Controls the viewer may use on this person. */
-  actions?: ReactNode;
 };
 
-const FILTERS = [
-  { value: "all", label: "Everyone", test: () => true },
-  { value: "employee", label: "Employees", test: (e: DirectoryEntry) => e.kind === "employee" },
-  {
-    value: "contractor",
-    label: "Contractors",
-    test: (e: DirectoryEntry) => e.kind === "contractor",
-  },
-  { value: "waiting", label: "No pay wallet", test: (e: DirectoryEntry) => !e.ready },
-];
 const KIND = { employee: "Employee", contractor: "Contractor" };
 
-/** Everyone an organisation pays: find them, open them, or act on several at once. */
-export function WorkforceDirectory({ entries }: { entries: readonly DirectoryEntry[] }) {
-  const [filter, setFilter] = useState("all");
-  const [query, setQuery] = useState("");
+/** People as cards or rows: open them, or act on several at once. The caller decides who is in it. */
+export function WorkforceDirectory({
+  entries,
+  filters,
+  empty,
+  busy = false,
+}: {
+  entries: readonly DirectoryEntry[];
+  /** Controls that change who is shown. */
+  filters: ReactNode;
+  /** Shown in place of the list when nobody is left. */
+  empty?: ReactNode;
+  /** The next list is on its way. */
+  busy?: boolean;
+}) {
   const [layout, setLayout] = useState<"cards" | "list">("cards");
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-
-  const wanted = query.trim().toLowerCase();
-  const { test } = FILTERS.find(({ value }) => value === filter)!;
-  const shown = entries.filter(
-    (entry) =>
-      test(entry) &&
-      `${entry.name} ${entry.detail} ${entry.wallet ?? ""} ${entry.email ?? ""}`
-        .toLowerCase()
-        .includes(wanted),
-  );
   const toggle = (id: string) => {
     const next = new Set(selected);
     if (!next.delete(id)) next.add(id);
@@ -76,49 +54,28 @@ export function WorkforceDirectory({ entries }: { entries: readonly DirectoryEnt
 
   return (
     <div>
-      <div className="flex flex-col gap-3 border-b p-4 sm:p-5 xl:flex-row xl:items-center">
-        <Tabs
-          label="Show people"
-          value={filter}
-          onValueChange={setFilter}
-          tabs={FILTERS.map(({ value, label, test: matches }) => ({
-            value,
-            label: (
-              <>
-                {label}{" "}
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {entries.filter(matches).length}
-                </span>
-              </>
-            ),
-          }))}
-        />
-        <div className="flex gap-2 xl:ml-auto">
-          <SearchField
-            label="Search people"
-            placeholder="Name, wallet or email"
-            value={query}
-            onValueChange={setQuery}
-            className="flex-1 xl:w-60"
-          />
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={layout === "cards" ? "Show as a list" : "Show as cards"}
-            onClick={() => setLayout(layout === "cards" ? "list" : "cards")}
-          >
-            {layout === "cards" ? <List aria-hidden /> : <LayoutGrid aria-hidden />}
-          </Button>
-        </div>
+      <div className="flex items-end gap-2 border-b p-4 sm:p-5">
+        <div className="min-w-0 flex-1">{filters}</div>
+        <Button
+          variant="outline"
+          size="icon"
+          className="max-sm:hidden"
+          aria-label={layout === "cards" ? "Show as a list" : "Show as cards"}
+          onClick={() => setLayout(layout === "cards" ? "list" : "cards")}
+        >
+          {layout === "cards" ? <List aria-hidden /> : <LayoutGrid aria-hidden />}
+        </Button>
       </div>
 
       <ul
+        aria-busy={busy}
         className={cn(
+          "transition-opacity duration-200 aria-busy:opacity-55",
           layout === "cards" ? "grid gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3" : "divide-y",
         )}
       >
         <AnimatePresence initial={false} mode="popLayout">
-          {shown.map((entry) => (
+          {entries.map((entry) => (
             <motion.li
               key={entry.id}
               layout
@@ -144,11 +101,13 @@ export function WorkforceDirectory({ entries }: { entries: readonly DirectoryEnt
           ))}
         </AnimatePresence>
       </ul>
-      {shown.length === 0 ? (
-        <EmptyState compact icon={UsersRound} title="Nobody matches">
-          <p>Try another name, or show everyone.</p>
-        </EmptyState>
-      ) : null}
+      {entries.length === 0
+        ? (empty ?? (
+            <EmptyState compact icon={UsersRound} title="Nobody matches">
+              <p>Try another name, or show everyone.</p>
+            </EmptyState>
+          ))
+        : null}
 
       <BulkActions
         entries={entries.filter(({ id }) => selected.has(id))}
@@ -159,7 +118,7 @@ export function WorkforceDirectory({ entries }: { entries: readonly DirectoryEnt
 }
 
 function Entry({
-  entry: { id, name, detail, kind, ready, href, actions },
+  entry: { id, name, detail, kind, state, href },
   stacked,
   selected,
   onToggle,
@@ -169,7 +128,7 @@ function Entry({
   selected: boolean;
   onToggle: () => void;
 }) {
-  const Wallet = ready ? WalletCards : WalletMinimal;
+  const { label, tone, icon } = PAY_STATES[state];
   const picture = <Avatar name={name} size="md" />;
   return (
     <>
@@ -203,15 +162,12 @@ function Entry({
         )}
       >
         <span className="flex flex-wrap items-center gap-2">
-          <StatusBadge tone={ready ? "success" : "warning"} icon={Wallet}>
-            {ready ? "Ready to pay" : "No pay wallet"}
+          <StatusBadge tone={tone} icon={icon}>
+            {label}
           </StatusBadge>
           <span className="text-xs text-muted-foreground">{KIND[kind]}</span>
         </span>
-        <span className="relative z-1 flex items-center">
-          {actions}
-          {stacked ? null : <Pick name={name} selected={selected} onToggle={onToggle} />}
-        </span>
+        {stacked ? null : <Pick name={name} selected={selected} onToggle={onToggle} />}
       </div>
     </>
   );
@@ -269,13 +225,13 @@ function BulkActions({
   };
   const download = () => {
     downloadCsv("workforce.csv", [
-      ["Name", "Type", "Sign-in wallet", "Email", "Pay wallet chosen"],
-      ...entries.map(({ name, kind, wallet, email, ready }) => [
+      ["Name", "Type", "Sign-in wallet", "Email", "Status"],
+      ...entries.map(({ name, kind, wallet, email, state }) => [
         name,
         KIND[kind],
         wallet ?? "",
         email ?? "",
-        ready ? "Yes" : "No",
+        PAY_STATES[state].label,
       ]),
     ]);
     setNote("Downloaded");

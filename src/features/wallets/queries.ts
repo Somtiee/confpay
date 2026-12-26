@@ -35,3 +35,23 @@ export async function getPayoutWallet(userId: string): Promise<string | null> {
   if (error) throw new Error("Could not load the wallet", { cause: error });
   return data?.address ?? null;
 }
+
+/** Every wallet someone's pay has gone to, newest first. The current one has no end. */
+export async function getPayoutHistory(userId: string) {
+  const { data, error } = await (
+    await requireSupabase()
+  )
+    .from("payment_destination_history")
+    .select("id, address, effective_from, effective_until")
+    .eq("purpose", "payout")
+    .eq("user_id", userId)
+    .order("id", { ascending: false })
+    .limit(20);
+  if (error) throw new Error("Could not load your earlier wallets", { cause: error });
+  return data.map((row) => ({
+    id: row.id,
+    address: row.address,
+    from: row.effective_from,
+    until: row.effective_until,
+  }));
+}

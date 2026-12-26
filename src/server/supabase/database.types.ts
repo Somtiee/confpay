@@ -3,6 +3,7 @@
  * supabase gen types --lang=typescript --linked > src/server/supabase/database.types.ts
  */
 import type { MemberRole, Workspace } from "@/features/access/roles";
+import type { Classification, EmploymentBasis, PayUnit } from "@/features/workforce/fields";
 import type { OnboardingStep } from "@/features/organisation/steps";
 
 export type PayFrequency = "weekly" | "fortnightly" | "twice_monthly" | "monthly";
@@ -62,6 +63,42 @@ type WalletChallenge = {
 export type TransferStatus =
   "sending" | "submitted" | "confirmed" | "short" | "failed" | "released";
 export type PaymentRequestStatus = "pending" | "approved" | "authorised" | "rejected" | "cancelled";
+export type WorkerStatus = "invited" | "active" | "suspended" | "ended";
+/** What pay_state() answers: "ready", or what stands in the way of paying someone. */
+export type PayState =
+  "ready" | "no_wallet" | "unapproved" | "excluded" | Exclude<WorkerStatus, "active">;
+/** The part of an employment record that people who run the workforce write directly. */
+type WorkerDetails = {
+  full_name: string | null;
+  contact_email: string | null;
+  staff_number: string | null;
+  job_title: string | null;
+  department: string | null;
+  employment_basis: EmploymentBasis | null;
+  start_date: string | null;
+  pay_frequency: PayFrequency | null;
+  payroll_eligible: boolean;
+};
+export type UserSettings = {
+  theme: "light" | "dark" | "system" | null;
+  session_hours: 1 | 8 | 24;
+  app_payments: boolean;
+  app_people: boolean;
+  app_documents: boolean;
+  email_payments: boolean;
+  email_people: boolean;
+  email_documents: boolean;
+};
+export type OrganisationSettings = {
+  admins_read_pay: boolean;
+  auditors_read_pay: boolean;
+  approve_payout_wallets: boolean;
+  notify_approvers: boolean;
+  notify_wallet_changes: boolean;
+  email_invitations: boolean;
+};
+export type DocumentKind = "contract" | "payslip" | "statement" | "identity" | "tax" | "other";
+export type MediaType = "application/pdf" | "image/png" | "image/jpeg";
 /** A table the API can read and only database functions write. */
 type ReadOnly<Row, Relationships extends unknown[] = []> = {
   Row: Row;
@@ -219,11 +256,98 @@ export type Database = {
           accepted_at: string | null;
           accepted_by: string | null;
           revoked_at: string | null;
+          worker_id: string | null;
         };
         Insert: never;
         Update: never;
+        Relationships: [References<"invitations_worker_id_fkey", "worker_id", "workers">];
+      };
+      workers: {
+        Row: {
+          id: string;
+          organisation_id: string;
+          user_id: string | null;
+          wallet_address: string | null;
+          classification: Classification;
+          status: WorkerStatus;
+          end_date: string | null;
+          approved_payout_address: string | null;
+          approved_payout_at: string | null;
+          /** Worked out per row by functions of the same names. */
+          worker_name: string;
+          pay_state: PayState;
+        } & WorkerDetails &
+          Timestamps;
+        Insert: never;
+        Update: Partial<WorkerDetails>;
         Relationships: [];
       };
+      /** The amounts themselves come from open_compensation(). */
+      compensation: ReadOnly<{
+        id: string;
+        worker_id: string;
+        unit: PayUnit;
+        effective_from: string;
+        created_at: string;
+      }>;
+      payment_destination_history: ReadOnly<{
+        id: number;
+        purpose: "payout" | "treasury";
+        user_id: string | null;
+        organisation_id: string | null;
+        address: string;
+        chain_id: number;
+        verified_at: string | null;
+        effective_from: string;
+        effective_until: string | null;
+      }>;
+      documents: ReadOnly<
+        {
+          id: string;
+          organisation_id: string;
+          worker_id: string | null;
+          kind: DocumentKind;
+          title: string;
+          shared: boolean;
+          created_by: string | null;
+          created_at: string;
+        },
+        [References<"documents_worker_id_fkey", "worker_id", "workers">]
+      >;
+      document_versions: ReadOnly<
+        {
+          id: string;
+          document_id: string;
+          version: number;
+          file_name: string;
+          media_type: MediaType;
+          size_bytes: number;
+          uploaded_by: string | null;
+          created_at: string;
+        },
+        [References<"document_versions_document_id_fkey", "document_id", "documents">]
+      >;
+      notifications: {
+        Row: {
+          id: number;
+          user_id: string;
+          organisation_id: string | null;
+          kind: string;
+          details: Record<string, string>;
+          created_at: string;
+          read_at: string | null;
+        };
+        Insert: never;
+        Update: { read_at: string };
+        Relationships: [];
+      };
+      user_settings: {
+        Row: { user_id: string } & UserSettings;
+        Insert: { user_id: string } & Partial<UserSettings>;
+        Update: Partial<UserSettings>;
+        Relationships: [];
+      };
+      organisation_settings: ReadOnly<{ organisation_id: string } & OrganisationSettings>;
       audit_log: {
         Row: {
           id: number;
@@ -318,8 +442,101 @@ export type Database = {
           confirmed_at: string | null;
         }[];
       };
+      workforce_summary: {
+        Args: { target_organisation: string };
+        Returns: {
+          department: string | null;
+          classification: Classification;
+          status: WorkerStatus;
+          pay_state: PayState;
+          people: number;
+        }[];
+      };
+      change_organisation_setting: {
+        Args: {
+          target_organisation: string;
+          setting: keyof OrganisationSettings;
+          enabled: boolean;
+        };
+        Returns: undefined;
+      };
+      invite_workers: {
+        Args: { target_organisation: string; people: Record<string, unknown>[] };
+        Returns: { worker_id: string; invitation_id: string }[];
+      };
+      set_worker_status: {
+        Args: { target_worker: string; new_status: WorkerStatus };
+        Returns: undefined;
+      };
+      delete_worker: { Args: { target_worker: string }; Returns: string[] };
+      approve_payout_wallet: {
+        Args: { target_worker: string; wallet_address: string };
+        Returns: undefined;
+      };
+      set_compensation: {
+        Args: { target_worker: string; sealed: string; pay_unit: PayUnit; starts: string | null };
+        Returns: undefined;
+      };
+      open_compensation: {
+        Args: { target_worker: string };
+        Returns: {
+          sealed_amount: string;
+          unit: PayUnit;
+          effective_from: string;
+          created_at: string;
+        }[];
+      };
+      open_document: {
+        Args: { target_version: string };
+        Returns: { file_name: string; media_type: MediaType }[];
+      };
+      share_document: { Args: { target_document: string; visible: boolean }; Returns: undefined };
+      delete_document: { Args: { target_document: string }; Returns: string[] };
+      my_employment: {
+        Args: Record<never, never>;
+        Returns: {
+          id: string;
+          organisation_id: string;
+          classification: Classification;
+          status: WorkerStatus;
+          job_title: string | null;
+          department: string | null;
+          staff_number: string | null;
+          employment_basis: EmploymentBasis | null;
+          start_date: string | null;
+          end_date: string | null;
+          pay_frequency: PayFrequency | null;
+          payout_approved: boolean;
+        }[];
+      };
+      end_wallet_session: { Args: { target_session: string }; Returns: undefined };
 
       // The functions below answer to the secret key only.
+      may_add_document: {
+        Args: {
+          target_user: string;
+          target_organisation: string;
+          target_worker: string | null;
+          document_kind: DocumentKind;
+        };
+        Returns: boolean;
+      };
+      record_document: {
+        Args: {
+          target_user: string;
+          target_organisation: string;
+          target_worker: string | null;
+          target_document: string;
+          document_kind: DocumentKind;
+          document_title: string;
+          visible: boolean;
+          new_version: string;
+          name_of_file: string;
+          type_of_file: MediaType;
+          size_of_file: number;
+        };
+        Returns: undefined;
+      };
       issue_wallet_challenge: {
         Args: {
           challenge_nonce: string;

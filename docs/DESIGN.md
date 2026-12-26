@@ -5,7 +5,8 @@
 The product hides one thing, an amount, so the interface is built around one gesture: the **seal**. An
 encrypted amount is a blue chip printed with made-up ciphertext. When its owner opens it, the chip wipes
 away and the digits settle. It looks the same in the hero, the payslip and the pay run, and nothing else
-in the interface may look like it.
+in the interface may look like it. Agreed pay is encrypted by our server and not on chain, so it has a
+plain lock and a button.
 
 Three places follow from that:
 
@@ -76,7 +77,7 @@ fingers use them. The bar and the drawer respect the safe area.
 | Animated modal and drawer                       | `Dialog` and `Sheet` in `components/ui/`            |
 | EmptyState, SkeletonLoader                      | `components/ui/`                                    |
 | PayrollStudio, SchedulePlanner                  | `features/payroll/`                                 |
-| WorkforceDirectory                              | `features/people/workforce-directory.tsx`           |
+| WorkforceDirectory                              | `features/workforce/directory.tsx`                  |
 | CopilotWorkspace                                | `features/copilot/copilot-workspace.tsx`            |
 
 `components/ui` knows nothing about the product, and ESLint enforces it. The studio, planner, directory

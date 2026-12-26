@@ -387,7 +387,7 @@ describe("sending", () => {
 });
 
 it("can be undone", async () => {
-  const other = await migratedDatabase();
+  const other = await migratedDatabase("20261229");
   const MIGRATION = "20261228000000_confidential_payments.sql";
   await runFile(other, `rollback/${MIGRATION}`);
   await runFile(other, `migrations/${MIGRATION}`);

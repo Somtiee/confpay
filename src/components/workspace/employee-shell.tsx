@@ -1,18 +1,18 @@
-import { Bell } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { WalletProviders } from "@/blockchain/wallet-providers";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { Button } from "@/components/ui/button";
 import { ToastProvider } from "@/components/ui/toast";
 import { employeeModules } from "@/config/modules";
 import type { Membership } from "@/features/access/access";
 import { WalletWatcher } from "@/features/auth/wallet-watcher";
+import { getSavedTheme } from "@/features/preferences/queries";
+import { ThemeSync } from "@/features/preferences/theme-sync";
 import { getOwnWallets } from "@/features/wallets/queries";
 import type { Session } from "@/server/auth/session";
 import { AccountWallet } from "./account-wallet";
 import { MobileNavigation } from "./mobile-navigation";
+import { NotificationBell } from "./notification-bell";
 import { SignOutButton } from "./sign-out-button";
 import { SkipLink } from "./skip-link";
 import { TopNav } from "./top-nav";
@@ -28,11 +28,15 @@ export async function EmployeeShell({
   session: Session;
   children: ReactNode;
 }) {
-  const wallets = await getOwnWallets(session.userId);
+  const [wallets, theme] = await Promise.all([
+    getOwnWallets(session.userId),
+    getSavedTheme(session.userId),
+  ]);
   const several = session.memberships.length > 1;
   return (
     <WalletProviders>
       <ToastProvider>
+        <ThemeSync saved={theme} />
         <div className="relative isolate min-h-dvh">
           <SkipLink />
           {/* Daylight at the top of the page: the portal should not feel like a control room. */}
@@ -45,14 +49,10 @@ export async function EmployeeShell({
               <Logo className="mr-3" />
               <TopNav />
               <div className="ml-auto flex shrink-0 items-center gap-1">
-                <Button variant="ghost" size="icon" asChild className="hidden lg:inline-flex">
-                  <Link
-                    href={employeeModules.notifications.href}
-                    aria-label={employeeModules.notifications.label}
-                  >
-                    <Bell aria-hidden />
-                  </Link>
-                </Button>
+                <NotificationBell
+                  organisationId={membership.organisationId}
+                  href={employeeModules.notifications.href}
+                />
                 <ThemeToggle />
                 <AccountWallet address={session.wallet} href={employeeModules.settings.href} />
               </div>

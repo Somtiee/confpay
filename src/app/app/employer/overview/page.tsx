@@ -38,6 +38,7 @@ import { progressOf } from "@/features/payments/progress";
 import { getOpenPayments, getPayments } from "@/features/payments/queries";
 import { getPayrollReadiness } from "@/features/payroll/readiness";
 import { getMembers, getOpenInvitations } from "@/features/people/queries";
+import { PAY_STATES } from "@/features/workforce/pay-state";
 import { shortAddress } from "@/lib/address";
 import { formatDate } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
@@ -49,7 +50,7 @@ const { workforce, payroll, schedules, copilot, transactions } = employerModules
 export default async function EmployerOverviewPage() {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, organisationName, role } = membership;
-  const [{ organisation, payees, frequency }, team, invitations, open, activity, payments] =
+  const [{ organisation, workers, frequency }, team, invitations, open, activity, payments] =
     await Promise.all([
       getPayrollReadiness(organisationId),
       getMembers(organisationId, "employer"),
@@ -60,8 +61,10 @@ export default async function EmployerOverviewPage() {
     ]);
   const manages = managesOrganisation(role);
   const treasury = organisation.treasury?.verifiedAt ? organisation.treasury.address : null;
-  const contractors = payees.filter(({ kind }) => kind === "contractor").length;
-  const ready = payees.filter(({ hasWallet }) => hasWallet).length;
+  const contractors = workers.filter(
+    ({ classification }) => classification === "contractor",
+  ).length;
+  const ready = workers.filter(({ payState }) => payState === "ready").length;
   const invited = invitations.filter(({ role: as }) => workspaceOf(as) === "employee").length;
   const pending = open.filter(({ status }) => status === "pending");
 
@@ -78,7 +81,7 @@ export default async function EmployerOverviewPage() {
     },
     {
       label: "Invite the people you pay",
-      done: payees.length + invited > 0,
+      done: workers.length + invited > 0,
       href: workforce.href,
     },
   ];
@@ -121,8 +124,8 @@ export default async function EmployerOverviewPage() {
           index={0}
           icon={Users}
           label="Workforce"
-          value={payees.length}
-          note={`${payees.length - contractors} employed, ${contractors} contracted`}
+          value={workers.length}
+          note={`${workers.length - contractors} employed, ${contractors} contracted`}
           href={workforce.href}
         />
         <FinancialMetricCard
@@ -130,8 +133,8 @@ export default async function EmployerOverviewPage() {
           icon={UserRoundCheck}
           label="Ready to pay"
           value={ready}
-          note={payees.length === 0 ? "Nobody to pay yet" : `of ${payees.length} chose a wallet`}
-          share={payees.length === 0 ? 0 : ready / payees.length}
+          note={workers.length === 0 ? "Nobody to pay yet" : `of ${workers.length} can be paid now`}
+          share={workers.length === 0 ? 0 : ready / workers.length}
           href={workforce.href}
         />
         <FinancialMetricCard
@@ -256,13 +259,13 @@ export default async function EmployerOverviewPage() {
             hint={invited > 0 ? `${invited} invited and not here yet` : undefined}
             action={<MoreLink href={workforce.href}>See all</MoreLink>}
           />
-          {payees.length === 0 ? (
+          {workers.length === 0 ? (
             <Quiet icon={<Users aria-hidden className="size-4" />}>
               Nobody has joined yet. People appear here once they accept an invitation.
             </Quiet>
           ) : (
             <ul className="divide-y">
-              {payees.slice(0, 4).map(({ id, name, detail, hasWallet }) => (
+              {workers.slice(0, 4).map(({ id, name, detail, payState }) => (
                 <li key={id}>
                   <Link
                     href={`/app/employer/workforce/${id}` as Route}
@@ -271,12 +274,10 @@ export default async function EmployerOverviewPage() {
                     <Avatar name={name} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{name}</span>
-                      <span className="block truncate font-mono text-xs text-muted-foreground">
-                        {detail}
-                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">{detail}</span>
                     </span>
-                    <StatusBadge tone={hasWallet ? "success" : "warning"}>
-                      {hasWallet ? "Ready" : "No wallet"}
+                    <StatusBadge tone={PAY_STATES[payState].tone} icon={PAY_STATES[payState].icon}>
+                      {PAY_STATES[payState].label}
                     </StatusBadge>
                   </Link>
                 </li>

@@ -32,7 +32,7 @@ const person = (
   detail,
   kind,
   address,
-  hasWallet: true,
+  blocker: null,
   amount: units(amount),
   previous: previous === null ? null : units(previous),
 });

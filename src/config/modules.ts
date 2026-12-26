@@ -1,12 +1,14 @@
 import {
   ArrowLeftRight,
   Bell,
+  BriefcaseBusiness,
   Building2,
   CalendarClock,
   CalendarDays,
   ChartColumn,
   CircleUser,
   FileText,
+  FolderLock,
   LayoutDashboard,
   LockKeyhole,
   type LucideIcon,
@@ -41,7 +43,7 @@ export const employerModules = {
   workforce: {
     href: "/app/employer/workforce",
     label: "Workforce",
-    summary: "Employees and contractors, their invitations and the wallets they are paid to.",
+    summary: "Employees and contractors: their records, invitations, documents and pay wallets.",
     icon: Users,
     status: "ready",
   },
@@ -139,9 +141,9 @@ export const employeeModules = {
   payslips: {
     href: "/app/employee/payslips",
     label: "Payslips",
-    summary: "A payslip for every pay period, to read or download.",
+    summary: "The payslips your employer shared with you, to download.",
     icon: FileText,
-    status: "planned",
+    status: "ready",
   },
   receipts: {
     href: "/app/employee/receipts",
@@ -151,10 +153,25 @@ export const employeeModules = {
     icon: ReceiptText,
     status: "ready",
   },
+  employment: {
+    href: "/app/employee/employment",
+    label: "My employment",
+    shortLabel: "Employment",
+    summary: "What your employer has on record about your work, and where you are paid.",
+    icon: BriefcaseBusiness,
+    status: "ready",
+  },
+  documents: {
+    href: "/app/employee/documents",
+    label: "Documents",
+    summary: "Contracts and forms, from your employer and from you.",
+    icon: FolderLock,
+    status: "ready",
+  },
   notifications: {
     href: "/app/employee/notifications",
     label: "Notifications",
-    summary: "What you still have to do before you can be paid.",
+    summary: "What you still have to do, and what has happened.",
     icon: Bell,
     status: "ready",
   },
@@ -203,7 +220,15 @@ export const navigation = {
         employeeModules.receipts,
       ],
     },
-    { title: "You", modules: [employeeModules.notifications, employeeModules.settings] },
+    {
+      title: "You",
+      modules: [
+        employeeModules.employment,
+        employeeModules.documents,
+        employeeModules.notifications,
+        employeeModules.settings,
+      ],
+    },
   ],
 } satisfies Record<Workspace, NavigationGroup[]>;
 

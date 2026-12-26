@@ -12,8 +12,8 @@ export type Payee = {
   detail: string;
   /** Employees and contractors are listed and filtered apart. */
   kind: "employee" | "contractor";
-  /** Whether they have chosen the wallet they are paid to. */
-  hasWallet: boolean;
+  /** Why they cannot be paid now, to follow their name. Null when they can. */
+  blocker: string | null;
 };
 
 export type DraftIssue = {
@@ -44,11 +44,11 @@ export function reviewDraft(
     .map((payee) => {
       const typed = amounts.get(payee.id)!;
       const amount = parseTokenAmount(typed, decimals);
-      if (!payee.hasWallet) {
+      if (payee.blocker) {
         issues.push({
           payeeId: payee.id,
           level: "blocker",
-          message: `${payee.name} has not chosen a wallet to be paid to.`,
+          message: `${payee.name} ${payee.blocker}.`,
         });
       }
       if (amount === null) {

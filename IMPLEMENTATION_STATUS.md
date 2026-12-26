@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated 26 December 2026, after Prompt 04 (confidential payments).
+Updated 26 December 2026, after Prompt 05 (workforce and organisation data).
 
 ## Built
 
@@ -19,8 +19,15 @@ Updated 26 December 2026, after Prompt 04 (confidential payments).
 | Six roles, several organisations per person               | Done; enforced in Postgres                                            |
 | Team, workforce, organisation settings, activity log      | Done                                                                  |
 | Employer and employee workspaces                          | Done: separate layouts and routes under `/app`                        |
-| Workforce directory, person pages, bulk copy and export   | Done; exports stay on the device                                      |
-| Notifications                                             | Done; worked out from current records, with no read or unread state   |
+| Employment records, search, filters, sorting, paging      | Done; searched in the database                                        |
+| Inviting one person or a CSV file, preview and error file | Done; bound to a wallet, everyone or no one, up to 500                |
+| Invitations: waiting, expired, accepted, cancelled, again | Done                                                                  |
+| Person page: edit, suspend, end, remove, history          | Done                                                                  |
+| Agreed pay                                                | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`            |
+| Documents with versions, both ways, payslips included     | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`            |
+| Pay wallet history and optional approval                  | Done; payments and payroll follow it                                  |
+| Who else reads pay, alerts, session length, devices       | Done                                                                  |
+| Notifications                                             | Done in the app, with read and unread and a choice of topics          |
 | Payroll Studio                                            | Drafts and checks a run with real people; cannot save or send         |
 | Recurring schedule planner                                | Works out dates; cannot save                                          |
 | Copilot workspace                                         | Interface done; three scripted examples, no AI model                  |
@@ -41,10 +48,17 @@ Updated 26 December 2026, after Prompt 04 (confidential payments).
   there: the colleague got nothing through pages or the database's API, the auditor could press nothing.
   The hosted site then made a payment too, with its own database.
 - Contract tests: 9 on a local chain and 1 on a fork, **both with simulated encryption**.
-- `pnpm check` runs 224 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- `pnpm check` runs 283 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
-  payment approval, the upgrade from email accounts and its rollback.
+  payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.
+- **The workforce** (Prompt 05) ran in a browser on a local copy of the stack, Supabase Storage included: a
+  person invited with pay, a CSV file with four bad rows of six, a wrong wallet refused, joining, pay
+  opened and changed, documents both ways, approval of a pay wallet, suspension and deletion. An employee's
+  own session was then turned on the database's API in 26 ways and got nothing that was not theirs. A
+  payroll manager, administrator, auditor and stranger were each held to their role. A payment on BNB
+  testnet and its decryption passed again afterwards. 21 pages fit at 360, 768, 1024 and 1280 pixels, and
+  15 were checked with axe-core; one finding, fixed. **Not yet run on the hosted database.**
 - Browser runs of 87 checks went through both onboardings, every route restriction, replayed requests
   and signatures, several wallets, account switching, sessions ending and the optional email. They used
   Supabase's own Auth server (2.200.0) and PostgREST (16.8) on Postgres 16, and a simulated browser
@@ -63,9 +77,12 @@ Updated 26 December 2026, after Prompt 04 (confidential payments).
 
 ## Not built
 
-- Whole pay runs: saving a draft or sending it, saved schedules, reports and payslips. The service
+- Whole pay runs: saving a draft or sending it, saved schedules, reports and payslips made from a payment. Employers can
+  share payslips as files. The service
   underneath takes a list of people already ([docs/PAYMENTS.md](./docs/PAYMENTS.md)). Each page is guarded, shows its real, empty state first, and then a labelled example.
-- Emailing invitations, and any Gmail connection. The inviter copies the link.
+- Emailing invitations or notifications, and any Gmail connection. The inviter copies the link. The
+  choices for email are stored and marked as not working yet.
+- Changing the encryption key, and automatic retention limits.
 - Deleting an account, leaving an organisation, recovering a lost only wallet.
 - Contracts: `contracts/src` is empty on purpose. The treasury uses Zama's token directly.
 - Paying without someone at the treasury wallet. It would need a limited delegation the organisation
@@ -75,10 +92,12 @@ Updated 26 December 2026, after Prompt 04 (confidential payments).
 
 ## Blockers
 
-| Blocker                            | Blocks               | Who resolves it       |
-| ---------------------------------- | -------------------- | --------------------- |
-| No test BNB in the treasury wallet | Shielding and paying | Owner: use a faucet   |
-| AI provider not chosen             | Copilot              | Owner, before copilot |
+| Blocker                             | Blocks                | Who resolves it        |
+| ----------------------------------- | --------------------- | ---------------------- |
+| No test BNB in the treasury wallet  | Shielding and paying  | Owner: use a faucet    |
+| Sixth migration not run on Supabase | All signed-in pages   | Owner: SQL editor      |
+| `DATA_ENCRYPTION_KEY` not set       | Agreed pay, documents | Owner: Vercel settings |
+| AI provider not chosen              | Copilot               | Owner, before copilot  |
 
 ## Known gaps
 

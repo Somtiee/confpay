@@ -4,6 +4,8 @@ import { SettingsSection } from "@/components/settings-section";
 import { employeeModules } from "@/config/modules";
 import { SessionSettings } from "@/features/auth/session-settings";
 import { EmailSettings } from "@/features/contact-email/email-settings";
+import { NotificationSettings } from "@/features/preferences/notification-settings";
+import { getDevices, getOwnSettings } from "@/features/preferences/queries";
 import { ProfileForm } from "@/features/profile/profile-form";
 import { PayoutWallet, SignInWallets } from "@/features/wallets/own-wallets";
 import { getOwnWallets, getPayoutWallet } from "@/features/wallets/queries";
@@ -15,7 +17,12 @@ export const metadata: Metadata = { title: employeeModules.settings.label };
 export default async function EmployeeSettingsPage() {
   const { session } = await requireWorkspace("employee");
   const { profile, userId } = session;
-  const [wallets, payout] = await Promise.all([getOwnWallets(userId), getPayoutWallet(userId)]);
+  const [wallets, payout, settings, devices] = await Promise.all([
+    getOwnWallets(userId),
+    getPayoutWallet(userId),
+    getOwnSettings(userId),
+    getDevices(userId),
+  ]);
   return (
     <>
       <PageHeading title={employeeModules.settings.label} />
@@ -31,7 +38,7 @@ export default async function EmployeeSettingsPage() {
       </SettingsSection>
       <SettingsSection
         title="Where you are paid"
-        description="Your employer can see the address and is told in their activity log when it changes."
+        description="Your employer can see the address and is told when it changes. They may have to approve a new one before you can be paid to it."
       >
         <PayoutWallet wallets={wallets} saved={payout} />
       </SettingsSection>
@@ -42,7 +49,12 @@ export default async function EmployeeSettingsPage() {
         <SignInWallets wallets={wallets} current={session.wallet} />
       </SettingsSection>
       <EmailSettings email={session.email} />
-      <SessionSettings />
+      <NotificationSettings settings={settings} email={session.email} />
+      <SessionSettings
+        devices={devices}
+        current={session.sessionId}
+        hours={settings.session_hours}
+      />
     </>
   );
 }

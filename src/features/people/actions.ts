@@ -1,36 +1,17 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { getAddress } from "viem";
 import { z } from "zod";
 import { assignableRoles, type MemberRole, type Workspace } from "@/features/access/roles";
-import { type ActionResult, done, failed } from "@/lib/action-result";
+import { type ActionResult, failed } from "@/lib/action-result";
 import { authoriseEmployer, requireSession } from "@/server/auth/session";
 import { requireSupabase } from "@/server/supabase/client";
 import { invitationLink } from "./invitation-link";
+import { NOT_ALLOWED, outcome } from "./outcome";
 import { type InvitationInput, invitationSchema, roleSchema } from "./schema";
 
 const uuid = z.uuid();
 const workspaceSchema = z.enum(["employer", "employee"]);
-
-/** The refusals the database functions raise. It has the last word on who may do what. */
-const REFUSALS: Record<string, string> = {
-  not_allowed: "Your role does not allow this.",
-  already_member: "That wallet already has a role here. Change it in the list instead.",
-  last_owner: "An organisation needs an owner. Make someone else an owner first.",
-  invitation_used: "That invitation has already been accepted.",
-};
-
-function outcome(action: string, error: { code?: string; message: string } | null): ActionResult {
-  if (error) {
-    const refusal = REFUSALS[error.message];
-    if (!refusal) console.error(`[people] ${action} failed`, { code: error.code });
-    return failed(refusal ?? "That did not work. Try again in a moment.");
-  }
-  revalidatePath("/app/employer", "layout");
-  revalidatePath("/onboarding/team");
-  return done;
-}
 
 /** Returns the link to pass on. It is a convenience: only the invited wallet can accept. */
 export async function invitePerson(
@@ -44,7 +25,7 @@ export async function invitePerson(
   const access = await authoriseEmployer(organisationId, (own) =>
     assignableRoles(own).includes(role),
   );
-  if (!access) return failed(REFUSALS.not_allowed!);
+  if (!access) return failed(NOT_ALLOWED);
 
   const { data, error } = await (
     await requireSupabase()
@@ -55,15 +36,12 @@ export async function invitePerson(
   });
   const result = outcome("inviting", error);
   if (!result.ok) return result;
-  return {
-    ok: true,
-    data: { wallet, link: invitationLink(data!) },
-  };
+  return { ok: true, data: { wallet, link: invitationLink(data!) } };
 }
 
 export async function revokeInvitation(invitationId: string): Promise<ActionResult> {
   await requireSession();
-  if (!uuid.safeParse(invitationId).success) return failed(REFUSALS.not_allowed!);
+  if (!uuid.safeParse(invitationId).success) return failed(NOT_ALLOWED);
   const { error } = await (
     await requireSupabase()
   ).rpc("revoke_invitation", {
@@ -78,12 +56,12 @@ export async function changeRole(
   role: MemberRole,
 ): Promise<ActionResult> {
   if (!uuid.safeParse(userId).success || !roleSchema.safeParse(role).success) {
-    return failed(REFUSALS.not_allowed!);
+    return failed(NOT_ALLOWED);
   }
   const access = await authoriseEmployer(organisationId, (own) =>
     assignableRoles(own).includes(role),
   );
-  if (!access) return failed(REFUSALS.not_allowed!);
+  if (!access) return failed(NOT_ALLOWED);
   const { error } = await (
     await requireSupabase()
   ).rpc("change_member_role", {
@@ -100,10 +78,10 @@ export async function removeMember(
   workspace: Workspace,
 ): Promise<ActionResult> {
   if (!uuid.safeParse(userId).success || !workspaceSchema.safeParse(workspace).success) {
-    return failed(REFUSALS.not_allowed!);
+    return failed(NOT_ALLOWED);
   }
   const access = await authoriseEmployer(organisationId, (own) => assignableRoles(own).length > 0);
-  if (!access) return failed(REFUSALS.not_allowed!);
+  if (!access) return failed(NOT_ALLOWED);
   const { error } = await (
     await requireSupabase()
   ).rpc("remove_member_role", {

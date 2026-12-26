@@ -62,9 +62,9 @@ testnet.
 ### Sessions
 
 Supabase issues the tokens, but the database honours one only while `wallet_sessions` holds a live row
-for it: started by a signature, under 24 hours old, not ended, and its wallet still verified. So:
+for it: started by a signature, not past its length (1, 8 or 24 hours, as the person chose), not ended, and its wallet still verified. So:
 
-- Signing out, "sign out everywhere" and removing a wallet take effect on the next request.
+- Signing out, ending one device, "sign out everywhere" and removing a wallet take effect on the next request.
 - A Supabase session obtained any other way, such as through an email link, reads and changes nothing.
 - When the browser wallet switches account, a banner says so. The session stays with the wallet that
   signed until another one signs in.
@@ -83,6 +83,9 @@ only wallet loses the account**, and nobody at CONFPAY can restore it. Adding a 
 from it and a sign-in less than 15 minutes old. The wallet in use, and the one someone is paid to,
 cannot be removed.
 
+An organisation can require that a new pay wallet is approved by an owner or administrator before anyone
+is paid to it. The person is told that it waits, and that it was approved.
+
 An employer sees the wallet each person joined with and the one they are paid to, not their others.
 
 ## Organisations and invitations
@@ -94,6 +97,10 @@ An invitation names a wallet address and a role, and lasts 7 days. Only an accou
 that wallet can accept, once. Inviting the same wallet again cancels the earlier invitation. It can be
 cancelled at any time, and stops working when its sender could no longer grant the role. People see
 their open invitations after signing in, with or without the link.
+
+Someone to be paid is invited together with their employment record, one by one or from a CSV file
+([ARCHITECTURE.md](../ARCHITECTURE.md#workforce)). The email address an employer may note there proves
+nothing and lets nobody in.
 
 Roles and who may grant them are in [ARCHITECTURE.md](../ARCHITECTURE.md#access-control).
 
@@ -119,7 +126,8 @@ can move its funds without us.
 ## Optional email
 
 People can add an address on their account page and confirm it. It is shown to their employer and used
-for nothing else. It cannot sign anyone in, join an organisation or approve a payment. A confirmation
+for nothing else yet. Which notifications they would like by email is stored for when CONFPAY can send
+them. Notifications inside CONFPAY never depend on it. It cannot sign anyone in, join an organisation or approve a payment. A confirmation
 link works once, in any browser, and signs nobody in.
 
 Gmail, when it comes, must be a separate connection with its own Google client and only the scopes it
@@ -129,7 +137,7 @@ needs. It must not go through Supabase's Google provider, which would make it a 
 
 In Supabase:
 
-1. SQL editor: run the files in `supabase/migrations` in name order.
+1. SQL editor: run the files in `supabase/migrations` in name order. For an update, run only the new ones.
 2. Authentication > Sign In / Providers: keep **Email** on, because sessions are opened through it. Turn
    off **Allow new users to sign up**. Our server creates accounts, so nobody else needs to.
 3. For the optional email: turn off **Secure email change** (accounts have no earlier address to ask),

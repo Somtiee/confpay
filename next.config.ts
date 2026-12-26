@@ -11,6 +11,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
+  // A document of up to 4 MB, and the form around it.
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
   headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
   redirects: async () => [
     // From when accounts had a password.

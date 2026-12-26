@@ -1,24 +1,27 @@
-import { Inbox, KeyRound, WalletMinimal } from "lucide-react";
+import { Hourglass, KeyRound, WalletMinimal } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeading } from "@/components/page-heading";
 import { type Notification, NotificationCentre } from "@/components/product/notification-centre";
 import { Card } from "@/components/ui/card";
 import { employeeModules } from "@/config/modules";
-import { getReceivedPayments } from "@/features/payments/queries";
+import { toEntries } from "@/features/notifications/entries";
+import { MarkAllRead } from "@/features/notifications/mark-all-read";
+import { getNotifications } from "@/features/notifications/queries";
 import { getOwnWallets, getPayoutWallet } from "@/features/wallets/queries";
-import { formatDateTime } from "@/lib/format-date";
+import { getOwnEmployment } from "@/features/workforce/queries";
 import { requireWorkspace } from "@/server/auth/session";
 
-const { notifications, settings, payments } = employeeModules;
+const { notifications, settings, employment } = employeeModules;
 
 export const metadata: Metadata = { title: notifications.label };
 
 export default async function EmployeeNotificationsPage() {
   const { session, membership } = await requireWorkspace("employee");
-  const [wallet, own, received] = await Promise.all([
+  const [wallet, own, told, record] = await Promise.all([
     getPayoutWallet(session.userId),
     getOwnWallets(session.userId),
-    getReceivedPayments(membership.organisationId),
+    getNotifications(membership.organisationId),
+    getOwnEmployment(membership.organisationId),
   ]);
   const todo: (Notification | false)[] = [
     wallet === null && {
@@ -28,6 +31,14 @@ export default async function EmployeeNotificationsPage() {
       body: "You cannot be paid until you do.",
       href: settings.href,
     },
+    wallet !== null &&
+      record?.payout_approved === false && {
+        id: "approval",
+        icon: Hourglass,
+        title: "Your pay wallet is waiting for approval",
+        body: `${membership.organisationName} checks a new wallet before paying to it.`,
+        href: employment.href,
+      },
     own.length === 1 && {
       id: "second-wallet",
       icon: KeyRound,
@@ -43,14 +54,9 @@ export default async function EmployeeNotificationsPage() {
       <Card>
         <NotificationCentre
           todo={todo.filter((entry) => entry !== false)}
-          news={received.slice(0, 15).map(({ id, reference, confirmed, at }) => ({
-            id,
-            icon: Inbox,
-            title: confirmed ? `${reference} was paid to you` : `${reference} is on its way`,
-            body: formatDateTime(at),
-            href: payments.href,
-          }))}
-          quiet="You will hear here when a payment is on its way."
+          news={toEntries(told, "employee")}
+          action={<MarkAllRead ids={told.filter((row) => !row.read_at).map(({ id }) => id)} />}
+          quiet="You will hear here when you are paid or something about you changes."
         />
       </Card>
     </>

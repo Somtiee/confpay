@@ -203,7 +203,7 @@ function ChoosePeople({
       (kind === "all" || payee.kind === kind) &&
       `${payee.name} ${payee.detail}`.toLowerCase().includes(wanted),
   );
-  const payable = shown.filter(({ hasWallet }) => hasWallet);
+  const payable = shown.filter(({ blocker }) => blocker === null);
   const allChosen = payable.length > 0 && payable.every(({ id }) => selected.has(id));
   const toggle = (ids: readonly string[], add: boolean) => {
     const next = new Set(selected);
@@ -261,21 +261,23 @@ function ChoosePeople({
                   className={cn(
                     "flex min-h-17 cursor-pointer items-center gap-3 rounded-md border bg-surface px-3.5 py-3 text-sm transition-[border-color,background-color,box-shadow] duration-200 hover:border-input has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
                     checked && "border-accent bg-accent-soft hover:border-accent",
-                    !payee.hasWallet && "cursor-not-allowed opacity-75",
+                    payee.blocker && "cursor-not-allowed opacity-75",
                   )}
                 >
                   <input
                     type="checkbox"
                     className="sr-only"
                     checked={checked}
-                    disabled={!payee.hasWallet}
+                    disabled={payee.blocker !== null}
                     onChange={(event) => toggle([payee.id], event.target.checked)}
                   />
                   <Avatar name={payee.name} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{payee.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">
-                      {payee.hasWallet ? payee.detail : "Has not chosen a pay wallet"}
+                      {payee.blocker
+                        ? payee.blocker[0]!.toUpperCase() + payee.blocker.slice(1)
+                        : payee.detail}
                     </span>
                   </span>
                   <span

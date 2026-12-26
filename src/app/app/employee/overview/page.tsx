@@ -18,12 +18,13 @@ import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: employeeModules.overview.label };
 
-const { settings, payments, payslips, receipts } = employeeModules;
+const { settings, payments, payslips, documents, employment } = employeeModules;
 
 const places: { module: AppModule; empty: string }[] = [
   { module: payments, empty: "Every payment, and your balance" },
-  { module: payslips, empty: "One for every pay period" },
-  { module: receipts, empty: "Proof that you were paid" },
+  { module: payslips, empty: "The ones shared with you" },
+  { module: documents, empty: "Your contract and other papers" },
+  { module: employment, empty: "What is on record about you" },
 ];
 
 export default async function EmployeeOverviewPage() {
@@ -98,7 +99,7 @@ export default async function EmployeeOverviewPage() {
         }
       />
 
-      <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {places.map(({ module: { href, icon: Icon, label }, empty }, index) => (
           <li key={href} className="flex">
             <AnimatedCard

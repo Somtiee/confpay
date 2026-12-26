@@ -1,87 +1,93 @@
+import { FileUp, UserPlus } from "lucide-react";
 import type { Metadata, Route } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { employerModules } from "@/config/modules";
-import { assignableRoles, workspaceOf } from "@/features/access/roles";
-import { InvitationList } from "@/features/people/invitation-list";
-import { InviteDialog } from "@/features/people/invite-dialog";
-import { MemberActions } from "@/features/people/member-actions";
-import { getMembers, getOpenInvitations, memberName } from "@/features/people/queries";
-import { WorkforceDirectory } from "@/features/people/workforce-directory";
-import { shortAddress } from "@/lib/address";
+import { runsWorkforce } from "@/features/access/roles";
+import { WorkforceAnalytics } from "@/features/workforce/analytics";
+import { DirectoryView } from "@/features/workforce/directory-view";
+import { filterSchema, toQuery } from "@/features/workforce/filters";
+import { getDirectory, getWorkforceSummary } from "@/features/workforce/queries";
+import { WorkforceNav } from "@/features/workforce/workforce-nav";
 import { requireWorkspace } from "@/server/auth/session";
 
 const { workforce } = employerModules;
 
 export const metadata: Metadata = { title: workforce.label };
 
-export default async function WorkforcePage() {
+export default async function WorkforcePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { membership } = await requireWorkspace("employer");
-  const { organisationId, organisationName, role } = membership;
-  const [members, open] = await Promise.all([
-    getMembers(organisationId, "employee"),
-    getOpenInvitations(organisationId),
+  const { organisationId, role } = membership;
+  const filters = filterSchema.parse(await searchParams);
+  const [summary, { workers, total, pastEnd }] = await Promise.all([
+    getWorkforceSummary(organisationId),
+    getDirectory(organisationId, filters),
   ]);
-  const invitations = open.filter((invitation) => workspaceOf(invitation.role) === "employee");
-  const grantable = assignableRoles(role).filter((option) => workspaceOf(option) === "employee");
-  const invite = (
-    <InviteDialog
-      label="Invite someone to pay"
-      organisationId={organisationId}
-      organisationName={organisationName}
-      roles={grantable}
-    />
-  );
-  const empty = members.length === 0;
+  if (pastEnd) redirect(`${workforce.href}${toQuery({ ...filters, page: 1 })}` as Route);
+
+  const actions = runsWorkforce(role) ? (
+    <div className="flex flex-wrap gap-2">
+      <Button asChild variant="outline">
+        <Link href="/app/employer/workforce/import">
+          <FileUp aria-hidden /> Import a list
+        </Link>
+      </Button>
+      <Button asChild variant="accent">
+        <Link href="/app/employer/workforce/new">
+          <UserPlus aria-hidden /> Invite someone to pay
+        </Link>
+      </Button>
+    </div>
+  ) : null;
+  const empty = summary.everyone === 0;
 
   return (
     <>
-      <PageHeading title={workforce.label} action={empty ? null : invite}>
+      <PageHeading title={workforce.label} action={empty ? null : actions}>
         The employees and contractors you pay.
       </PageHeading>
-      <Card>
-        {empty ? (
-          <EmptyState icon={workforce.icon} title="Nobody here yet" action={invite}>
-            <p>Invite people by wallet address. They appear once that wallet has accepted.</p>
+      <WorkforceNav waiting={summary.invited} />
+      {empty ? (
+        <Card>
+          <EmptyState icon={workforce.icon} title="Nobody here yet" action={actions}>
+            <p>
+              Invite people by wallet address, one at a time or from a spreadsheet. Only that wallet
+              can accept.
+            </p>
           </EmptyState>
-        ) : (
-          <WorkforceDirectory
-            entries={members.map((member) => {
-              const name = memberName(member);
-              return {
-                id: member.userId,
-                name,
-                detail: member.wallet ? shortAddress(member.wallet) : "Joined before wallets",
-                kind: member.role === "contractor" ? "contractor" : "employee",
-                wallet: member.wallet,
-                email: member.email,
-                ready: member.hasWallet,
-                href: `${workforce.href}/${member.userId}` as Route,
-                actions: grantable.includes(member.role) ? (
-                  <MemberActions
-                    member={member}
-                    name={name}
-                    organisationId={organisationId}
-                    workspace="employee"
-                    choices={grantable}
-                  />
-                ) : null,
-              };
-            })}
-          />
-        )}
-      </Card>
-      {invitations.length > 0 ? (
-        <Card className="mt-4">
-          <CardHeader
-            title="Waiting for an answer"
-            hint="Only the invited wallet can accept"
-            className="border-b pb-3"
-          />
-          <InvitationList invitations={invitations} revocable={grantable} />
         </Card>
-      ) : null}
+      ) : (
+        <>
+          <WorkforceAnalytics summary={summary} />
+          <Card>
+            <DirectoryView
+              // Another organisation is another list, with a search of its own.
+              key={organisationId}
+              filters={filters}
+              total={total}
+              departments={summary.departments.flatMap(({ name }) => name ?? []).sort()}
+              entries={workers.map((worker) => ({
+                id: worker.id,
+                name: worker.name,
+                detail: worker.detail,
+                kind: worker.classification,
+                wallet: worker.wallet,
+                email: worker.email,
+                state: worker.payState,
+                href: `${workforce.href}/${worker.id}` as Route,
+              }))}
+            />
+          </Card>
+        </>
+      )}
     </>
   );
 }

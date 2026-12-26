@@ -49,16 +49,21 @@ for sample data.
 ## Privacy model
 
 In full, with the threat model and who can decrypt what: [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md).
+Every kind of data, how it is protected and which role reads it:
+[docs/DATA_CLASSIFICATION.md](./docs/DATA_CLASSIFICATION.md).
 
-| Information                                    | Where it lives             | Who can read it                          |
-| ---------------------------------------------- | -------------------------- | ---------------------------------------- |
-| Payment amounts and token balances             | Encrypted on-chain         | Holder; payer and recipient per payment  |
-| Addresses, timing and token                    | Public on-chain            | Anyone                                   |
-| Amounts shielded or unshielded                 | Public on-chain            | Anyone                                   |
-| Names, emails, countries, roles                | Postgres, protected by RLS | The person, the employer side, operators |
-| Pay wallet, and the wallet someone joined with | Postgres, protected by RLS | The person, the employer side, operators |
-| Other sign-in wallets                          | Postgres, protected by RLS | The person, operators                    |
-| Amounts entered for payments                   | Postgres, protected by RLS | The employer side, operators             |
+| Information                                    | Where it lives             | Who can read it                                |
+| ---------------------------------------------- | -------------------------- | ---------------------------------------------- |
+| Payment amounts and token balances             | Encrypted on-chain         | Holder; payer and recipient per payment        |
+| Addresses, timing and token                    | Public on-chain            | Anyone                                         |
+| Amounts shielded or unshielded                 | Public on-chain            | Anyone                                         |
+| Names, emails, countries, roles                | Postgres, protected by RLS | The person, the employer side, operators       |
+| Pay wallet, and the wallet someone joined with | Postgres, protected by RLS | The person, the employer side, operators       |
+| Other sign-in wallets                          | Postgres, protected by RLS | The person, operators                          |
+| Amounts entered for payments                   | Postgres, protected by RLS | The employer side, operators                   |
+| Employment records                             | Postgres, protected by RLS | The person, the employer side, operators       |
+| Agreed pay, payslips, statements               | Encrypted by our server    | Owner, payroll manager, server operator        |
+| Other documents                                | Encrypted by our server    | The person, the employer side, server operator |
 
 Two consequences for anything that pays:
 
@@ -83,14 +88,14 @@ whoever operates the database can read them. What follows:
 
 Signing in creates a person and nothing else. Access comes only from rows in `member_roles`.
 
-| Role            | Workspace | May grant                                      | Also                                   |
-| --------------- | --------- | ---------------------------------------------- | -------------------------------------- |
-| Owner           | Employer  | Every role                                     | Payment policy, treasury, activity log |
-| Administrator   | Employer  | Payroll manager, auditor, employee, contractor | Treasury, approvals, activity log      |
-| Payroll manager | Employer  | Employee, contractor                           | Prepares payments, reads settings      |
-| Auditor         | Employer  | Nothing                                        | Reads settings and the activity log    |
-| Employee        | Employee  | Nothing                                        | Reads only their own data              |
-| Contractor      | Employee  | Nothing                                        | Reads only their own data              |
+| Role            | Workspace | May grant                                      | Also                                    |
+| --------------- | --------- | ---------------------------------------------- | --------------------------------------- |
+| Owner           | Employer  | Every role                                     | Payment policy, treasury, who reads pay |
+| Administrator   | Employer  | Payroll manager, auditor, employee, contractor | Treasury, approvals, activity log       |
+| Payroll manager | Employer  | Employee, contractor                           | Runs the workforce, prepares payments   |
+| Auditor         | Employer  | Nothing                                        | Reads settings and the activity log     |
+| Employee        | Employee  | Nothing                                        | Reads only their own data               |
+| Contractor      | Employee  | Nothing                                        | Reads only their own data               |
 
 Someone can belong to any number of organisations, and hold one employer role and one employee role in
 each: a finance lead is paid too.
@@ -120,6 +125,36 @@ can.
 **What the server vouches for.** Postgres cannot check a signature. The functions that record one, for a
 wallet, a session, a treasury or a payment, are open to the secret key alone, which only
 `src/server/supabase/admin.ts` uses. They repeat every other check, such as the caller's role.
+
+## Workforce
+
+`member_roles` says who may do something. `workers` says who is employed. They are separate because an
+employment record starts before its person has an account and outlives their access.
+
+| Table                            | Holds                                                                        |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| `workers`                        | One employment: details, status, the wallet invited, the approved pay wallet |
+| `compensation`                   | Agreed pay as ciphertext. Each change is a new row                           |
+| `payment_destination_history`    | Every pay wallet and treasury there has been, written by triggers            |
+| `documents`, `document_versions` | What a file is and who may open it. The files are in Storage, encrypted      |
+| `notifications`                  | What each person was told, without amounts                                   |
+| `user_settings`                  | Theme, session length, which notifications                                   |
+| `organisation_settings`          | Who else reads pay, pay wallet approval, alerts                              |
+| `email_deliveries`               | Empty until email is sent. Will hold the kind and outcome, not the address   |
+
+- **Joining.** Adding someone creates the record and an invitation bound to their wallet, in one
+  transaction. Accepting it with that wallet puts the account behind the record and makes it active.
+  An import adds everyone or no one.
+- **Leaving.** Suspending or ending stops pay and keeps access to one's own records. Removing access
+  also ends the employment. Only a record nobody ever joined can be deleted.
+- **Who can be paid** is one computed column, `pay_state`. The directory, payroll, new payments and the
+  database function that creates a payment request all follow it.
+- **Pay wallets** are chosen by the person alone. An owner can require that a new one is approved first,
+  which stops someone who took over an account from redirecting pay unnoticed.
+- **Searching** happens in the database: `src/features/workforce/queries.ts` turns the address of the page
+  into one query, under the reader's own access rules.
+- **Updating.** The site and the database are updated separately. Until the newest
+  migration has run, `databaseIsCurrent` shows a notice instead of failing pages.
 
 ## Payments
 
@@ -159,4 +194,6 @@ Anything unexpected throws and reaches `src/app/error.tsx`, which shows a refere
 | One transfer per person                 | The token has no batch transfer                                                              |
 | No wallet kit                           | wagmi finds installed wallets by itself; the list and its states are ours to design          |
 | `es-toolkit`, `semver` overridden       | WalletConnect pins versions with known advisories                                            |
+| Server-side encryption for agreed pay   | The payroll team needs it without a wallet; a database leak must not reveal it               |
+| Documents pass through our server       | The host limits a request to about 4.5 MB, hence 4 MB a file; no storage link can leak       |
 | Fonts from npm, bundled                 | No request to a font host at build or run time                                               |

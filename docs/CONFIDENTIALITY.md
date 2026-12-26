@@ -79,6 +79,8 @@ Both screens say what becomes public before anything is signed.
   security closes them to the people paid, to other organisations and to visitors. The payroll team,
   auditors and whoever operates the database can read them. People who are paid are never sent the
   figure: their list leaves it out, and they decrypt what arrived.
+- **Agreed pay and documents are encrypted by our server, not by Zama.** They are safe from a leaked
+  database, not from whoever runs the server: [DATA_CLASSIFICATION.md](./DATA_CLASSIFICATION.md).
 - **Amounts can be inferred.** Shielding exactly one month's payroll, or unshielding a whole salary on
   payday, gives it away. So does paying one person and unshielding the rest. Shield early and in round
   amounts.
@@ -94,10 +96,10 @@ Both screens say what becomes public before anything is signed.
 | ------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Watches the blockchain               | See section 2, and guess from it                         | Read amounts or balances                                                                         |
 | Is a colleague                       | See their own pay                                        | Read or list anyone else's, on chain or through us                                               |
-| Is an auditor                        | Read requests, recorded amounts and the log              | Prepare, approve, sign, or decrypt on chain                                                      |
+| Is an auditor                        | Read requests, recorded amounts and the log              | Prepare, approve, sign, decrypt on chain, or open agreed pay unless an owner allows it           |
 | Prepares payments                    | Ask for one                                              | Approve it, or change it after approval                                                          |
 | Steals a signed-in session           | See, prepare and approve what that person may in CONFPAY | Authorise or send without the wallet                                                             |
-| Holds our secret key or the database | Read recorded amounts, change or delete records          | Decrypt on chain, sign, or move money                                                            |
+| Holds our secret key or the database | Read recorded amounts, change or delete records          | Decrypt on chain, read agreed pay or documents, sign, or move money                              |
 | Changes a stored amount or address   | Stop that payment: it no longer matches its hash         | Have it signed for or sent, unless they can rewrite the hash too, as the database operator could |
 | Controls the code we serve           | Show false figures and ask a wallet to sign them         | Get past what the wallet itself displays                                                         |
 | Holds the treasury wallet's key      | Move all its funds without us                            | Be stopped by CONFPAY                                                                            |

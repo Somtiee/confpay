@@ -26,6 +26,25 @@ export async function getActivity(
 const roleName = (role: string | undefined) =>
   (role && ROLE_DETAILS[role as MemberRole]?.label.toLowerCase()) ?? "member";
 
+const WORKER_FIELDS: Record<string, string> = {
+  full_name: "name",
+  contact_email: "contact email",
+  staff_number: "staff number",
+  job_title: "job title",
+  department: "department",
+  employment_basis: "employment basis",
+  start_date: "start date",
+  pay_frequency: "pay cycle",
+};
+const SETTINGS: Record<string, string> = {
+  admins_read_pay: "administrators read pay",
+  auditors_read_pay: "auditors read pay",
+  approve_payout_wallets: "approve pay wallets first",
+  notify_approvers: "alerts about approvals",
+  notify_wallet_changes: "alerts about pay wallets",
+  email_invitations: "invitations by email",
+};
+
 /** One sentence per entry, without the date. */
 export function describe({ action, actor_id, subject_id, details, ...entry }: Entry): string {
   // Entries from before wallets carry an email instead of a label.
@@ -76,6 +95,41 @@ export function describe({ action, actor_id, subject_id, details, ...entry }: En
     case "payment.cancelled":
     case "payment.authorised":
       return `${actor} ${action.slice("payment.".length)} ${details.reference}`;
+    case "worker.updated":
+      return `${actor} edited ${details.person}: ${details.fields
+        ?.split(/,\s*/)
+        .map((field) => WORKER_FIELDS[field] ?? field)
+        .join(", ")}`;
+    case "worker.payroll_on":
+      return `${actor} took ${details.person} into payroll`;
+    case "worker.payroll_off":
+      return `${actor} left ${details.person} out of payroll`;
+    case "worker.imported":
+      return `${actor} imported ${details.count} people`;
+    case "worker.active":
+      return `${actor} made ${details.person} active again`;
+    case "worker.suspended":
+      return `${actor} suspended ${details.person}`;
+    case "worker.ended":
+      return `${actor} ended the employment of ${details.person}`;
+    case "worker.deleted":
+      return `${actor} deleted the record of ${details.person}, who had not joined`;
+    case "pay.changed":
+      return `${actor} recorded the agreed pay of ${details.person}`;
+    case "pay.opened":
+      return `${actor} opened the agreed pay of ${details.person}`;
+    case "payout_wallet.approved":
+      return `${actor} approved the pay wallet of ${details.person}`;
+    case "setting.changed":
+      return `${actor} turned ${details.to} “${SETTINGS[details.setting ?? ""] ?? details.setting}”`;
+    case "document.unshared":
+      return `${actor} stopped sharing the document “${details.title}”`;
+    case "document.added":
+    case "document.replaced":
+    case "document.opened":
+    case "document.shared":
+    case "document.deleted":
+      return `${actor} ${action.slice("document.".length)} the document “${details.title}”`;
     default:
       return action;
   }

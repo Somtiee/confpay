@@ -66,7 +66,7 @@ export function InviteForm({
   );
 }
 
-function InvitationLink({
+export function InvitationLink({
   wallet,
   link,
   organisationName,

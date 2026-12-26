@@ -59,6 +59,7 @@ const PAYMENT_COLUMNS =
 
 export type PaymentItem = {
   id: string;
+  recipientId: string | null;
   name: string;
   address: string;
   /** What the payroll team recorded, in the token's smallest unit. */
@@ -78,14 +79,17 @@ export type Payment = PaymentState & {
   items: PaymentItem[];
 };
 
-async function loadPayments(organisationId: string, filter: { id?: string; limit: number }) {
+async function loadPayments(
+  organisationId: string,
+  filter: { ids?: readonly string[]; limit: number },
+) {
   const query = (await requireSupabase())
     .from("payment_requests")
     .select(PAYMENT_COLUMNS)
     .eq("organisation_id", organisationId)
     .order("created_at", { ascending: false })
     .limit(filter.limit);
-  const { data, error } = await (filter.id ? query.eq("id", filter.id) : query);
+  const { data, error } = await (filter.ids ? query.in("id", filter.ids) : query);
   if (error) throw new Error("Could not load the payments", { cause: error });
   return data
     .filter(({ payment_items }) => payment_items.length > 0)
@@ -102,6 +106,7 @@ async function loadPayments(organisationId: string, filter: { id?: string; limit
       decidedBy: row.payment_decisions.map(({ user_id }) => user_id),
       items: row.payment_items.map((item) => ({
         id: item.id,
+        recipientId: item.recipient_id,
         name: memberName({
           name: item.profiles?.full_name ?? "",
           wallet: item.recipient_address,
@@ -130,7 +135,33 @@ export const getPayments = (organisationId: string, limit = 50) =>
   loadPayments(organisationId, { limit });
 
 export async function getPayment(organisationId: string, id: string): Promise<Payment | null> {
-  return (await loadPayments(organisationId, { id, limit: 1 }))[0] ?? null;
+  return (await loadPayments(organisationId, { ids: [id], limit: 1 }))[0] ?? null;
+}
+
+/** What one person has been paid or is waiting for, newest first. */
+export async function getPaymentsTo(organisationId: string, userId: string, limit = 12) {
+  const { data, error } = await (
+    await requireSupabase()
+  )
+    .from("payment_items")
+    .select("request_id, payment_requests!inner(organisation_id, created_at)")
+    .eq("recipient_id", userId)
+    .eq("payment_requests.organisation_id", organisationId)
+    .limit(500);
+  if (error) throw new Error("Could not load the payments", { cause: error });
+  if (data.length === 0) return [];
+  const payments = await loadPayments(organisationId, {
+    ids: data
+      .sort((a, b) => b.payment_requests.created_at.localeCompare(a.payment_requests.created_at))
+      .slice(0, limit)
+      .map(({ request_id }) => request_id),
+    limit,
+  });
+  return payments.flatMap((payment) =>
+    payment.items
+      .filter(({ recipientId }) => recipientId === userId)
+      .map((item) => ({ payment, item })),
+  );
 }
 
 export type ReceivedPayment = {

@@ -14,12 +14,12 @@ export const metadata: Metadata = { title: employerModules.copilot.label };
 export default async function CopilotPage() {
   const { membership } = await requireWorkspace("employer");
   const { payees, checks } = await getPayrollReadiness(membership.organisationId);
-  const ready = payees.filter(({ hasWallet }) => hasWallet).length;
+  const ready = payees.filter(({ blocker }) => blocker === null).length;
   const facts = [
     {
       label: "People to pay",
       ok: payees.length > 0 && ready === payees.length,
-      detail: payees.length === 0 ? "Nobody yet" : `${ready} of ${payees.length} chose a wallet`,
+      detail: payees.length === 0 ? "Nobody yet" : `${ready} of ${payees.length} can be paid now`,
       href: employerModules.workforce.href,
     },
     ...checks,

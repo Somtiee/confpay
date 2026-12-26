@@ -8,7 +8,7 @@ import { hashContents } from "./contents";
 const REFUSALS: Record<string, string> = {
   not_allowed: "Your role cannot prepare payments.",
   treasury_unverified: "Register the treasury wallet first.",
-  recipient_unverified: "One of these people has no verified wallet to be paid to.",
+  recipient_unverified: "One of these people cannot be paid now. The workforce list says why.",
   recipient_is_treasury:
     "Someone here is paid to the treasury wallet itself. They need another one.",
 };

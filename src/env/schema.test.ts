@@ -34,3 +34,9 @@ it("rejects a publishable key where the server expects the secret", () => {
     /not a secret/,
   );
 });
+
+it("wants an encryption key that is long enough, and does not print a short one", () => {
+  const attempt = () => parseEnv(serverEnvSchema, { DATA_ENCRYPTION_KEY: "short-secret" });
+  expect(attempt).toThrow(/at least 32 characters/);
+  expect(attempt).not.toThrow(/short-secret/);
+});

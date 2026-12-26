@@ -47,3 +47,20 @@ export function assignableRoles(role: MemberRole): MemberRole[] {
 export const managesOrganisation = (role: MemberRole) => role === "owner" || role === "admin";
 
 export const readsAuditLog = (role: MemberRole) => managesOrganisation(role) || role === "auditor";
+
+/** Who adds and edits the people an organisation pays. */
+export const runsWorkforce = (role: MemberRole) =>
+  managesOrganisation(role) || role === "payroll_manager";
+
+/** Who may read agreed pay. Owners can let administrators and auditors in; nobody else decides. */
+export function readsPay(
+  role: MemberRole,
+  settings: { admins_read_pay: boolean; auditors_read_pay: boolean },
+) {
+  return (
+    role === "owner" ||
+    role === "payroll_manager" ||
+    (role === "admin" && settings.admins_read_pay) ||
+    (role === "auditor" && settings.auditors_read_pay)
+  );
+}

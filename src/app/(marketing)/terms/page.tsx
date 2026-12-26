@@ -22,7 +22,7 @@ const terms = [
   },
   {
     title: "Only enter what you may share",
-    body: "Do not enter real salaries or personal details of real people. The database is closed to other organisations, but whoever operates this deployment could read it.",
+    body: "Do not enter real salaries, documents or personal details of real people. The database is closed to other organisations, but whoever operates this deployment could read it.",
   },
   {
     title: "Some things are public for good",

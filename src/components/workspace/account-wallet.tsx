@@ -10,7 +10,7 @@ export function AccountWallet({ address, href }: { address: string; href: Route 
     <Button variant="outline" size="sm" asChild>
       <Link href={href} aria-label={`Signed in with ${shortAddress(address)}. Open your account`}>
         <Wallet aria-hidden />
-        <span className="font-mono">{shortAddress(address)}</span>
+        <span className="font-mono max-sm:sr-only">{shortAddress(address)}</span>
       </Link>
     </Button>
   );

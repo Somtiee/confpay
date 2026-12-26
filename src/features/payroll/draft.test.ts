@@ -6,7 +6,7 @@ const payee = (id: string, changes: Partial<Payee> = {}): Payee => ({
   name: id,
   detail: "",
   kind: "employee",
-  hasWallet: true,
+  blocker: null,
   ...changes,
 });
 
@@ -27,7 +27,7 @@ describe("reviewDraft", () => {
 
   it("stops a run with a missing wallet, a missing amount or one that cannot be paid", () => {
     const review = reviewDraft(
-      [payee("ada", { hasWallet: false }), payee("ben"), payee("cy")],
+      [payee("ada", { blocker: "has not chosen a pay wallet" }), payee("ben"), payee("cy")],
       new Map([
         ["ada", "10"],
         ["ben", " "],
@@ -37,7 +37,7 @@ describe("reviewDraft", () => {
     );
     expect(review.ready).toBe(false);
     expect(review.issues.map(({ message }) => message)).toEqual([
-      "ada has not chosen a wallet to be paid to.",
+      "ada has not chosen a pay wallet.",
       "ben needs an amount.",
       "The amount for cy is not one that can be paid.",
     ]);

@@ -2,24 +2,24 @@ import "server-only";
 import { getOrganisation } from "@/features/organisation/queries";
 import { PAY_FREQUENCIES } from "@/features/organisation/schema";
 import { getPaymentControls } from "@/features/payments/queries";
-import { getMembers, memberName } from "@/features/people/queries";
-import { shortAddress } from "@/lib/address";
+import { PAY_STATES } from "@/features/workforce/pay-state";
+import { getPayees } from "@/features/workforce/queries";
 import type { Payee } from "./draft";
 import type { Readiness } from "./payroll-studio";
 
 /** Everything a pay run depends on, as it is in the database now. */
 export async function getPayrollReadiness(organisationId: string) {
-  const [organisation, controls, members] = await Promise.all([
+  const [organisation, controls, workers] = await Promise.all([
     getOrganisation(organisationId),
     getPaymentControls(organisationId),
-    getMembers(organisationId, "employee"),
+    getPayees(organisationId),
   ]);
-  const payees: Payee[] = members.map((member) => ({
-    id: member.userId,
-    name: memberName(member),
-    detail: member.wallet ? shortAddress(member.wallet) : "Joined before wallets",
-    kind: member.role === "contractor" ? "contractor" : "employee",
-    hasWallet: member.hasWallet,
+  const payees: Payee[] = workers.map((worker) => ({
+    id: worker.userId!,
+    name: worker.name,
+    detail: worker.detail,
+    kind: worker.classification,
+    blocker: PAY_STATES[worker.payState].reason,
   }));
   const verified = Boolean(organisation.treasury?.verifiedAt);
   const approvals = Number(controls.policy.approvals);
@@ -49,6 +49,8 @@ export async function getPayrollReadiness(organisationId: string) {
   ];
   return {
     organisation,
+    /** The same people, as the workforce list knows them. */
+    workers,
     payees,
     checks,
     approvals,

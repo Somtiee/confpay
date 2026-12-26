@@ -23,10 +23,11 @@ import { TransactionCentre } from "@/components/product/transaction-centre";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { SearchField } from "@/components/ui/search-field";
 import { Tabs } from "@/components/ui/tabs";
 import type { DraftReview } from "@/features/payroll/draft";
 import { PayrollStudio } from "@/features/payroll/payroll-studio";
-import { WorkforceDirectory } from "@/features/people/workforce-directory";
+import { WorkforceDirectory } from "@/features/workforce/directory";
 import { formatTokenAmount } from "@/lib/token-amount";
 import {
   SAMPLE_COMPANY,
@@ -143,19 +144,45 @@ export function DashboardScene() {
   );
 }
 
+const KINDS = [
+  { value: "all", label: "Everyone" },
+  { value: "employee", label: "Employees" },
+  { value: "contractor", label: "Contractors" },
+] as const;
+
 export function WorkforceScene() {
+  const [kind, setKind] = useState<(typeof KINDS)[number]["value"]>("all");
+  const [query, setQuery] = useState("");
   return (
     <WorkforceDirectory
-      entries={samplePeople.map(({ id, name, detail, kind, address }) => ({
-        id,
-        name,
-        detail,
-        kind,
-        wallet: address,
-        email: null,
-        // One person still has something to do, so both states can be seen.
-        ready: id !== "kofi",
-      }))}
+      filters={
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+          <Tabs label="Show people" value={kind} onValueChange={setKind} tabs={KINDS} />
+          <SearchField
+            label="Search people"
+            placeholder="Name or role"
+            value={query}
+            onValueChange={setQuery}
+            className="xl:ml-auto xl:w-60"
+          />
+        </div>
+      }
+      entries={samplePeople
+        .filter(
+          (person) =>
+            (kind === "all" || person.kind === kind) &&
+            `${person.name} ${person.detail}`.toLowerCase().includes(query.trim().toLowerCase()),
+        )
+        .map(({ id, name, detail, kind: type, address }) => ({
+          id,
+          name,
+          detail,
+          kind: type,
+          wallet: address,
+          email: null,
+          // One person still has something to do, so both states can be seen.
+          state: id === "kofi" ? "no_wallet" : "ready",
+        }))}
     />
   );
 }

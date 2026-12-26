@@ -7,6 +7,7 @@ import {
   PenLine,
   Send,
   ShieldCheck,
+  ShieldQuestion,
   TriangleAlert,
   UserCheck,
   UserPlus,
@@ -20,12 +21,16 @@ import { Card } from "@/components/ui/card";
 import { employerModules } from "@/config/modules";
 import { managesOrganisation, readsAuditLog, workspaceOf } from "@/features/access/roles";
 import { describe, getActivity } from "@/features/activity/activity";
+import { MarkAllRead } from "@/features/notifications/mark-all-read";
+import { toEntries } from "@/features/notifications/entries";
+import { getNotifications } from "@/features/notifications/queries";
 import { progressOf } from "@/features/payments/progress";
 import { getOpenPayments, getPayments } from "@/features/payments/queries";
 import { getPayrollReadiness } from "@/features/payroll/readiness";
 import { getOpenInvitations } from "@/features/people/queries";
 import { formatDateTime } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
+import type { PayState } from "@/server/supabase/database.types";
 
 export const metadata: Metadata = { title: employerModules.notifications.label };
 
@@ -64,19 +69,22 @@ const UNFINISHED: Partial<
 export default async function NotificationsPage() {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
-  const [{ organisation, payees, frequency }, open, invitations, activity, payments] =
+  const [{ organisation, workers, frequency }, open, invitations, activity, payments, told] =
     await Promise.all([
       getPayrollReadiness(organisationId),
       getOpenPayments(organisationId),
       getOpenInvitations(organisationId),
       readsAuditLog(role) ? getActivity(organisationId, 15) : [],
       getPayments(organisationId, 30),
+      getNotifications(organisationId),
     ]);
   const now = new Date();
   const expired = invitations.filter(({ expiresAt }) => new Date(expiresAt) <= now);
   const expiredAt = (workspace: "employer" | "employee") =>
     expired.filter((invitation) => workspaceOf(invitation.role) === workspace).length;
-  const withoutWallet = payees.filter(({ hasWallet }) => !hasWallet).length;
+  const inState = (state: PayState) => workers.filter(({ payState }) => payState === state).length;
+  const withoutWallet = inState("no_wallet");
+  const unapproved = inState("unapproved");
   const manages = managesOrganisation(role);
 
   const todo: (Notification | false)[] = [
@@ -119,19 +127,26 @@ export default async function NotificationsPage() {
         body: "Pay dates are planned from this.",
         href: "/app/employer/settings" as const,
       },
+    unapproved > 0 && {
+      id: "unapproved",
+      icon: ShieldQuestion,
+      title: `${unapproved} pay ${unapproved === 1 ? "wallet needs" : "wallets need"} approval`,
+      body: "Nobody can be paid to a wallet before an owner or administrator approves it.",
+      href: "/app/employer/workforce?pay=unapproved" as Route,
+    },
     withoutWallet > 0 && {
       id: "wallets",
       icon: WalletMinimal,
       title: `${withoutWallet} ${withoutWallet === 1 ? "person has" : "people have"} not chosen a pay wallet`,
       body: "Only they can choose it, in their portal.",
-      href: employerModules.workforce.href,
+      href: "/app/employer/workforce?pay=no_wallet" as Route,
     },
     expiredAt("employee") > 0 && {
       id: "expired-workforce",
       icon: MailWarning,
       title: `Expired invitations: ${expiredAt("employee")}`,
-      body: "Invite these people again from the workforce page.",
-      href: employerModules.workforce.href,
+      body: "Invite these people again.",
+      href: "/app/employer/workforce/invitations" as const,
     },
     expiredAt("employer") > 0 && {
       id: "expired-team",
@@ -150,7 +165,9 @@ export default async function NotificationsPage() {
       <Card>
         <NotificationCentre
           todo={todo.filter((entry) => entry !== false)}
-          news={activity.map((entry) => ({
+          news={toEntries(told, "employer")}
+          action={<MarkAllRead ids={told.filter((row) => !row.read_at).map(({ id }) => id)} />}
+          log={activity.map((entry) => ({
             id: String(entry.id),
             icon: entry.action.startsWith("invitation") ? UserPlus : Activity,
             title: describe(entry),
