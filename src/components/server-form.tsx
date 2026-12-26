@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
 import { submitAction } from "@/lib/submit-action";
+import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 
 /** A form backed by a server action: checks the fields here first, then shows what the server says. */
@@ -39,6 +40,10 @@ export function ServerForm<Values extends FieldValues, Data = undefined>({
 }) {
   const form = useForm<Values, unknown, Values>({ resolver: zodResolver(schema), defaultValues });
   const { errors, isSubmitting } = form.formState;
+  // Until the page's code has loaded, the browser would send the form by itself. Its default puts
+  // every value, a salary included, in the address. So it cannot be sent before that, and "post"
+  // keeps the values out of the address even if it were.
+  const hydrated = useHydrated();
 
   const submit = form.handleSubmit(async (values) => {
     const result = await submitAction(action(values));
@@ -48,7 +53,7 @@ export function ServerForm<Values extends FieldValues, Data = undefined>({
   });
 
   return (
-    <form onSubmit={submit} noValidate className={cn("space-y-5", className)}>
+    <form method="post" onSubmit={submit} noValidate className={cn("space-y-5", className)}>
       {errors.root ? (
         <Alert role="alert" variant="danger">
           {errors.root.message}
@@ -62,7 +67,7 @@ export function ServerForm<Values extends FieldValues, Data = undefined>({
           type="submit"
           variant={compact ? "primary" : "accent"}
           className={compact ? undefined : "w-full"}
-          disabled={isSubmitting}
+          disabled={!hydrated || isSubmitting}
         >
           {isSubmitting ? pendingLabel : submitLabel}
         </Button>
