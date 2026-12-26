@@ -45,6 +45,7 @@ sends for real.
 | ------------------------------------------------------------- | --------- | -------------------------------------------------------------------- |
 | **Payment 12.345678**, prepared, approved, authorised, sent   | 150740947 | `0x74e24435693da21131099ce3b259f6160fdcdbe95ffa90221b1e5c727d4c9ca9` |
 | **Payment 1.50**, page lost its wallet midway, then recovered | 150741831 | `0x11f96bfd5c2bf1847490a70770aa86e07ca3a2a915db58203d4a2b3c374c2da3` |
+| **Payment 12.345678** again, on the build that was published  | 150743689 | `0xfaff929ec1adc463beb4027a1ed19cabceffee56174be0f4eac9c63ae117b827` |
 | Unshield 4.00, first step                                     | 150741649 | `0x9e6172a9afcee9b65917cfe6d8d968159d3166c457950db0dd3c90b381e812c1` |
 | Unshield 4.00, second step                                    | 150741680 | `0x03bb06228f3786af7feb797e049934213dc411fcd88dcd89c8dd7ea2d605891d` |
 
