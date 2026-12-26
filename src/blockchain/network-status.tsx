@@ -6,6 +6,22 @@ import { cn } from "@/lib/utils";
 import { chain } from "./network";
 import { walletError } from "./wallet-error";
 
+function Dot({ tone }: { tone: "good" | "warning" | "idle" }) {
+  return (
+    <span aria-hidden className="relative flex size-2">
+      {tone === "good" ? (
+        <span className="absolute inset-0 rounded-full bg-success motion-safe:animate-ping motion-safe:[animation-duration:2.6s]" />
+      ) : null}
+      <span
+        className={cn(
+          "relative size-2 rounded-full",
+          { good: "bg-success", warning: "bg-warning", idle: "bg-input" }[tone],
+        )}
+      />
+    </span>
+  );
+}
+
 /** Which network the wallet is on. Signing works on any; payments will need the right one. */
 export function NetworkStatus() {
   const { chainId } = useConnection();
@@ -15,10 +31,7 @@ export function NetworkStatus() {
   return (
     <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
       <span className="flex items-center gap-2">
-        <span
-          aria-hidden
-          className={cn("size-2 rounded-full", right ? "bg-success" : "bg-warning")}
-        />
+        <Dot tone={right ? "good" : "warning"} />
         {right ? "BNB Smart Chain testnet" : "Your wallet is on another network"}
       </span>
       {right ? null : (
@@ -38,5 +51,21 @@ export function NetworkStatus() {
         </p>
       )}
     </div>
+  );
+}
+
+/** The same in a line, for the frame around the app. A disconnected wallet is not a problem there. */
+export function NetworkIndicator({ className }: { className?: string }) {
+  const { chainId } = useConnection();
+  const [tone, label] =
+    chainId === undefined
+      ? (["idle", "Wallet not connected"] as const)
+      : chainId === chain.id
+        ? (["good", "BNB testnet"] as const)
+        : (["warning", "Other network"] as const);
+  return (
+    <span className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)}>
+      <Dot tone={tone} /> {label}
+    </span>
   );
 }

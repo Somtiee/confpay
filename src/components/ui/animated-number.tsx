@@ -1,7 +1,8 @@
 "use client";
 
-import { animate, useInView, useReducedMotion } from "motion/react";
+import { animate, useInView } from "motion/react";
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "@/components/motion/use-reduced-motion";
 
 /**
  * Counts up when it first appears and moves between values after that. The server renders the final

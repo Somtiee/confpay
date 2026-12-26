@@ -6,15 +6,19 @@ import type { Database } from "@/server/supabase/database.types";
 
 export type Entry = Database["public"]["Tables"]["audit_log"]["Row"];
 
-export async function getActivity(organisationId: string, limit: number): Promise<Entry[]> {
-  const { data, error } = await (
-    await requireSupabase()
-  )
+export async function getActivity(
+  organisationId: string,
+  limit: number,
+  /** Only what happened to one person. */
+  subjectId?: string,
+): Promise<Entry[]> {
+  const query = (await requireSupabase())
     .from("audit_log")
     .select()
     .eq("organisation_id", organisationId)
     .order("id", { ascending: false })
     .limit(limit);
+  const { data, error } = await (subjectId ? query.eq("subject_id", subjectId) : query);
   if (error) throw new Error("Could not load the activity", { cause: error });
   return data;
 }

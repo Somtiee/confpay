@@ -8,21 +8,36 @@ export function EmptyState({
   title,
   children,
   action,
+  compact = false,
   className,
 }: {
   icon: LucideIcon;
   title: string;
   children: ReactNode;
   action?: ReactNode;
+  /** For a card beside others, where a tall one would shout. */
+  compact?: boolean;
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center px-6 py-14 text-center", className)}>
-      <span className="flex size-12 items-center justify-center rounded-md border bg-raised shadow-raised">
+    <div
+      className={cn(
+        "isolate flex flex-col items-center px-6 text-center",
+        compact ? "py-8" : "py-14 sm:py-16",
+        className,
+      )}
+    >
+      <span className="relative flex size-12 items-center justify-center rounded-md border bg-raised shadow-raised">
+        <span
+          aria-hidden
+          className="absolute -inset-6 -z-1 rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)]"
+        />
         <Icon aria-hidden className="size-5" />
       </span>
-      <h2 className="mt-6 text-heading">{title}</h2>
-      <div className="mt-2 max-w-md text-muted-foreground">{children}</div>
+      <h2 className={cn("mt-5", compact ? "font-sans font-semibold" : "text-heading")}>{title}</h2>
+      <div className={cn("mt-1.5 max-w-md text-muted-foreground", compact && "text-sm")}>
+        {children}
+      </div>
       {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );

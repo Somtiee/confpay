@@ -3,16 +3,16 @@
 import { motion } from "motion/react";
 import { Tabs as Primitive } from "radix-ui";
 import { type ReactNode, useId, useState } from "react";
+import { glide } from "@/components/motion/transitions";
 import { cn } from "@/lib/utils";
 
-/** Tabs whose selection slides between triggers. Controlled when `value` is given. */
+/** Chooses what is shown beside it, with a selection that slides between the choices. Controlled when `value` is given. */
 export function Tabs<T extends string>({
   label,
   tabs,
   value,
   defaultValue,
   onValueChange,
-  children,
   className,
   listClassName,
 }: {
@@ -21,7 +21,6 @@ export function Tabs<T extends string>({
   value?: T;
   defaultValue?: T;
   onValueChange?: (value: T) => void;
-  children?: ReactNode;
   className?: string;
   listClassName?: string;
 }) {
@@ -40,19 +39,24 @@ export function Tabs<T extends string>({
     >
       <Primitive.List
         aria-label={label}
-        className={cn("inline-flex rounded-md bg-muted p-1", listClassName)}
+        className={cn(
+          "inline-flex max-w-full scrollbar-none overflow-x-auto rounded-md border bg-subtle p-1",
+          listClassName,
+        )}
       >
         {tabs.map((tab) => (
           <Primitive.Trigger
             key={tab.value}
             value={tab.value}
-            className="relative h-10 flex-1 rounded-sm px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground data-[state=active]:text-foreground"
+            // There is no panel for this to point at: what it filters is up to the caller.
+            aria-controls={undefined}
+            className="relative h-9.5 flex-1 rounded-sm px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground data-[state=active]:text-foreground"
           >
             {tab.value === current ? (
               <motion.span
                 aria-hidden
                 layoutId={indicatorId}
-                transition={{ type: "spring", bounce: 0.12, duration: 0.45 }}
+                transition={glide}
                 className="absolute inset-0 rounded-sm border bg-raised shadow-card"
               />
             ) : null}
@@ -60,9 +64,6 @@ export function Tabs<T extends string>({
           </Primitive.Trigger>
         ))}
       </Primitive.List>
-      {children}
     </Primitive.Root>
   );
 }
-
-export const TabsContent = Primitive.Content;

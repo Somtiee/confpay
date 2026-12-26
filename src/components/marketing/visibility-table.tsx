@@ -35,7 +35,7 @@ const ROWS: readonly { information: string; state: keyof typeof STATES; readers:
 
 export function VisibilityTable() {
   return (
-    <div className="rounded-lg border bg-surface shadow-raised [&_table]:text-base">
+    <div className="panel shadow-raised [&_table]:text-base">
       <DataTable
         caption="Who can read what"
         rows={ROWS}

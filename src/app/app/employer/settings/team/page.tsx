@@ -33,7 +33,6 @@ export default async function TeamPage() {
       <Card>
         <MemberList
           members={members}
-          workspace="employer"
           organisationId={organisationId}
           viewer={{ userId: session.userId, role }}
         />

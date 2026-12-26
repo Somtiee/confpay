@@ -2,6 +2,9 @@
 
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
+import { settle } from "./transitions";
+
+const viewport = { once: true, margin: "0px 0px -80px" } as const;
 
 /**
  * Brings a block in as it is scrolled to, once. For content below the first screen; above it, use
@@ -20,10 +23,10 @@ export function Reveal({
     <motion.div
       // The root layout shows these without JavaScript.
       data-reveal
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -80px" }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={viewport}
+      transition={{ ...settle, duration: 0.7, delay }}
       className={className}
     >
       {children}

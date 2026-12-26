@@ -4,20 +4,21 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform,filter] duration-200 ease-out-soft active:scale-[0.97] disabled:pointer-events-none disabled:opacity-55 aria-disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-300 [&_svg]:ease-out-soft",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:bg-primary/85",
+        primary:
+          "bg-primary text-primary-foreground shadow-card hover:-translate-y-px hover:bg-primary/88",
         /** The one action a screen is about. Use it at most once per view. */
         accent:
-          "bg-accent text-accent-foreground hover:bg-[color-mix(in_oklab,var(--accent),black_12%)]",
+          "bg-[linear-gradient(180deg,var(--accent),color-mix(in_oklab,var(--accent),black_12%))] text-accent-foreground shadow-accent hover:-translate-y-px hover:brightness-94",
         outline:
-          "border border-input/60 bg-surface text-foreground hover:border-input hover:bg-muted",
+          "border border-input/45 bg-surface text-foreground shadow-card hover:-translate-y-px hover:border-input hover:bg-surface-lit",
         ghost: "hover:bg-muted",
         danger: "bg-danger-soft text-danger hover:bg-danger-soft/70",
       },
-      size: { sm: "h-9 px-3.5", md: "h-11 px-5", lg: "h-12 px-6 text-base", icon: "size-11" },
+      size: { sm: "h-9 px-3.5", md: "h-11 px-5", lg: "h-13 px-7 text-base", icon: "size-11" },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },

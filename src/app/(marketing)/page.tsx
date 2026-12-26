@@ -1,122 +1,137 @@
+import { ArrowRight, Eye, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { ClosingCall } from "@/components/marketing/closing-call";
-import { CopilotDemo } from "@/components/marketing/copilot-demo";
-import { LedgerComparison } from "@/components/marketing/ledger-comparison";
-import { PayRunDemo } from "@/components/marketing/pay-run-demo";
-import { PayslipDemo } from "@/components/marketing/payslip-demo";
-import { Story } from "@/components/marketing/story";
-import { TransactionDemo } from "@/components/marketing/transaction-demo";
-import { WorkspacePreview } from "@/components/marketing/workspace-preview";
+import { CopilotLimits } from "@/components/marketing/copilot-limits";
+import { Faq } from "@/components/marketing/faq";
+import { HeroStage } from "@/components/marketing/hero-stage";
+import { PrivacyLab } from "@/components/marketing/privacy-lab";
+import { SectionHeading } from "@/components/marketing/section-heading";
+import { Steps } from "@/components/marketing/steps";
+import { TwoSides } from "@/components/marketing/two-sides";
+import { VisibilitySplit } from "@/components/marketing/visibility-split";
+import { WalletConnectionButton } from "@/components/marketing/wallet-connection-button";
 import { Reveal } from "@/components/motion/reveal";
+import { ProductShowcase } from "@/components/showcase/product-showcase";
 import { Button } from "@/components/ui/button";
 
 export default function HomePage() {
   return (
     <>
-      <section className="container-page pt-10 pb-section sm:pt-16 lg:pt-20">
-        <h1 className="text-hero">
-          Confidential Payroll. <br />
-          Intelligent Payouts.
-        </h1>
-        <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <p className="max-w-xl text-lead text-muted-foreground">
-            Pay employees and contractors on BNB Chain without publishing what anyone earns. Every
-            payment amount is encrypted on-chain, so the public cannot read it.
+      <section className="relative isolate overflow-hidden">
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 -z-1 h-[46rem] bg-[radial-gradient(64rem_26rem_at_50%_68%,color-mix(in_oklab,var(--accent),transparent_66%),transparent_72%)]"
+        />
+        <span aria-hidden className="absolute inset-0 -z-1 ledger-lines opacity-70" />
+        <div className="container-page pt-8 pb-section text-center sm:pt-12">
+          <h1 className="animate-enter text-hero">
+            Confidential Payroll. <br />
+            <span className="text-accent-text">Intelligent Payouts.</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-3xl animate-enter text-lead text-muted-foreground [animation-delay:80ms]">
+            Pay employees and contractors on BNB Chain without publishing what anyone earns.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild variant="accent" size="lg">
-              <Link href="/sign-in">Connect wallet</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/how-it-works">How it works</Link>
+          <div className="mt-7 flex animate-enter flex-wrap justify-center gap-3 [animation-delay:150ms]">
+            <WalletConnectionButton />
+            <Button asChild variant="outline" size="lg" className="group">
+              <Link href="#product">
+                Explore the product
+                <ArrowRight aria-hidden className="rotate-90 group-hover:translate-y-0.5" />
+              </Link>
             </Button>
           </div>
-        </div>
-        <div className="mt-14 animate-enter [animation-delay:120ms] lg:mt-20">
-          <WorkspacePreview />
+          <p className="mx-auto mt-5 flex animate-enter flex-wrap justify-center gap-x-6 gap-y-1.5 text-sm text-muted-foreground [animation-delay:200ms]">
+            <span className="flex items-center gap-2">
+              <LockKeyhole aria-hidden className="size-4 text-success" /> Amounts are encrypted
+            </span>
+            <span className="flex items-center gap-2">
+              <Eye aria-hidden className="size-4 text-warning" /> Wallet addresses and timing stay
+              public
+            </span>
+          </p>
+          <div className="mt-10 animate-enter text-left [animation-delay:260ms] lg:mt-14">
+            <HeroStage />
+          </div>
         </div>
       </section>
 
-      <section className="border-y bg-subtle">
+      <section className="border-t bg-subtle">
         <div className="container-page py-section">
-          <div className="grid gap-6 lg:grid-cols-2 lg:gap-16">
-            <h2 className="text-title">
-              Pay a salary on a public blockchain and everyone can read it
-            </h2>
-            <p className="max-w-prose text-lead text-muted-foreground lg:pt-2">
-              Colleagues, competitors and strangers can all look up what a wallet received, for as
-              long as the chain exists. CONFPAY makes the same transfer with the amount encrypted.
-            </p>
-          </div>
-          <Reveal className="mt-12 lg:mt-16">
-            <LedgerComparison />
+          <SectionHeading
+            lead="On a public blockchain, everyone can read your salary."
+            title="Not here."
+          >
+            Follow one amount through an ordinary transfer and a confidential one.
+          </SectionHeading>
+          <Reveal className="mt-12 lg:mt-14">
+            <PrivacyLab />
           </Reveal>
         </div>
       </section>
 
-      <div className="container-page space-y-section py-section">
-        <Story title="Encrypted before it leaves the browser" preview={<TransactionDemo />}>
-          <p>
-            CONFPAY is built on the Zama Protocol, whose contracts add and subtract encrypted
-            numbers without decrypting them.
-          </p>
-          <p>The chain can check that a payment is valid. It never learns how much was paid.</p>
-        </Story>
-        <Story flip title="Payroll you can follow to the last payment" preview={<PayRunDemo />}>
-          <p>
-            Keep employees and contractors in one place, prepare a run or let a schedule prepare it,
-            and watch each payment until it has arrived.
-          </p>
-          <p>Nothing is sent until someone with the right role approves it.</p>
-        </Story>
-      </div>
+      <section id="product" className="container-page py-section">
+        <SectionHeading centred title="Have a look around">
+          Every screen, running on an invented company. Nothing to connect, nothing to break.
+        </SectionHeading>
+        <Reveal className="mt-12 lg:mt-14">
+          <ProductShowcase />
+        </Reveal>
+      </section>
 
-      <section data-theme="dark" className="bg-background text-foreground">
+      <section className="border-y bg-subtle">
         <div className="container-page py-section">
-          <Story
-            title="Say who to pay. Check the draft. Approve it yourself."
-            preview={<CopilotDemo />}
-          >
-            <p>
-              The AI Payout Copilot turns a sentence into a draft pay run, shows its working and
-              asks when something is unclear.
-            </p>
-            <p>
-              It cannot approve a payment, change a wallet address or hold a key. A person always
-              signs.
-            </p>
-          </Story>
+          <SectionHeading lead="From funding to payslip" title="in five steps" className="mb-14">
+            Pay runs are still being built. This is how one will go.
+          </SectionHeading>
+          <Steps />
         </div>
       </section>
 
-      <div className="container-page pt-section">
-        <Story flip title="Your pay, opened with your own wallet" preview={<PayslipDemo />}>
-          <p>
-            Employees and contractors get a portal of their own, with payments, payslips and
-            receipts.
-          </p>
-          <p>Amounts are decrypted in their browser. Colleagues cannot open them.</p>
-        </Story>
-      </div>
-
-      <section className="container-page pt-section">
-        <div className="grid gap-x-16 gap-y-10 border-t pt-12 lg:grid-cols-12">
-          <h2 className="text-title lg:col-span-5">What encryption does not hide</h2>
-          <div className="max-w-prose space-y-6 text-lead text-muted-foreground lg:col-span-7">
-            <p>
-              Wallet addresses, payment times and the token used are public on any blockchain, and
-              so is the amount you deposit to fund payroll.
-            </p>
-            <Button asChild variant="outline">
-              <Link href="/security">See exactly who can read what</Link>
-            </Button>
-          </div>
+      <section className="container-page py-section">
+        <SectionHeading lead="One payment system." title="Two very different places to stand.">
+          The payroll team gets a control room. Everyone else gets their own pay, and nothing more.
+        </SectionHeading>
+        <div className="mt-12 lg:mt-14">
+          <TwoSides />
         </div>
       </section>
 
-      <ClosingCall title="Try it on testnet">
-        CONFPAY is in development. You can sign in with a wallet and create an organisation today;
-        pay runs open as each part is finished.
+      <section
+        data-theme="dark"
+        className="relative isolate overflow-hidden bg-background text-foreground"
+      >
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-1 bg-[radial-gradient(50rem_24rem_at_90%_0%,var(--glow),transparent)]"
+        />
+        <div className="container-page py-section">
+          <CopilotLimits />
+        </div>
+      </section>
+
+      <section className="container-page py-section">
+        <SectionHeading lead="Encryption hides amounts." title="It does not hide everything.">
+          CONFPAY is built on the Zama Protocol, whose contracts work on encrypted numbers. Here is
+          what that covers, and what it leaves in the open.
+        </SectionHeading>
+        <div className="mt-12">
+          <VisibilitySplit />
+        </div>
+        <Button asChild variant="outline" className="mt-8">
+          <Link href="/security">Read about security and privacy</Link>
+        </Button>
+      </section>
+
+      <section className="border-t bg-subtle">
+        <div className="container-page grid gap-10 py-section lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+          <h2 className="text-title">Questions people ask first</h2>
+          <Faq />
+        </div>
+      </section>
+
+      <ClosingCall title="See it from the inside">
+        Sign in with a wallet and set up an organisation on testnet. It is free, and signing in
+        never moves funds.
       </ClosingCall>
     </>
   );

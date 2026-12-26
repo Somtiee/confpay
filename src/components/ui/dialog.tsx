@@ -8,10 +8,9 @@ import { Button } from "./button";
 
 export const Dialog = Primitive.Root;
 export const DialogTrigger = Primitive.Trigger;
-export const DialogClose = Primitive.Close;
 
 export const overlayStyles =
-  "fixed inset-0 z-50 bg-black/45 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in";
+  "fixed inset-0 z-50 bg-[#05070c]/60 backdrop-blur-[3px] data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in";
 
 /** Centred on larger screens, a sheet that rises from the thumb's edge on phones. */
 export function DialogContent({
@@ -36,7 +35,7 @@ export function DialogContent({
         >
           <Primitive.Title className="pr-10 text-heading">{title}</Primitive.Title>
           {description ? (
-            <Primitive.Description className="mt-2 text-sm text-muted-foreground">
+            <Primitive.Description className="mt-2 pr-8 text-sm text-muted-foreground">
               {description}
             </Primitive.Description>
           ) : null}

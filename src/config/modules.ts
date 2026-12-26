@@ -25,7 +25,7 @@ export type AppModule = {
   shortLabel?: string;
   summary: string;
   icon: LucideIcon;
-  /** Flip to "ready" when the module replaces its placeholder page. */
+  /** "planned" shows a working preview. Flip it once the module does its real job. */
   status: "planned" | "ready";
 };
 
@@ -70,7 +70,7 @@ export const employerModules = {
   payments: {
     href: "/app/employer/payments",
     label: "Confidential Payments",
-    summary: "Move funds into confidential tokens and pay amounts only the recipient can read.",
+    summary: "Move funds into confidential tokens and pay amounts the public cannot read.",
     icon: LockKeyhole,
     status: "planned",
   },
@@ -91,9 +91,9 @@ export const employerModules = {
   notifications: {
     href: "/app/employer/notifications",
     label: "Notifications",
-    summary: "Approvals, payments and invitations that need you.",
+    summary: "What needs you, and what has changed in your organisation.",
     icon: Bell,
-    status: "planned",
+    status: "ready",
   },
   settings: {
     href: "/app/employer/settings",
@@ -154,9 +154,9 @@ export const employeeModules = {
   notifications: {
     href: "/app/employee/notifications",
     label: "Notifications",
-    summary: "When a payment arrives, changes or needs something from you.",
+    summary: "What you still have to do before you can be paid.",
     icon: Bell,
-    status: "planned",
+    status: "ready",
   },
   settings: {
     href: "/app/employee/settings",
@@ -168,29 +168,44 @@ export const employeeModules = {
   },
 } satisfies Record<string, AppModule>;
 
-const {
-  notifications: employerNotifications,
-  settings: employerSettings,
-  account: employerAccount,
-  ...employerWork
-} = employerModules;
-const {
-  notifications: employeeNotifications,
-  settings: employeeSettings,
-  ...employeeWork
-} = employeeModules;
+type NavigationGroup = { title: string; modules: AppModule[] };
 
-/** Navigation in two groups: what someone comes for, then what supports it. */
-export const modulesByWorkspace = {
-  employer: {
-    main: Object.values(employerWork),
-    support: [employerNotifications, employerSettings, employerAccount],
-  },
-  employee: {
-    main: Object.values(employeeWork),
-    support: [employeeNotifications, employeeSettings],
-  },
-} satisfies Record<Workspace, { main: AppModule[]; support: AppModule[] }>;
+/** Navigation, grouped by what someone came to do. */
+export const navigation = {
+  employer: [
+    {
+      title: "Run payroll",
+      modules: [
+        employerModules.overview,
+        employerModules.workforce,
+        employerModules.payroll,
+        employerModules.schedules,
+        employerModules.copilot,
+      ],
+    },
+    {
+      title: "Follow the money",
+      modules: [employerModules.payments, employerModules.transactions, employerModules.reports],
+    },
+    {
+      title: "Manage",
+      modules: [employerModules.notifications, employerModules.settings, employerModules.account],
+    },
+  ],
+  employee: [
+    {
+      title: "Your pay",
+      modules: [
+        employeeModules.overview,
+        employeeModules.payments,
+        employeeModules.upcoming,
+        employeeModules.payslips,
+        employeeModules.receipts,
+      ],
+    },
+    { title: "You", modules: [employeeModules.notifications, employeeModules.settings] },
+  ],
+} satisfies Record<Workspace, NavigationGroup[]>;
 
 export const isActive = (pathname: string, { href }: AppModule) =>
   pathname === href || pathname.startsWith(`${href}/`);

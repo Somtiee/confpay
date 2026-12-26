@@ -1,9 +1,29 @@
-import { ArrowRight, Check, WalletCards } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CalendarClock,
+  Check,
+  FileSignature,
+  Landmark,
+  Network,
+  UserCheck,
+  UserRoundCheck,
+  Users,
+  WalletCards,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
-import { PageHeading } from "@/components/page-heading";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import type { ReactNode } from "react";
+import { AnimatedCard } from "@/components/motion/animated-card";
+import { ApprovalPanel } from "@/components/product/approval-panel";
+import { CopilotMark } from "@/components/product/copilot-mark";
+import { DashboardHeader } from "@/components/product/dashboard-header";
+import { FinancialMetricCard } from "@/components/product/financial-metric-card";
+import { Avatar } from "@/components/product/person";
+import { Button } from "@/components/ui/button";
+import { CardHeader } from "@/components/ui/card";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { employerModules } from "@/config/modules";
 import {
   managesOrganisation,
@@ -13,146 +33,334 @@ import {
 } from "@/features/access/roles";
 import { getActivity } from "@/features/activity/activity";
 import { ActivityList } from "@/features/activity/activity-list";
-import { getOrganisation } from "@/features/organisation/queries";
-import { PAY_FREQUENCIES } from "@/features/organisation/schema";
+import { getOpenPayments } from "@/features/payments/queries";
+import { getPayrollReadiness } from "@/features/payroll/readiness";
 import { getMembers, getOpenInvitations } from "@/features/people/queries";
+import { shortAddress } from "@/lib/address";
+import { formatDate } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: employerModules.overview.label };
 
+const { workforce, payroll, schedules, copilot, transactions } = employerModules;
+
 export default async function EmployerOverviewPage() {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, organisationName, role } = membership;
-  const [organisation, team, workforce, invitations, activity] = await Promise.all([
-    getOrganisation(organisationId),
-    getMembers(organisationId, "employer"),
-    getMembers(organisationId, "employee"),
-    getOpenInvitations(organisationId),
-    readsAuditLog(role) ? getActivity(organisationId, 5) : null,
-  ]);
-  const invitedToWork = invitations.some(
-    ({ role: invited }) => workspaceOf(invited) === "employee",
-  );
-  const count = (wanted: string) => workforce.filter((member) => member.role === wanted).length;
-  const frequency = PAY_FREQUENCIES.find(({ value }) => value === organisation.payFrequency)?.label;
+  const [{ organisation, payees, frequency }, team, invitations, open, activity] =
+    await Promise.all([
+      getPayrollReadiness(organisationId),
+      getMembers(organisationId, "employer"),
+      getOpenInvitations(organisationId),
+      getOpenPayments(organisationId),
+      readsAuditLog(role) ? getActivity(organisationId, 6) : null,
+    ]);
+  const manages = managesOrganisation(role);
+  const treasury = organisation.treasury?.verifiedAt ? organisation.treasury.address : null;
+  const contractors = payees.filter(({ kind }) => kind === "contractor").length;
+  const ready = payees.filter(({ hasWallet }) => hasWallet).length;
+  const invited = invitations.filter(({ role: as }) => workspaceOf(as) === "employee").length;
+  const pending = open.filter(({ status }) => status === "pending");
 
-  const figures: { label: string; value: number; note: string; href: Route }[] = [
-    {
-      label: "Employees",
-      value: count("employee"),
-      note: "On your payroll",
-      href: "/app/employer/workforce",
-    },
-    {
-      label: "Contractors",
-      value: count("contractor"),
-      note: "Paid per agreement",
-      href: "/app/employer/workforce",
-    },
-    {
-      label: "Ready to pay",
-      value: workforce.filter((member) => member.hasWallet).length,
-      note: "Have chosen a wallet",
-      href: "/app/employer/workforce",
-    },
-    {
-      label: "Payroll team",
-      value: team.length,
-      note: "Can open this workspace",
-      href: "/app/employer/settings/team",
-    },
-  ];
   const tasks: { label: string; done: boolean; href: Route }[] = [
     {
       label: "Choose how often you pay people",
-      done: organisation.payFrequency !== null,
+      done: frequency !== null,
       href: "/app/employer/settings",
     },
     {
       label: "Register your treasury wallet",
-      done: Boolean(organisation.treasury?.verifiedAt),
+      done: treasury !== null,
       href: "/app/employer/settings/payments",
     },
     {
       label: "Invite the people you pay",
-      done: workforce.length > 0 || invitedToWork,
-      href: "/app/employer/workforce",
+      done: payees.length + invited > 0,
+      href: workforce.href,
     },
   ];
-  const remaining = tasks.filter(({ done }) => !done);
+  const done = tasks.filter((task) => task.done).length;
 
   return (
-    <>
-      <PageHeading title={organisationName}>
-        {ROLE_DETAILS[role].label}
-        {frequency ? `. People are paid ${frequency.toLowerCase()}.` : ""}
-      </PageHeading>
+    <div className="space-y-4">
+      <DashboardHeader
+        name={organisationName}
+        facts={[
+          {
+            icon: Landmark,
+            label: "Treasury",
+            value: treasury ? `${shortAddress(treasury)}, registered` : "Not registered yet",
+            attention: treasury === null,
+          },
+          { icon: CalendarClock, label: "Pay cycle", value: frequency ?? "Not chosen yet" },
+          { icon: Network, label: "Network", value: "BNB Smart Chain testnet" },
+        ]}
+        actions={
+          <>
+            <Button asChild variant="outline" className="max-sm:flex-1">
+              <Link href={workforce.href}>
+                <Users aria-hidden /> Workforce
+              </Link>
+            </Button>
+            <Button asChild variant="accent" className="max-sm:flex-1">
+              <Link href={payroll.href}>
+                <WalletCards aria-hidden /> Draft a run
+              </Link>
+            </Button>
+          </>
+        }
+      >
+        You are signed in as {ROLE_DETAILS[role].label.toLowerCase()}
+      </DashboardHeader>
 
-      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border shadow-card lg:grid-cols-4">
-        {figures.map(({ label, value, note, href }) => (
-          <li key={label} className="bg-surface">
-            <Link href={href} className="block h-full p-5 transition-colors hover:bg-muted/50">
-              <span className="block text-sm text-muted-foreground">{label}</span>
-              <span className="mt-2 block font-display text-3xl font-semibold tabular-nums">
-                {value}
-              </span>
-              <span className="mt-1 block text-xs text-muted-foreground">{note}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <FinancialMetricCard
+          index={0}
+          icon={Users}
+          label="Workforce"
+          value={payees.length}
+          note={`${payees.length - contractors} employed, ${contractors} contracted`}
+          href={workforce.href}
+        />
+        <FinancialMetricCard
+          index={1}
+          icon={UserRoundCheck}
+          label="Ready to pay"
+          value={ready}
+          note={payees.length === 0 ? "Nobody to pay yet" : `of ${payees.length} chose a wallet`}
+          share={payees.length === 0 ? 0 : ready / payees.length}
+          href={workforce.href}
+        />
+        <FinancialMetricCard
+          index={2}
+          icon={UserCheck}
+          label="Approvals"
+          value={pending.length}
+          note={pending.length === 0 ? "Nothing is waiting" : "Waiting for a decision"}
+          attention={pending.length > 0}
+        />
+        <FinancialMetricCard
+          index={3}
+          icon={FileSignature}
+          label="Payroll team"
+          value={team.length}
+          note="Can open this workspace"
+          href="/app/employer/settings/team"
+        />
+      </div>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <Card>
-          <EmptyState icon={WalletCards} title="No pay runs yet">
-            <p>
-              Totals, trends and approvals will appear here once payroll opens. Until then you can
-              get your organisation ready.
+      {manages && done < tasks.length ? (
+        <AnimatedCard className="grid overflow-hidden md:grid-cols-[1fr_1.7fr]">
+          <div className="p-5 sm:p-7">
+            <h2 className="text-heading">Get ready to pay</h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {done} of {tasks.length} done. These can all be in place before pay runs open.
             </p>
-          </EmptyState>
-        </Card>
-        {managesOrganisation(role) && remaining.length > 0 ? (
-          <Card className="max-lg:order-first">
-            <h2 className="border-b px-5 py-4 text-sm font-medium">Get ready to pay</h2>
-            <ul className="divide-y text-sm">
-              {tasks.map(({ label, done, href }) => (
-                <li key={label}>
-                  {done ? (
-                    <p className="flex min-h-13 items-center gap-3 px-5 text-muted-foreground">
-                      <Check aria-hidden className="size-4 shrink-0 text-success" />
-                      {label}
-                      <span className="sr-only">, done</span>
-                    </p>
-                  ) : (
-                    <Link
-                      href={href}
-                      className="flex min-h-13 items-center gap-3 px-5 font-medium transition-colors hover:bg-muted/50"
-                    >
-                      <ArrowRight aria-hidden className="size-4 shrink-0 text-accent-text" />
-                      {label}
-                    </Link>
-                  )}
+            <ProgressBar label="Set-up" value={done} max={tasks.length} className="mt-5" />
+          </div>
+          <ul className="divide-y border-t text-sm md:border-t-0 md:border-l">
+            {tasks.map(({ label, done: finished, href }) => (
+              <li key={label}>
+                {finished ? (
+                  <p className="flex min-h-14 items-center gap-3 px-5 text-muted-foreground">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-success-soft text-success">
+                      <Check aria-hidden className="size-3.5" strokeWidth={2.5} />
+                    </span>
+                    {label}
+                    <span className="sr-only">, done</span>
+                  </p>
+                ) : (
+                  <Link
+                    href={href}
+                    className="group flex min-h-14 items-center gap-3 px-5 font-medium transition-colors hover:bg-muted/60"
+                  >
+                    <span className="size-6 rounded-full border border-dashed border-input" />
+                    <span className="flex-1">{label}</span>
+                    <ArrowRight
+                      aria-hidden
+                      className="size-4 text-accent-text transition-transform group-hover:translate-x-1"
+                    />
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </AnimatedCard>
+      ) : null}
+
+      <div className="grid gap-4 xl:grid-cols-[1.65fr_1fr]">
+        <AnimatedCard index={0} className="flex flex-col">
+          <CardHeader
+            title="Payroll activity"
+            hint="Cost of each cycle, employees and contractors"
+          />
+          <QuietChart>
+            <p className="font-semibold">Your first pay run starts this chart</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              No runs yet. Sending payroll is still being built.
+            </p>
+            <Button asChild variant="outline" size="sm" className="mt-4">
+              <Link href={employerModules.reports.href}>See it with sample data</Link>
+            </Button>
+          </QuietChart>
+        </AnimatedCard>
+        <AnimatedCard index={1} className="flex flex-col">
+          <CardHeader title="Upcoming pay runs" />
+          <div className="flex flex-1 flex-col items-start px-5 pt-3 pb-5">
+            <p className="font-display text-2xl font-semibold">
+              {frequency ?? "No pay cycle chosen"}
+            </p>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {frequency
+                ? "Your cycle is set. No run is scheduled, because schedules cannot be saved yet."
+                : "Choose how often people are paid to start planning."}
+            </p>
+            <div className="mt-auto w-full pt-6">
+              <Button asChild variant="outline" className="w-full">
+                <Link href={frequency ? schedules.href : "/app/employer/settings"}>
+                  <CalendarClock aria-hidden />
+                  {frequency ? "Plan your pay dates" : "Choose a pay cycle"}
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </AnimatedCard>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <AnimatedCard index={0}>
+          <CardHeader title="Pending approvals" />
+          <ApprovalPanel
+            approvals={pending.map((request) => ({
+              ...request,
+              detail: formatDate(request.createdAt),
+            }))}
+            empty={
+              <Quiet icon={<UserCheck aria-hidden className="size-4" />}>
+                Nothing to approve. Payments wait here until your approval policy is met.
+              </Quiet>
+            }
+          />
+        </AnimatedCard>
+        <AnimatedCard index={1}>
+          <CardHeader
+            title="Workforce"
+            hint={invited > 0 ? `${invited} invited and not here yet` : undefined}
+            action={<MoreLink href={workforce.href}>See all</MoreLink>}
+          />
+          {payees.length === 0 ? (
+            <Quiet icon={<Users aria-hidden className="size-4" />}>
+              Nobody has joined yet. People appear here once they accept an invitation.
+            </Quiet>
+          ) : (
+            <ul className="divide-y">
+              {payees.slice(0, 4).map(({ id, name, detail, hasWallet }) => (
+                <li key={id}>
+                  <Link
+                    href={`/app/employer/workforce/${id}` as Route}
+                    className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-muted/60"
+                  >
+                    <Avatar name={name} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{name}</span>
+                      <span className="block truncate font-mono text-xs text-muted-foreground">
+                        {detail}
+                      </span>
+                    </span>
+                    <StatusBadge tone={hasWallet ? "success" : "warning"}>
+                      {hasWallet ? "Ready" : "No wallet"}
+                    </StatusBadge>
+                  </Link>
                 </li>
               ))}
             </ul>
-          </Card>
-        ) : null}
+          )}
+        </AnimatedCard>
+        <div className="lg:col-span-2 xl:col-span-1">
+          <Link href={copilot.href} className="group block h-full rounded-lg">
+            <span
+              data-theme="dark"
+              className="relative flex h-full min-h-56 flex-col stage p-6 text-foreground transition-[transform,box-shadow] duration-300 ease-out-soft group-hover:-translate-y-1 group-hover:shadow-overlay"
+            >
+              <CopilotMark working />
+              <span className="mt-auto block pt-8 font-display text-heading font-semibold">
+                Tell the copilot who to pay
+              </span>
+              <span className="mt-1.5 flex items-end justify-between gap-4 text-sm text-muted-foreground">
+                It drafts and compares. You approve and sign.
+                <ArrowUpRight
+                  aria-hidden
+                  className="size-5 shrink-0 text-accent-text transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                />
+              </span>
+            </span>
+          </Link>
+        </div>
       </div>
 
-      {activity && activity.length > 0 ? (
-        <Card className="mt-6">
-          <div className="flex items-center justify-between border-b py-2 pr-2 pl-5">
-            <h2 className="text-sm font-medium">Recent changes</h2>
-            <Link
-              href="/app/employer/settings/activity"
-              className="flex h-10 items-center rounded-sm px-3 text-sm text-muted-foreground hover:text-foreground"
-            >
-              See all
-            </Link>
-          </div>
-          <ActivityList entries={activity} />
-        </Card>
-      ) : null}
-    </>
+      <div className="grid gap-4 xl:grid-cols-[1fr_1.65fr]">
+        <AnimatedCard index={0}>
+          <CardHeader
+            title="Recent transactions"
+            action={<MoreLink href={transactions.href}>Open</MoreLink>}
+          />
+          <Quiet icon={<WalletCards aria-hidden className="size-4" />}>
+            Nothing has been paid. Each payment will show its status and a link to the block
+            explorer.
+          </Quiet>
+        </AnimatedCard>
+        {activity ? (
+          <AnimatedCard index={1}>
+            <CardHeader
+              title="Recent changes"
+              action={<MoreLink href="/app/employer/settings/activity">See all</MoreLink>}
+            />
+            {activity.length > 0 ? (
+              <ActivityList entries={activity} />
+            ) : (
+              <Quiet icon={<Check aria-hidden className="size-4" />}>No changes yet.</Quiet>
+            )}
+          </AnimatedCard>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function MoreLink({ href, children }: { href: Route; children: string }) {
+  return (
+    <Link
+      href={href}
+      className="-mr-3 flex h-10 items-center rounded-sm px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    >
+      {children}
+    </Link>
+  );
+}
+
+function Quiet({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <p className="flex items-start gap-3 px-5 pt-3 pb-6 text-sm text-muted-foreground">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted">
+        {icon}
+      </span>
+      <span className="pt-1">{children}</span>
+    </p>
+  );
+}
+
+/** An empty plot: axes with nothing on them, never columns that could be taken for figures. */
+function QuietChart({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative m-5 mt-3 flex min-h-56 flex-1 items-center justify-center overflow-hidden rounded-md">
+      <div aria-hidden className="absolute inset-0 flex flex-col justify-between py-2">
+        {[0, 1, 2, 3, 4].map((line) => (
+          <span key={line} className="border-t border-dashed" />
+        ))}
+      </div>
+      <div className="relative flex flex-col items-center rounded-lg bg-surface/92 px-6 py-5 text-center">
+        {children}
+      </div>
+    </div>
   );
 }

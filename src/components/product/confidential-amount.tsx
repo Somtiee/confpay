@@ -1,6 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useId, useRef } from "react";
+import { decipher } from "@/components/motion/decipher";
+import { settle } from "@/components/motion/transitions";
+import { cipherText } from "@/lib/cipher";
 import { formatTokenAmount } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
 
@@ -38,38 +42,86 @@ export function ConfidentialAmount({
         className,
       )}
     >
-      {value.status === "revealed" ? (
-        <span>
-          {formatTokenAmount(value.amount, decimals)}{" "}
-          <span className="text-[0.8em] text-muted-foreground">{symbol}</span>
-        </span>
-      ) : (
-        <>
-          <span className="sr-only">{LABELS[value.status]}</span>
-          {/* Fixed width: a bar as long as the number would leak its size. */}
-          <span aria-hidden className="invisible">
-            00,000.00 <span className="text-[0.8em]">{symbol}</span>
-          </span>
-        </>
-      )}
-      <AnimatePresence initial={false}>
-        {value.status !== "revealed" && (
-          <motion.span
-            key="seal"
-            aria-hidden
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            exit={{ scaleX: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className={cn(
-              "absolute inset-x-0 inset-y-[0.12em] origin-right rounded-xs bg-sealed",
-              value.status === "decrypting" &&
-                "animate-shimmer bg-[linear-gradient(90deg,transparent_35%,var(--accent)_50%,transparent_65%)] bg-[length:200%_100%]",
-              value.status === "denied" && "opacity-40",
-            )}
+      {/* Nothing plays on first sight; opening or sealing an amount is what animates. */}
+      <AnimatePresence initial={false} mode="popLayout">
+        {value.status === "revealed" ? (
+          <Revealed
+            key="revealed"
+            text={formatTokenAmount(value.amount, decimals)}
+            symbol={symbol}
           />
+        ) : (
+          <motion.span
+            key="sealed"
+            initial={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }}
+            animate={{ opacity: 1, clipPath: "inset(0 0 0 0%)" }}
+            exit={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }}
+            transition={settle}
+            className="relative inline-block"
+          >
+            <span className="sr-only">{LABELS[value.status]}</span>
+            {/* Fixed width: a chip as long as the number would leak its size. */}
+            <span aria-hidden className="invisible">
+              00,000.00 <span className="text-[0.8em]">{symbol}</span>
+            </span>
+            <Ciphertext
+              working={value.status === "decrypting"}
+              className={value.status === "denied" ? "opacity-45" : undefined}
+            />
+          </motion.span>
         )}
       </AnimatePresence>
+    </span>
+  );
+}
+
+function Revealed({ text, symbol }: { text: string; symbol: string }) {
+  const digits = useRef<HTMLSpanElement>(null);
+  const stop = useRef<() => void>(undefined);
+  useEffect(() => () => stop.current?.(), []);
+
+  return (
+    <motion.span
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      onAnimationStart={(animation) => {
+        const entering = typeof animation === "object" && "opacity" in animation;
+        if (entering && animation.opacity === 1 && digits.current) {
+          stop.current = decipher(digits.current, text);
+        }
+      }}
+    >
+      <span ref={digits}>{text}</span>{" "}
+      <span className="text-[0.8em] text-muted-foreground">{symbol}</span>
+    </motion.span>
+  );
+}
+
+/** The chip over an encrypted amount, printed with made-up ciphertext. Fills its parent. */
+export function Ciphertext({
+  working = false,
+  className,
+}: {
+  working?: boolean;
+  className?: string;
+}) {
+  const id = useId();
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "absolute inset-x-0 inset-y-[0.06em] flex items-center overflow-hidden rounded-xs bg-sealed px-[0.45em] font-mono text-sealed-ink",
+        className,
+      )}
+    >
+      <span className="min-w-0 overflow-hidden [mask-image:linear-gradient(90deg,black_70%,transparent)] text-[0.68em] leading-none font-normal tracking-[0.08em]">
+        {cipherText(id, 24)}
+      </span>
+      {working ? (
+        <span className="absolute inset-0 animate-shimmer bg-[linear-gradient(90deg,transparent_30%,var(--accent)_50%,transparent_70%)] bg-[length:200%_100%] opacity-70" />
+      ) : null}
     </span>
   );
 }

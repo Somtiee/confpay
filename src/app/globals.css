@@ -22,43 +22,50 @@
 :root,
 [data-theme] {
   /* Surfaces, from the page upwards. Dark mode gets lighter with elevation instead of shadowed. */
-  --background: light-dark(#fafaf8, #0b0c0f);
-  --subtle: light-dark(#f2f2ee, #101216);
-  --surface: light-dark(#ffffff, #14161b);
-  --muted: light-dark(#f2f2ef, #1d2027);
-  --raised: light-dark(#ffffff, #23272f);
+  --background: light-dark(#f7f8fa, #08090c);
+  --subtle: light-dark(#eef0f4, #0c0e12);
+  --surface: light-dark(#ffffff, #101318);
+  /* The top of a panel, which catches the light. */
+  --surface-lit: light-dark(#ffffff, #171b22);
+  --muted: light-dark(#eff1f5, #1a1e26);
+  --raised: light-dark(#ffffff, #1b2029);
+  --edge: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.07));
 
-  --foreground: light-dark(#17191e, #f5f6f8);
-  --muted-foreground: light-dark(#5b606a, #9ba4b4);
-  --border: light-dark(#e5e5e0, #272b33);
+  --foreground: light-dark(#10131a, #f4f6fa);
+  --muted-foreground: light-dark(#575e6c, #98a2b5);
+  --border: light-dark(#e1e4ea, #232833);
   /* At least 3:1 against surfaces, as the outline of a control must be. */
-  --input: light-dark(#878c95, #6b7382);
+  --input: light-dark(#838a97, #687185);
 
-  --primary: light-dark(#17191e, #f5f6f8);
-  --primary-foreground: light-dark(#ffffff, #0b0c0f);
+  --primary: light-dark(#10131a, #f4f6fa);
+  --primary-foreground: light-dark(#ffffff, #08090c);
 
-  --accent: light-dark(#1f5eff, #2f68ff);
+  --accent: light-dark(#1858f5, #2f68ff);
+  --accent-lit: light-dark(#3a74ff, #5488ff);
   --accent-foreground: #ffffff;
-  --accent-text: light-dark(#1a50dd, #8fb0ff);
-  --accent-soft: light-dark(#eaf0ff, #18233f);
-  --ring: light-dark(#1f5eff, #7da2ff);
+  --accent-text: light-dark(#164bd6, #8db0ff);
+  --accent-soft: light-dark(#e8efff, #142042);
+  --ring: light-dark(#1858f5, #7da2ff);
+  /* Light thrown by whatever is live: a payment in flight, the page's one stage. */
+  --glow: light-dark(rgb(24 88 245 / 0.13), rgb(47 104 255 / 0.26));
 
-  --success: light-dark(#14704a, #67cf9d);
-  --success-soft: light-dark(#e5f4ec, #14291f);
-  --warning: light-dark(#8a5200, #edb45c);
-  --warning-soft: light-dark(#fcf1dd, #2e2412);
+  --success: light-dark(#0f6d47, #62d09b);
+  --success-soft: light-dark(#e2f5ea, #10291f);
+  --warning: light-dark(#865000, #edb45c);
+  --warning-soft: light-dark(#fdf1da, #2c2210);
   --danger: light-dark(#b3261e, #ff9c93);
-  --danger-soft: light-dark(#fdebe9, #341b1a);
+  --danger-soft: light-dark(#fdebe9, #331a1a);
 
-  /* The bar that covers an encrypted amount. */
-  --sealed: light-dark(#17191e, #c9cfda);
+  /* An encrypted amount: the chip, and the ciphertext printed on it. */
+  --sealed: light-dark(#e4eafb, #18213b);
+  --sealed-ink: light-dark(#46619f, #7d97d8);
 
   /* Categorical order, checked for colour-blind separation on both surfaces. */
   --chart-1: light-dark(#1f5eff, #4d82ff);
   --chart-2: light-dark(#0f9d8a, #1fa593);
   --chart-3: light-dark(#b45309, #c97a1e);
 
-  --shadow-tint: light-dark(rgb(23 25 30 / 0.07), rgb(0 0 0 / 0.4));
+  --shadow-tint: light-dark(rgb(16 24 48 / 0.07), rgb(0 0 0 / 0.45));
 }
 
 /* dark: is only for swapping assets. Colours come from the tokens above. */
@@ -81,6 +88,8 @@
   --color-background: var(--background);
   --color-subtle: var(--subtle);
   --color-surface: var(--surface);
+  --color-surface-lit: var(--surface-lit);
+  --color-edge: var(--edge);
   --color-muted: var(--muted);
   --color-raised: var(--raised);
   --color-foreground: var(--foreground);
@@ -90,6 +99,8 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
+  --color-accent-lit: var(--accent-lit);
+  --color-glow: var(--glow);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
@@ -101,17 +112,21 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-sealed: var(--sealed);
+  --color-sealed-ink: var(--sealed-ink);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
 
   /* Type scale. Display sizes are fluid, so headings need no breakpoints. */
-  --text-hero: clamp(2.625rem, 1.55rem + 4.6vw, 5.25rem);
-  --text-hero--line-height: 0.98;
-  --text-hero--letter-spacing: -0.035em;
+  --text-hero: clamp(2.75rem, 1.5rem + 4.8vw, 5.5rem);
+  --text-hero--line-height: 0.96;
+  --text-hero--letter-spacing: -0.04em;
   --text-title: clamp(2rem, 1.5rem + 2.1vw, 3.25rem);
   --text-title--line-height: 1.05;
   --text-title--letter-spacing: -0.028em;
+  --text-page: clamp(1.625rem, 1.45rem + 0.8vw, 2.125rem);
+  --text-page--line-height: 1.12;
+  --text-page--letter-spacing: -0.022em;
   --text-heading: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
   --text-heading--line-height: 1.2;
   --text-heading--letter-spacing: -0.015em;
@@ -119,18 +134,25 @@
   --text-lead--line-height: 1.5;
 
   /* Section rhythm. Everything smaller uses Tailwind's 4px steps. */
-  --spacing-section: clamp(4.5rem, 3rem + 6vw, 9rem);
+  --spacing-section: clamp(4rem, 2.75rem + 4vw, 7rem);
   --spacing-gutter: clamp(1rem, 0.5rem + 2.2vw, 2.5rem);
 
-  --radius-xs: 3px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
 
-  --shadow-card: 0 1px 2px var(--shadow-tint);
-  --shadow-raised: 0 2px 4px var(--shadow-tint), 0 12px 28px -8px var(--shadow-tint);
-  --shadow-overlay: 0 4px 8px var(--shadow-tint), 0 32px 64px -16px var(--shadow-tint);
+  --shadow-card: inset 0 1px 0 var(--edge), 0 1px 2px var(--shadow-tint);
+  --shadow-raised:
+    inset 0 1px 0 var(--edge), 0 2px 4px var(--shadow-tint), 0 14px 30px -10px var(--shadow-tint);
+  --shadow-overlay:
+    inset 0 1px 0 var(--edge), 0 6px 12px -4px var(--shadow-tint),
+    0 40px 80px -24px var(--shadow-tint);
+  /* Under the one lit action on a screen. */
+  --shadow-accent:
+    inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px var(--shadow-tint),
+    0 10px 24px -10px var(--accent);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -143,7 +165,16 @@
   --animate-pop-out: pop-out 0.1s ease-in forwards;
   --animate-drawer-in: drawer-in 0.34s var(--ease-out-soft);
   --animate-drawer-out: drawer-out 0.2s ease-in forwards;
+  --animate-panel-in: panel-in 0.36s var(--ease-out-soft);
+  --animate-panel-out: panel-out 0.2s ease-in forwards;
+  --animate-tray-in: tray-in 0.36s var(--ease-out-soft);
+  --animate-tray-out: tray-out 0.2s ease-in forwards;
+  --animate-unfold: unfold 0.32s var(--ease-out-soft);
+  --animate-fold: fold 0.2s ease-in;
   --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-travel: travel 1.5s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
+  --animate-caret: caret 1s steps(2) infinite;
 }
 
 @keyframes enter {
@@ -196,6 +227,44 @@
     transform: translateX(-100%);
   }
 }
+@keyframes panel-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes panel-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes tray-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes tray-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes unfold {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes fold {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
 @keyframes shimmer {
   from {
     background-position: 200% 0;
@@ -203,6 +272,41 @@
   to {
     background-position: -200% 0;
   }
+}
+
+/* A packet crossing a wire. The wire is a size container, so the distance is the wire's own. */
+@keyframes travel {
+  from {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--travel-x, 100cqw), var(--travel-y, 0));
+    opacity: 0;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes caret {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Elements that keep their identity between two pages glide from one place to the other. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.morph) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -245,6 +349,11 @@
       transition-duration: 1ms !important;
       scroll-behavior: auto !important;
     }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
   }
 }
 
@@ -254,4 +363,39 @@
   max-width: calc(76rem + 2 * var(--spacing-gutter));
   margin-inline: auto;
   padding-inline: var(--spacing-gutter);
+}
+
+/* The standard sheet: lit from above, with an edge that catches the light in dark mode. */
+@utility panel {
+  background: linear-gradient(180deg, var(--surface-lit), var(--surface) 9rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* The stage: a sheet with light rising behind it. For the one thing a screen is about. */
+@utility stage {
+  background:
+    radial-gradient(38rem 16rem at 85% -20%, var(--glow), transparent 70%),
+    linear-gradient(180deg, var(--surface-lit), var(--surface) 12rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+/* Ruled like a ledger, and faded out before it meets anything. */
+@utility ledger-lines {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px);
+  background-size: 100% 3.5rem;
+  mask-image: radial-gradient(60% 70% at 50% 60%, black, transparent);
+}
+
+/* Marks a frame that holds invented data. Kept off everything real. */
+@utility sample-edge {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--input) 55%, transparent);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
 }

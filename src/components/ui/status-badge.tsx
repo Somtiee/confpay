@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const statusVariants = cva(
-  "inline-flex h-6 items-center gap-1.5 rounded-sm px-2 text-xs font-medium whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0",
+  "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0",
   {
     variants: {
       tone: {
@@ -32,20 +32,23 @@ const ICONS: Record<Tone, LucideIcon> = {
 /** State is always an icon and a word as well as a colour. */
 export function StatusBadge({
   tone = "neutral",
+  icon,
   children,
   className,
 }: {
   tone?: Tone;
+  /** When another icon says it better than the tone's own. */
+  icon?: LucideIcon;
   children: ReactNode;
   className?: string;
 }) {
-  const Icon = ICONS[tone];
+  const Icon = icon ?? ICONS[tone];
   return (
     <span className={cn(statusVariants({ tone }), className)}>
       <Icon
         aria-hidden
         strokeWidth={2.5}
-        className={tone === "progress" ? "motion-safe:animate-spin" : undefined}
+        className={tone === "progress" && !icon ? "motion-safe:animate-spin" : undefined}
       />
       {children}
     </span>

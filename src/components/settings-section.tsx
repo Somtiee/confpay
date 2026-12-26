@@ -17,7 +17,7 @@ export function SettingsSection({
         <h2 className="text-heading">{title}</h2>
         <div className="mt-2 text-sm text-muted-foreground">{description}</div>
       </div>
-      <Card className="p-5">{children}</Card>
+      <Card className="p-5 sm:p-6">{children}</Card>
     </section>
   );
 }

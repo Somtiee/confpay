@@ -161,6 +161,12 @@ export type Database = {
         created_at: string;
         expires_at: string;
       }>;
+      payment_decisions: ReadOnly<{
+        request_id: string;
+        user_id: string;
+        approved: boolean;
+        decided_at: string;
+      }>;
       invitations: {
         Row: {
           id: string;

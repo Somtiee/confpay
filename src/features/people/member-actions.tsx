@@ -35,7 +35,7 @@ export function MemberActions({
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`Manage ${name}`}>
+        <Button variant="outline" size="sm" aria-label={`Manage ${name}`}>
           Manage
         </Button>
       </DialogTrigger>

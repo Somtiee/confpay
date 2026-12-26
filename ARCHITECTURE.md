@@ -42,23 +42,9 @@ imported into the browser bundle.
 
 ## Design system
 
-Tokens live in `src/app/globals.css`; components never use raw colours or fonts.
-
-- **Themes.** Each token has a light and a dark value, chosen separately. The device decides until
-  someone picks a theme, which sets `data-theme` on `<html>` before first paint. The same attribute
-  on any element gives that part of the page a theme of its own.
-- **Logo.** `Logo` shows the black or white file from `public/brand` to suit the theme around it. The
-  files are supplied, never redrawn.
-- **Colour.** Charcoal on warm white, white on obsidian, one blue. Blue marks the main action, the
-  current place and progress. Green, amber and red mean paid, needs attention and failed, always with
-  an icon and a word. Chart colours were checked for colour-blind separation on both surfaces.
-- **Sealed amounts.** `ConfidentialAmount` covers an encrypted value with a bar of fixed width, so the
-  bar does not hint at the size of the number. Every on-chain amount is shown with it.
-- **Motion.** CSS for anything on the first screen, Motion for shared indicators, scroll entrances and
-  toasts. Both respect the reduced motion setting.
-- **Small screens.** `DataTable` becomes a list when its container is narrow. Workspaces have a bottom
-  bar and a drawer in place of the sidebar. Dialogs rise from the bottom edge.
-- **Previews.** Public pages use the real product components with invented data, and say so.
+Tokens live in `src/app/globals.css`; components never use raw colours or fonts. The full guide is in
+[docs/DESIGN.md](./docs/DESIGN.md): the idea behind it, themes, motion, the component map and the rules
+for sample data.
 
 ## Privacy model
 

@@ -3,6 +3,7 @@
 import { ChevronsUpDown, Plus } from "lucide-react";
 import Link from "next/link";
 import { useTransition } from "react";
+import { Avatar } from "@/components/product/person";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,13 +35,19 @@ export function WorkspaceSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={pending}
-        aria-label={`${current.organisationName}. Switch workspace`}
         className={cn(
-          "flex h-11 min-w-0 items-center gap-2 rounded-sm px-3 text-left text-sm transition-colors hover:bg-muted disabled:opacity-55",
+          "flex h-12 min-w-0 items-center gap-2.5 rounded-md px-2.5 text-left text-sm transition-colors hover:bg-muted disabled:opacity-55",
           className,
         )}
       >
-        <span className="min-w-0 flex-1 truncate font-medium">{current.organisationName}</span>
+        <Avatar name={current.organisationName} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold">{current.organisationName}</span>
+          <span className="block truncate text-xs text-muted-foreground">
+            {ROLE_DETAILS[current.role].label}
+          </span>
+        </span>
+        <span className="sr-only">, switch workspace</span>
         <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="max-w-72">

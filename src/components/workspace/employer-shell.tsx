@@ -1,7 +1,10 @@
+import { Bell } from "lucide-react";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { WalletProviders } from "@/blockchain/wallet-providers";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { ToastProvider } from "@/components/ui/toast";
 import { employerModules } from "@/config/modules";
 import { WalletWatcher } from "@/features/auth/wallet-watcher";
@@ -9,12 +12,15 @@ import { getOwnWallets } from "@/features/wallets/queries";
 import type { Membership } from "@/features/access/access";
 import type { Session } from "@/server/auth/session";
 import { AccountWallet } from "./account-wallet";
-import { BottomNav } from "./bottom-nav";
-import { Sidebar } from "./sidebar";
+import { CurrentPage } from "./current-page";
+import { MobileNavigation } from "./mobile-navigation";
+import { ResponsiveSidebar } from "./responsive-sidebar";
 import { SIDEBAR_COOKIE } from "./sidebar-cookie";
 import { SignOutButton } from "./sign-out-button";
 import { SkipLink } from "./skip-link";
 import { WorkspaceSwitcher } from "./workspace-switcher";
+
+const { notifications } = employerModules;
 
 /** Operations: every tool in a sidebar, a wide canvas and the wallet you signed in with at hand. */
 export async function EmployerShell({
@@ -36,16 +42,22 @@ export async function EmployerShell({
       <ToastProvider>
         <SkipLink />
         <div className="flex min-h-dvh">
-          <Sidebar
+          <ResponsiveSidebar
             workspace="employer"
             switcher={<WorkspaceSwitcher {...switcher} className="w-full" />}
             defaultCollapsed={sidebar === "collapsed"}
             footer={footer}
           />
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-surface px-4 sm:px-6">
+            <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
               <WorkspaceSwitcher {...switcher} className="-ml-3 lg:hidden" />
+              <CurrentPage />
               <div className="ml-auto flex shrink-0 items-center gap-1">
+                <Button variant="ghost" size="icon" asChild className="hidden sm:inline-flex">
+                  <Link href={notifications.href} aria-label={notifications.label}>
+                    <Bell aria-hidden />
+                  </Link>
+                </Button>
                 <ThemeToggle />
                 <AccountWallet address={session.wallet} href={employerModules.account.href} />
               </div>
@@ -53,13 +65,13 @@ export async function EmployerShell({
             <WalletWatcher ownWallets={wallets.map(({ address }) => address)} />
             <main
               id="content"
-              className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-28 sm:px-6 lg:pb-12"
+              className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:px-8 lg:pb-14"
             >
               {children}
             </main>
           </div>
         </div>
-        <BottomNav workspace="employer" footer={footer} />
+        <MobileNavigation workspace="employer" footer={footer} />
       </ToastProvider>
     </WalletProviders>
   );

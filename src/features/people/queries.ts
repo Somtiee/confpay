@@ -11,6 +11,7 @@ export type Member = {
   email: string | null;
   role: MemberRole;
   hasWallet: boolean;
+  joinedAt: string;
 };
 
 export type Invitation = { id: string; wallet: string; role: MemberRole; expiresAt: string };
@@ -20,7 +21,7 @@ export async function getMembers(organisationId: string, workspace: Workspace): 
   const supabase = await requireSupabase();
   const roles = await supabase
     .from("member_roles")
-    .select("user_id, role, profiles(full_name, email)")
+    .select("user_id, role, granted_at, profiles(full_name, email)")
     .eq("organisation_id", organisationId)
     .eq("workspace", workspace)
     .order("granted_at");
@@ -40,13 +41,14 @@ export async function getMembers(organisationId: string, workspace: Workspace): 
   const joinedWith = new Map(joined.data!.map((row) => [row.user_id, row.wallet_address]));
   const withWallet = new Set(wallets.data!.map((row) => row.user_id));
 
-  return roles.data.map(({ user_id, role, profiles }) => ({
+  return roles.data.map(({ user_id, role, granted_at, profiles }) => ({
     userId: user_id,
     name: profiles.full_name,
     wallet: joinedWith.get(user_id) ?? null,
     email: profiles.email,
     role,
     hasWallet: withWallet.has(user_id),
+    joinedAt: granted_at,
   }));
 }
 

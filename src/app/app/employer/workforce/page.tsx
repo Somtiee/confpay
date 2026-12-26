@@ -1,19 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import { PageHeading } from "@/components/page-heading";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { employerModules } from "@/config/modules";
 import { assignableRoles, workspaceOf } from "@/features/access/roles";
 import { InvitationList } from "@/features/people/invitation-list";
 import { InviteDialog } from "@/features/people/invite-dialog";
-import { MemberList } from "@/features/people/member-list";
-import { getMembers, getOpenInvitations } from "@/features/people/queries";
+import { MemberActions } from "@/features/people/member-actions";
+import { getMembers, getOpenInvitations, memberName } from "@/features/people/queries";
+import { WorkforceDirectory } from "@/features/people/workforce-directory";
+import { shortAddress } from "@/lib/address";
 import { requireWorkspace } from "@/server/auth/session";
 
-export const metadata: Metadata = { title: employerModules.workforce.label };
+const { workforce } = employerModules;
+
+export const metadata: Metadata = { title: workforce.label };
 
 export default async function WorkforcePage() {
-  const { session, membership } = await requireWorkspace("employer");
+  const { membership } = await requireWorkspace("employer");
   const { organisationId, organisationName, role } = membership;
   const [members, open] = await Promise.all([
     getMembers(organisationId, "employee"),
@@ -33,26 +37,48 @@ export default async function WorkforcePage() {
 
   return (
     <>
-      <PageHeading title={employerModules.workforce.label} action={empty ? null : invite}>
+      <PageHeading title={workforce.label} action={empty ? null : invite}>
         The employees and contractors you pay.
       </PageHeading>
       <Card>
         {empty ? (
-          <EmptyState icon={employerModules.workforce.icon} title="Nobody here yet" action={invite}>
+          <EmptyState icon={workforce.icon} title="Nobody here yet" action={invite}>
             <p>Invite people by wallet address. They appear once that wallet has accepted.</p>
           </EmptyState>
         ) : (
-          <MemberList
-            members={members}
-            workspace="employee"
-            organisationId={organisationId}
-            viewer={{ userId: session.userId, role }}
+          <WorkforceDirectory
+            entries={members.map((member) => {
+              const name = memberName(member);
+              return {
+                id: member.userId,
+                name,
+                detail: member.wallet ? shortAddress(member.wallet) : "Joined before wallets",
+                kind: member.role === "contractor" ? "contractor" : "employee",
+                wallet: member.wallet,
+                email: member.email,
+                ready: member.hasWallet,
+                href: `${workforce.href}/${member.userId}` as Route,
+                actions: grantable.includes(member.role) ? (
+                  <MemberActions
+                    member={member}
+                    name={name}
+                    organisationId={organisationId}
+                    workspace="employee"
+                    choices={grantable}
+                  />
+                ) : null,
+              };
+            })}
           />
         )}
       </Card>
       {invitations.length > 0 ? (
-        <Card className="mt-6">
-          <h2 className="border-b px-5 py-3.5 text-sm font-medium">Waiting for an answer</h2>
+        <Card className="mt-4">
+          <CardHeader
+            title="Waiting for an answer"
+            hint="Only the invited wallet can accept"
+            className="border-b pb-3"
+          />
           <InvitationList invitations={invitations} revocable={grantable} />
         </Card>
       ) : null}

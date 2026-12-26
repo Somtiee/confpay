@@ -1,8 +1,11 @@
+import { KeyRound, MonitorSmartphone, PenLine, SearchCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { ClosingCall } from "@/components/marketing/closing-call";
 import { PageIntro } from "@/components/marketing/page-intro";
+import { PrivacyLab } from "@/components/marketing/privacy-lab";
+import { SectionHeading } from "@/components/marketing/section-heading";
 import { VisibilityTable } from "@/components/marketing/visibility-table";
-import { Reveal } from "@/components/motion/reveal";
+import { AnimatedCard } from "@/components/motion/animated-card";
 
 export const metadata: Metadata = {
   title: "Security and privacy",
@@ -11,18 +14,22 @@ export const metadata: Metadata = {
 
 const commitments = [
   {
+    icon: KeyRound,
     title: "Your keys stay yours",
     body: "CONFPAY never asks for a private key or recovery phrase. You sign in, authorise payments and open amounts with your own wallet.",
   },
   {
+    icon: MonitorSmartphone,
     title: "Amounts are opened in your browser",
     body: "On-chain amounts are decrypted on the device of someone allowed to read them. The result is not sent to our server.",
   },
   {
+    icon: PenLine,
     title: "The copilot drafts, a person signs",
     body: "It can suggest people and amounts. It cannot supply a wallet address, approve a run, sign or start a payment.",
   },
   {
+    icon: SearchCheck,
     title: "Arrived means checked",
     body: "A confidential transfer without enough funds succeeds on-chain but moves nothing. CONFPAY is designed to check the amount before it marks a payment as paid.",
   },
@@ -55,31 +62,48 @@ export default function SecurityPage() {
         them. That hides amounts. It does not hide that a payment took place.
       </PageIntro>
 
-      <section className="container-page pb-section" aria-label="Who can read what">
-        <VisibilityTable />
+      <section className="container-page pb-section" aria-label="Try it with an amount">
+        <PrivacyLab />
       </section>
 
       <section className="border-y bg-subtle">
         <div className="container-page py-section">
-          <h2 className="max-w-2xl text-title">How CONFPAY is built to protect pay</h2>
-          <dl className="mt-12 grid gap-x-16 gap-y-10 md:grid-cols-2">
-            {commitments.map(({ title, body }, index) => (
-              <Reveal key={title} delay={(index % 2) * 0.08}>
-                <dt className="font-display text-heading font-semibold">{title}</dt>
-                <dd className="mt-2 max-w-prose text-muted-foreground">{body}</dd>
-              </Reveal>
-            ))}
-          </dl>
+          <SectionHeading lead="Who can read what," title="line by line" className="mb-12" />
+          <VisibilityTable />
         </div>
       </section>
 
-      <section className="container-page pt-section">
-        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
+      <section className="container-page py-section">
+        <SectionHeading lead="How CONFPAY is built" title="to protect pay" />
+        <dl className="mt-12 grid gap-4 md:grid-cols-2">
+          {commitments.map(({ title, body, icon: Icon }, index) => (
+            <AnimatedCard key={title} index={index % 2} className="p-6 sm:p-8">
+              <dt>
+                <span className="flex size-11 items-center justify-center rounded-md bg-accent-soft text-accent-text">
+                  <Icon aria-hidden className="size-5" />
+                </span>
+                <span className="mt-6 block font-display text-heading font-semibold">{title}</span>
+              </dt>
+              <dd className="mt-2 max-w-prose text-muted-foreground">{body}</dd>
+            </AnimatedCard>
+          ))}
+        </dl>
+      </section>
+
+      <section
+        data-theme="dark"
+        className="relative isolate overflow-hidden bg-background text-foreground"
+      >
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-1 bg-[radial-gradient(46rem_22rem_at_8%_0%,var(--glow),transparent)]"
+        />
+        <div className="container-page grid gap-x-20 gap-y-10 py-section lg:grid-cols-12">
           <h2 className="text-title lg:col-span-5">What to know before you rely on it</h2>
           <dl className="divide-y border-y lg:col-span-7">
             {limits.map(({ title, body }) => (
               <div key={title} className="py-6">
-                <dt className="font-medium">{title}</dt>
+                <dt className="font-semibold">{title}</dt>
                 <dd className="mt-1.5 max-w-prose text-muted-foreground">{body}</dd>
               </div>
             ))}

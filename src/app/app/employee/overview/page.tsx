@@ -1,97 +1,147 @@
-import { ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BellRing, ShieldCheck, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeading } from "@/components/page-heading";
+import { chain } from "@/blockchain/network";
+import { AnimatedCard } from "@/components/motion/animated-card";
+import { PayCard } from "@/components/product/pay-card";
+import { firstPaymentSteps, PayTimeline } from "@/components/product/pay-timeline";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CardHeader } from "@/components/ui/card";
 import { type AppModule, employeeModules } from "@/config/modules";
 import { ROLE_DETAILS } from "@/features/access/roles";
 import { getPayoutWallet } from "@/features/wallets/queries";
+import { shortAddress } from "@/lib/address";
 import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: employeeModules.overview.label };
 
-const sections: { module: AppModule; title: string; empty: string }[] = [
-  {
-    module: employeeModules.payments,
-    title: "Payment history",
-    empty: "No payments yet. Amounts will be encrypted on the blockchain.",
-  },
-  {
-    module: employeeModules.receipts,
-    title: "Receipts",
-    empty: "No receipts yet. Each payment will leave one.",
-  },
-  {
-    module: employeeModules.notifications,
-    title: "Notifications",
-    empty: "Nothing new. Payment updates will appear here.",
-  },
+const { settings, payments, payslips, receipts } = employeeModules;
+
+const places: { module: AppModule; empty: string }[] = [
+  { module: payments, empty: "No payments yet" },
+  { module: payslips, empty: "One for every pay period" },
+  { module: receipts, empty: "Proof that you were paid" },
 ];
 
 export default async function EmployeeOverviewPage() {
   const { session, membership } = await requireWorkspace("employee");
   const wallet = await getPayoutWallet(session.userId);
   const { preferredName, fullName } = session.profile;
+  const employer = membership.organisationName;
 
   return (
     <>
-      <PageHeading title={`Hello, ${preferredName || fullName}`}>
-        {ROLE_DETAILS[membership.role].label} at {membership.organisationName}
-      </PageHeading>
+      <header className="mb-7 animate-enter">
+        <h1 className="text-title break-words">Hello, {preferredName || fullName}</h1>
+        <p className="mt-2 text-lead text-muted-foreground">
+          {ROLE_DETAILS[membership.role].label} at {employer}
+        </p>
+      </header>
 
-      <Card className="p-6 sm:p-8">
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <CalendarDays aria-hidden className="size-4" /> Your next payment
-        </p>
-        <h2 className="mt-4 font-display text-title font-semibold">Nothing scheduled yet</h2>
-        <p className="mt-2 max-w-lg text-muted-foreground">
-          The date and amount will appear here when {membership.organisationName} schedules a
-          payment.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t pt-5">
-          <div className="min-w-0">
-            <p className="text-sm font-medium">
-              {wallet ? "Your pay goes to" : "Choose where you are paid"}
-            </p>
-            <p className="text-sm break-all text-muted-foreground">
-              {wallet ? (
-                <span className="font-mono text-xs">{wallet}</span>
-              ) : (
-                "You need one before your first payment."
-              )}
-            </p>
-          </div>
-          <Button variant={wallet ? "outline" : "accent"} size="sm" asChild>
-            <Link href="/app/employee/settings">
-              {wallet ? "Change wallet" : "Choose a wallet"}
+      <PayCard
+        className="animate-enter [animation-delay:70ms]"
+        label="Your next payment"
+        amount={<h2>Nothing scheduled yet</h2>}
+        detail={`When ${employer} schedules a payment, its date appears here. The amount will be sealed until you open it.`}
+        footer={
+          <>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold">
+                {wallet ? "Your pay goes to" : "Choose where you are paid"}
+              </span>
+              <span className="block text-sm break-all text-white/85">
+                {wallet ? (
+                  <span className="font-mono text-xs">{wallet}</span>
+                ) : (
+                  "You need a wallet here before your first payment."
+                )}
+              </span>
+            </span>
+            <Link
+              href={settings.href}
+              className="flex h-11 items-center gap-2 rounded-md bg-white px-5 text-sm font-semibold text-[#0f3dba] transition-transform duration-200 hover:-translate-y-px active:scale-[0.97]"
+            >
+              {wallet ? "Change wallet" : "Choose a wallet"}{" "}
+              <ArrowRight aria-hidden className="size-4" />
             </Link>
-          </Button>
-        </div>
-      </Card>
+          </>
+        }
+      />
 
-      <Card className="mt-6">
-        <ul className="divide-y">
-          {sections.map(({ module: { href, icon: Icon }, title, empty }) => (
-            <li key={href}>
+      <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+        {places.map(({ module: { href, icon: Icon, label }, empty }, index) => (
+          <li key={href} className="flex">
+            <AnimatedCard
+              index={index}
+              className="w-full transition-[border-color,box-shadow] duration-300 hover:border-input/50 hover:shadow-raised"
+            >
               <Link
                 href={href}
-                className="group flex items-center gap-4 px-5 py-5 transition-colors hover:bg-muted/50 sm:px-8"
+                className="group flex h-full items-center gap-4 rounded-lg p-5 sm:flex-col sm:items-start sm:gap-5"
               >
-                <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{title}</span>
+                <span className="flex size-11 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+                  <Icon aria-hidden className="size-5" />
+                </span>
+                <span className="flex-1">
+                  <span className="block font-semibold">{label}</span>
                   <span className="block text-sm text-muted-foreground">{empty}</span>
                 </span>
-                <ArrowRight
-                  aria-hidden
-                  className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                />
               </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
+            </AnimatedCard>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <AnimatedCard index={0}>
+          <CardHeader title="Your road to payday" />
+          <PayTimeline steps={firstPaymentSteps(employer, wallet !== null)} />
+        </AnimatedCard>
+        <div className="grid gap-4">
+          <AnimatedCard index={1}>
+            <CardHeader title="Your wallet" />
+            <div className="px-5 pt-2 pb-5 text-sm">
+              <p className="flex items-center gap-3">
+                <Wallet aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                <span>
+                  Signed in with{" "}
+                  <a
+                    href={`${chain.blockExplorers.default.url}/address/${session.wallet}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-xs underline underline-offset-4"
+                  >
+                    {shortAddress(session.wallet)}
+                    <ArrowUpRight aria-hidden className="ml-0.5 inline size-3.5" />
+                    <span className="sr-only"> on the block explorer, opens in a new tab</span>
+                  </a>
+                </span>
+              </p>
+              <Button asChild variant="outline" className="mt-5 w-full">
+                <Link href={settings.href}>Profile and wallets</Link>
+              </Button>
+            </div>
+          </AnimatedCard>
+          <AnimatedCard index={2} className="p-5 text-sm">
+            <p className="flex gap-3">
+              <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+              <span>
+                <span className="block font-semibold">Who sees your pay</span>
+                <span className="mt-1 block text-muted-foreground">
+                  You, the payroll team at {employer} and whoever runs this CONFPAY site. Not your
+                  colleagues. Others can see that your wallet was paid, not how much.
+                </span>
+              </span>
+            </p>
+            <Link
+              href={employeeModules.notifications.href}
+              className="mt-4 flex min-h-11 items-center gap-3 border-t pt-3 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <BellRing aria-hidden className="size-4" /> See your notifications
+            </Link>
+          </AnimatedCard>
+        </div>
+      </div>
     </>
   );
 }

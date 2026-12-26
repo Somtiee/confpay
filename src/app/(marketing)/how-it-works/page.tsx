@@ -1,61 +1,57 @@
 import type { Metadata } from "next";
 import { ClosingCall } from "@/components/marketing/closing-call";
-import { CopilotDemo } from "@/components/marketing/copilot-demo";
 import { PageIntro } from "@/components/marketing/page-intro";
-import { PayRunDemo } from "@/components/marketing/pay-run-demo";
-import { PayslipDemo } from "@/components/marketing/payslip-demo";
-import { ShieldPreview } from "@/components/marketing/shield-preview";
-import { Story } from "@/components/marketing/story";
-import { TransactionDemo } from "@/components/marketing/transaction-demo";
+import { SectionHeading } from "@/components/marketing/section-heading";
+import { Steps } from "@/components/marketing/steps";
+import { Reveal } from "@/components/motion/reveal";
+import { PaymentLifecycle } from "@/components/product/payment-lifecycle";
+import { SampleFrame } from "@/components/product/sample-frame";
+import { samplePayment } from "@/components/showcase/sample-data";
+import { TransactionsScene } from "@/components/showcase/scenes";
 
 export const metadata: Metadata = {
   title: "How it works",
-  description: "A confidential pay run in five steps, from funding to payslip.",
+  description: "A confidential pay run in five steps, and one payment through all six stages.",
 };
-
-const steps = [
-  {
-    title: "1. Fund",
-    body: "The organisation converts a stablecoin into its confidential form. This deposit is public. What is paid out of it is not.",
-    preview: <ShieldPreview />,
-  },
-  {
-    title: "2. Prepare",
-    body: "Choose people and amounts yourself, let a schedule do it, or describe the payout to the copilot. All three end in the same draft.",
-    preview: <CopilotDemo />,
-  },
-  {
-    title: "3. Approve",
-    body: "Someone with the right role checks the draft and approves it. The copilot cannot, and it never holds a key.",
-    preview: <PayRunDemo />,
-  },
-  {
-    title: "4. Pay",
-    body: "Amounts are encrypted in the approver's browser before the wallet signs. The contract moves encrypted balances without learning them.",
-    preview: <TransactionDemo />,
-  },
-  {
-    title: "5. Read your pay",
-    body: "The recipient signs a request with their wallet, and the amount is decrypted in their browser.",
-    preview: <PayslipDemo />,
-  },
-];
 
 export default function HowItWorksPage() {
   return (
     <>
       <PageIntro title="A pay run, from funding to payslip">
-        Five steps, each shown with the interface being built for it. Pay runs are not open yet.
+        Pay runs are not open yet. Here is each step, with the interface being built for it.
       </PageIntro>
-      <div className="container-page space-y-section">
-        {steps.map(({ title, body, preview }) => (
-          <Story key={title} title={title} preview={preview} className="border-t pt-10 lg:pt-12">
-            <p>{body}</p>
-          </Story>
-        ))}
+
+      <div className="container-page pb-section">
+        <h2 className="sr-only">The five steps</h2>
+        <Steps />
       </div>
+
+      <section className="border-y bg-subtle">
+        <div className="container-page py-section">
+          <SectionHeading lead="Follow one payment" title="through every stage">
+            Pick a stage to see where the amount is, who holds it and who can read it.
+          </SectionHeading>
+          <Reveal className="mt-12">
+            <PaymentLifecycle sample={samplePayment} />
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="container-page pt-section">
+        <SectionHeading lead="Sometimes a payment stops." title="You should know why.">
+          A confidential transfer from an underfunded treasury goes through on-chain and moves
+          nothing. CONFPAY is designed to check what arrived before it calls anyone paid.
+        </SectionHeading>
+        <Reveal className="mt-12">
+          <SampleFrame title="December payments" note="Simulated with sample data">
+            <TransactionsScene />
+          </SampleFrame>
+        </Reveal>
+      </section>
+
       <ClosingCall title="Start with an organisation">
-        All you need is a browser wallet. Pay runs open later.
+        All you need is a browser wallet. Invite your team, set the approval rules, and be ready
+        when pay runs open.
       </ClosingCall>
     </>
   );
