@@ -35,7 +35,10 @@ Updated 25 December 2026, after Prompt 03A (wallet-first identity).
 - Browser runs of 87 checks went through both onboardings, every route restriction, replayed requests
   and signatures, several wallets, account switching, sessions ending and the optional email. They used
   Supabase's own Auth server (2.200.0) and PostgREST (16.8) on Postgres 16, and a simulated browser
-  wallet. **Not used: a real wallet extension, a phone, or the hosted project after this migration.**
+  wallet. On the live
+  site, the same simulated wallet signed in and out, held no role and was kept out of the employer
+  pages; creating organisations and inviting were not tried there. **Not used: a real wallet extension
+  or a phone.**
   The scripts are not in the repository.
 - The new pages were checked at 320, 390 and 1280 pixels, the public pages up to 1920: no horizontal
   overflow, and axe-core found no WCAG 2.2 AA violations. Not checked: Safari, Firefox, physical devices

@@ -38,14 +38,14 @@ What to know before building on it:
 
 ## Services to connect
 
-| Service               | Needed for                   | Status                                                           |
-| --------------------- | ---------------------------- | ---------------------------------------------------------------- |
-| Supabase project      | Sign-in and all stored data  | Hosted project created; the fourth migration still has to be run |
-| Funded testnet wallet | Deploying, live transactions | Needed: test BNB from a BNB Chain faucet                         |
-| AI model provider     | AI Payout Copilot            | Interface defined; provider not chosen                           |
-| Hosting               | Public demo                  | Vercel: first deployment under way                               |
-| WalletConnect project | Phone wallets by code        | Optional: free ID from dashboard.reown.com                       |
-| Email delivery        | The optional email address   | Needs your SMTP server to reach outsiders                        |
+| Service               | Needed for                   | Status                                          |
+| --------------------- | ---------------------------- | ----------------------------------------------- |
+| Supabase project      | Sign-in and all stored data  | Hosted project running with all four migrations |
+| Funded testnet wallet | Deploying, live transactions | Needed: test BNB from a BNB Chain faucet        |
+| AI model provider     | AI Payout Copilot            | Interface defined; provider not chosen          |
+| Hosting               | Public demo                  | Live at https://confpay.vercel.app              |
+| WalletConnect project | Phone wallets by code        | Optional: free ID from dashboard.reown.com      |
+| Email delivery        | The optional email address   | Needs your SMTP server to reach outsiders       |
 
 ## Main packages
 
