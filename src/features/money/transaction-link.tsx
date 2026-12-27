@@ -10,7 +10,7 @@ export function TransactionLink({ hash, className }: { hash: string; className?:
       target="_blank"
       rel="noreferrer"
       className={cn(
-        "inline-flex items-center gap-1 font-mono text-xs text-accent-text underline underline-offset-4",
+        "inline-flex items-center gap-1 font-mono text-xs whitespace-nowrap text-accent-text underline underline-offset-4",
         className,
       )}
     >

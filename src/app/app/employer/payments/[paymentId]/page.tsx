@@ -12,10 +12,11 @@ import { employerModules } from "@/config/modules";
 import { managesOrganisation } from "@/features/access/roles";
 import { PrivacyFacts } from "@/features/money/privacy-facts";
 import { ApprovalCard } from "@/features/payments/approval-card";
-import { maySend, progressOf } from "@/features/payments/progress";
-import { getPayment, getPaymentControls } from "@/features/payments/queries";
+import { CommandCentre } from "@/features/payments/command-centre";
+import { toPayee } from "@/features/payments/payee";
+import { maySend } from "@/features/payments/progress";
+import { getExecution, getPayment, getPaymentControls } from "@/features/payments/queries";
 import { mayPrepare } from "@/features/payments/roles";
-import { SendPayment } from "@/features/payments/send-payment";
 import { formatDateTime } from "@/lib/format-date";
 import { formatTokenAmount } from "@/lib/token-amount";
 import { requireWorkspace } from "@/server/auth/session";
@@ -28,9 +29,10 @@ export default async function PaymentPage({
   const { session, membership } = await requireWorkspace("employer");
   const id = z.uuid().safeParse((await params).paymentId);
   if (!id.success) notFound();
-  const [payment, controls] = await Promise.all([
+  const [payment, controls, execution] = await Promise.all([
     getPayment(membership.organisationId, id.data),
     getPaymentControls(membership.organisationId),
+    getExecution([id.data]),
   ]);
   if (!payment) notFound();
 
@@ -73,18 +75,18 @@ export default async function PaymentPage({
 
       <div className="grid items-start gap-4 xl:grid-cols-[1.7fr_1fr]">
         <ConfidentialProvider>
-          <div className="space-y-4">
-            {items.map((item) => (
-              <SendPayment
-                key={item.id}
-                item={item}
-                progress={progressOf(payment, item.transfer)}
-                treasury={payment.treasury}
-                sendable={status === "authorised" && new Date(payment.expiresAt) > new Date()}
-                maySign={controls.executors.has(session.userId)}
-              />
-            ))}
-          </div>
+          <CommandCentre
+            name={payment.reference}
+            payees={items.map((item) =>
+              toPayee(payment, item, execution?.attempts ?? null, { key: item.id }),
+            )}
+            treasury={payment.treasury}
+            requestId={payment.id}
+            sendable={status === "authorised" && new Date(payment.expiresAt) > new Date()}
+            maySign={controls.executors.has(session.userId)}
+            current={execution !== null}
+            lookedAt={execution?.lookedAt ?? null}
+          />
         </ConfidentialProvider>
 
         <div className="space-y-4">

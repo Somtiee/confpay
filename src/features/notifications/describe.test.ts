@@ -4,6 +4,7 @@ import { tell } from "./describe";
 
 const read = (name: string) => readFileSync(`supabase/migrations/${name}.sql`, "utf8");
 const migration = read("20261229000000_workforce");
+const execution = read("20270102000000_payment_execution");
 
 it("has words for everything the database tells someone", () => {
   const kinds = new Set(
@@ -20,6 +21,14 @@ it("has words for everything the database tells someone", () => {
   for (const kind of told) {
     expect(tell(kind, {}, "employer").title, kind).not.toBe("Something changed in your account");
   }
+});
+
+it("warns when someone may have been paid twice", () => {
+  expect(execution).toContain("'payment.extra',\n        jsonb_build_object");
+  expect(tell("payment.extra", { reference: "June", payment: "7" }, "employer")).toMatchObject({
+    title: "June: someone may have been paid twice",
+    href: "/app/employer/payments/7",
+  });
 });
 
 it("has words for everything that happens to a pay run", () => {

@@ -86,6 +86,18 @@ export function describe({ action, actor_id, subject_id, details, ...entry }: En
       return `${actor} sent ${details.reference} to ${subject}`;
     case "payment.confirmed":
       return `The network recorded ${details.reference} to ${subject}`;
+    case "payment.checked":
+      return `${actor} checked ${details.reference} to ${subject}: paid in full`;
+    case "payment.replaced":
+      return `The wallet replaced the transaction for ${details.reference} to ${subject} with another`;
+    case "payment.released":
+      return actor_id
+        ? `${actor} stopped sending ${details.reference} to ${subject}. Nothing was paid`
+        : `${details.reference} to ${subject} was given up: another transaction took its place`;
+    case "payment.found":
+      return `A transaction for ${details.reference} to ${subject} turned up after it was given up`;
+    case "payment.extra":
+      return `A second transaction for ${details.reference} to ${subject} turned up. They may have been paid twice`;
     case "payment.short":
       return `${details.reference} to ${subject} moved another amount than was owed`;
     case "payment.failed":

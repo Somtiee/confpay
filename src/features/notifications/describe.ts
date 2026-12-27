@@ -24,6 +24,12 @@ export function tell(kind: string, details: Record<string, string>, workspace: W
       return { title: `${reference} was rejected`, body: "Nothing is paid.", ...payment };
     case "payment.unsigned":
       return { title: `${reference} waits for your signature`, ...payment };
+    case "payment.extra":
+      return {
+        title: `${reference}: someone may have been paid twice`,
+        body: "A second transaction for the same payment turned up on the blockchain.",
+        ...payment,
+      };
     case "payment.received":
       return {
         title: `${reference} was paid to you`,

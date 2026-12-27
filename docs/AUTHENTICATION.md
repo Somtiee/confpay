@@ -118,7 +118,7 @@ The database checks each step, and checks the policy and treasury again at the l
 no part in it: it holds no key, and nothing it returns can sign or approve. The contents are one hash
 over the network, the token, the treasury and each wallet with its amount. The server works that hash
 out again from the stored rows before anyone can sign, so a row changed in between stops the payment.
-What happens next is in [PAYMENTS.md](./PAYMENTS.md).
+What happens next is in [PAYMENT_ARCHITECTURE.md](../PAYMENT_ARCHITECTURE.md).
 
 This controls what CONFPAY will submit. The treasury is still an ordinary wallet: whoever holds its key
 can move its funds without us.

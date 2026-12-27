@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated 27 December 2026, after Prompt 07 (AI Payout Copilot).
+Updated 27 December 2026, after Prompt 08 (payment execution).
 
 ## Built
 
@@ -41,6 +41,9 @@ Updated 27 December 2026, after Prompt 07 (AI Payout Copilot).
 | Treasury by signature, approval policy, appointed wallets     | Done                                                                               |
 | Confidential balance, shield, unshield, test money            | Done; run on the live testnet                                                      |
 | Paying one person: prepare, approve, authorise, send          | Done; run on the live testnet, with recovery from a lost wallet reply              |
+| Payment Command Centre: checklist, fee, progress, receipts    | Done; run on the live testnet, for one person and for whole runs                   |
+| Every attempt kept, with its history                          | Done; states guarded in the database                                               |
+| Finding lost payments with no browser open                    | Done; tried locally. On the hosted site **after its migration is run**             |
 | Employee's payments and receipts, opened by their wallet      | Done; run on the live testnet                                                      |
 | Transactions and payment status                               | Done; from records the server checked on chain                                     |
 | Optional, confirmed email address                             | Done; needs an SMTP server to reach people outside the Supabase team               |
@@ -69,11 +72,18 @@ Updated 27 December 2026, after Prompt 07 (AI Payout Copilot).
   scripted stand-in for each provider's API: an owner turned AI on, a typed request became a proposal, nothing
   was saved before the click, and one draft after it. The requests that reached the stand-in were searched for
   the names, wallets, token and schedules of the organisation and had none. An administrator and an auditor
-  saw no amounts and got no draft; an employee, an outsider, a visitor and another site were refused. Earlier
+  saw no salaries and got no draft (they may see what was paid); an employee, an outsider, a visitor and another site were refused. Earlier
   runs for Prompts 01 to 06 passed again, and a pay run was approved by a second person, signed and paid to
   three people on BNB testnet. The page was checked with axe-core at four sizes in both themes; one list that
   the keyboard could not reach was fixed. With `openai/gpt-oss-120b` at Groq, on the hosted site, six typed requests in a test organisation were answered as meant: a question, two drafts, a summary, a request to approve and pay, which it refused, and one without an amount, where it asked. That is a first look, not a measurement.
-- `pnpm check` runs 516 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- **Payment execution** (Prompt 08): 83 new tests, 19 of them with a simulated wallet clicking through the
+  Command Centre. On a local copy of the stack with real encryption, nine
+  payments, in three runs and one on its own, were declined, interrupted, given up, confirmed late, stopped and resumed on BNB testnet;
+  nobody was paid twice. Details and hashes: [TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md#the-payment-command-centre).
+  The browser runs for sign-in, onboarding, roles, the workforce, payroll and the copilot passed again. The new
+  pages, dialogs and details were checked with axe-core from 320 to 1280 pixels in both themes; one page
+  that was too wide at 320 was fixed.
+- `pnpm check` runs 599 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.
@@ -116,7 +126,8 @@ Updated 27 December 2026, after Prompt 07 (AI Payout Copilot).
 
 ## Blockers
 
-None.
+None in the code. The hosted database needs `supabase/migrations/20270102000000_payment_execution.sql`; until
+then the site shows a notice and does not pay.
 
 ## Known gaps
 
@@ -124,7 +135,7 @@ None.
   and corrections were tried on a local copy only.
 - A free Supabase project pauses after a week without use, and the scheduler with it. Missed runs are
   prepared once it is back.
-- One wallet confirmation and about 30 seconds per person.
+- One wallet confirmation and 20 to 30 seconds per person.
 - `payment_items` holds what each person is paid in plain text once a run is sent for approval, readable by
   the employer side and whoever operates the database.
 - What confidentiality does not cover is in [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md#8-what-remains).

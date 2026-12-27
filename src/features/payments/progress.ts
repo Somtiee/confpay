@@ -16,8 +16,9 @@ export type PaymentState = { status: PaymentRequestStatus; expiresAt: string };
 
 /** The attempt that counts: a live one if there is one, otherwise the last that reached the chain. */
 export function latestTransfer(transfers: readonly TransferState[]): TransferState | null {
+  // An extra one never counts by itself: it is kept next to the attempt that does.
   const newest = transfers
-    .filter(({ status }) => status !== "released")
+    .filter(({ status }) => status !== "released" && status !== "extra")
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   const live = newest.find(({ status }) => status !== "failed" && status !== "short");
   return live ?? newest[0] ?? null;

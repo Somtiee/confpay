@@ -1,6 +1,7 @@
 import "server-only";
 import type { Route } from "next";
 import { memberName } from "@/features/people/queries";
+import type { Attempt } from "./execution-state";
 import { latestTransfer, type PaymentState, type TransferState } from "./progress";
 import { requireSupabase } from "@/server/supabase/client";
 
@@ -149,6 +150,77 @@ export const getPayments = (organisationId: string, limit = 50) =>
 
 export async function getPayment(organisationId: string, id: string): Promise<Payment | null> {
   return (await loadPayments(organisationId, { ids: [id], limit: 1 }))[0] ?? null;
+}
+
+const ATTEMPT_COLUMNS =
+  "id, item_id, number, status, step, tx_hash, started_at, submitted_at, confirmed_at, amount_checked_at, ended_at, ended_because, problem, sent_by, gas_used, gas_price, last_seen, confirmations, looked_at, payment_items!inner(request_id), profiles(full_name), payment_transfer_events(id, kind, tx_hash, reason, created_at, actor_id, profiles(full_name))";
+
+/** PostgREST's and Postgres' codes for a table, a relationship or a column that is not there. */
+const NOT_THERE = new Set(["PGRST200", "PGRST204", "PGRST205", "42703", "42P01"]);
+
+export type Execution = {
+  /** Every attempt at every payment, by payment item, oldest first. */
+  attempts: Record<string, Attempt[]>;
+  /** When the database last had the blockchain read by itself, and got an answer. */
+  lookedAt: string | null;
+};
+
+/**
+ * How payments were carried out, in detail. Null while the database lacks
+ * 20270102000000_payment_execution.sql, without which nothing can be sent.
+ */
+export async function getExecution(requestIds: readonly string[]): Promise<Execution | null> {
+  const supabase = await requireSupabase();
+  const [transfers, reconciler] = await Promise.all([
+    supabase
+      .from("payment_transfers")
+      .select(ATTEMPT_COLUMNS)
+      .in("payment_items.request_id", requestIds)
+      .order("number")
+      .limit(1000),
+    supabase.rpc("reconciler_state", {}),
+  ]);
+  if (transfers.error) {
+    if (NOT_THERE.has(transfers.error.code)) return null;
+    throw new Error("Could not load the attempts", { cause: transfers.error });
+  }
+  const attempts: Execution["attempts"] = {};
+  for (const row of transfers.data) {
+    (attempts[row.item_id] ??= []).push({
+      id: row.id,
+      number: row.number,
+      status: row.status,
+      step: row.step,
+      hash: row.tx_hash,
+      startedAt: row.started_at,
+      startedBy: row.profiles?.full_name || null,
+      submittedAt: row.submitted_at,
+      confirmedAt: row.confirmed_at,
+      checkedAt: row.amount_checked_at,
+      endedAt: row.ended_at,
+      because: row.ended_because,
+      problem: row.problem,
+      sentBy: row.sent_by,
+      fee:
+        row.gas_used !== null && row.gas_price !== null
+          ? BigInt(row.gas_used) * BigInt(row.gas_price)
+          : null,
+      lastSeen: row.last_seen,
+      confirmations: row.confirmations,
+      lookedAt: row.looked_at,
+      events: row.payment_transfer_events
+        .map((event) => ({
+          id: event.id,
+          kind: event.kind,
+          at: event.created_at,
+          actor: event.actor_id && (event.profiles?.full_name || "someone on your team"),
+          hash: event.tx_hash,
+          reason: event.reason,
+        }))
+        .sort((a, b) => a.id - b.id),
+    });
+  }
+  return { attempts, lookedAt: reconciler.data?.[0]?.answered_at ?? null };
 }
 
 /** What one person has been paid or is waiting for, newest first. */

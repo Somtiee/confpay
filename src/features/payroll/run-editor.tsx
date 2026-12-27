@@ -24,7 +24,7 @@ import type { Candidate } from "./queries";
 import { isIsoDate, type Rule } from "./recurrence";
 import { RunComparison } from "./run-comparison";
 import type { RunInput } from "./schema";
-import { TreasuryBalance } from "./treasury-balance";
+import { TreasuryBalance } from "@/features/money/treasury-balance";
 
 export type EditableRun = {
   id: string;

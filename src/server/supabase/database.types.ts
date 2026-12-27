@@ -151,7 +151,39 @@ type WalletChallenge = {
   expires_at: string;
 };
 export type TransferStatus =
-  "sending" | "submitted" | "confirmed" | "short" | "failed" | "released";
+  "sending" | "submitted" | "confirmed" | "short" | "failed" | "released" | "extra";
+export type TransferEnd = "declined" | "not_asked" | "replaced" | "given_up";
+export type TransferEventKind =
+  | "started"
+  | "encrypting"
+  | "signing"
+  | "submitted"
+  | "replaced"
+  | "mined"
+  | "missing"
+  | "confirmed"
+  | "checked"
+  | "short"
+  | "failed"
+  | "released"
+  | "found"
+  | "extra";
+/** Where a transaction was at the last look. */
+export type Seen = "missing" | "pending" | "mined";
+/** What has to be known about an attempt to look for it on chain. */
+export type TransferFacts = {
+  id: string;
+  status: TransferStatus;
+  tx_hash: string | null;
+  tx_nonce: number | null;
+  started_at: string;
+  treasury_nonce: number;
+  recipient_balance: string;
+  searched_block: number | null;
+  ended_because: TransferEnd | null;
+  payer: string;
+  recipient: string;
+};
 export type PaymentRequestStatus = "pending" | "approved" | "authorised" | "rejected" | "cancelled";
 export type WorkerStatus = "invited" | "active" | "suspended" | "ended";
 /** What pay_state() answers: "ready", or what stands in the way of paying someone. */
@@ -344,8 +376,46 @@ export type Database = {
           block_number: number | null;
           confirmed_at: string | null;
           amount_checked_at: string | null;
+          number: number;
+          step: "encrypting" | "signing" | null;
+          submitted_at: string | null;
+          ended_at: string | null;
+          ended_because: TransferEnd | null;
+          problem: string | null;
+          sent_by: string | null;
+          gas_used: number | null;
+          gas_price: number | null;
+          looked_at: string | null;
+          looks: number;
+          last_seen: Seen | null;
+          confirmations: number | null;
+          tx_nonce: number | null;
+          started_block: number | null;
+          searched_block: number | null;
         },
-        [References<"payment_transfers_item_id_fkey", "item_id", "payment_items">]
+        [
+          References<"payment_transfers_item_id_fkey", "item_id", "payment_items">,
+          References<"payment_transfers_started_by_fkey", "started_by", "profiles">,
+        ]
+      >;
+      payment_transfer_events: ReadOnly<
+        {
+          id: number;
+          transfer_id: string;
+          kind: TransferEventKind;
+          tx_hash: string | null;
+          reason: string | null;
+          actor_id: string | null;
+          created_at: string;
+        },
+        [
+          References<
+            "payment_transfer_events_transfer_id_fkey",
+            "transfer_id",
+            "payment_transfers"
+          >,
+          References<"payment_transfer_events_actor_id_fkey", "actor_id", "profiles">,
+        ]
       >;
       invitations: {
         Row: {
@@ -965,20 +1035,71 @@ export type Database = {
           target_item: string;
           sender_nonce: number;
           recipient_balance: string;
+          at_block: number;
+          /** Where the database finds this site when it wants a transaction looked up. */
+          site: string;
         };
         Returns: string;
       };
+      payment_readiness: {
+        Args: { target_user: string; target_request: string };
+        Returns: {
+          signer: boolean;
+          authorised: boolean;
+          in_time: boolean;
+          approved: boolean;
+          treasury: boolean;
+          held: boolean;
+          changed: string[];
+        };
+      };
+      mark_transfer: {
+        Args: { target_user: string; target_transfer: string; reached: "encrypting" | "signing" };
+        Returns: undefined;
+      };
+      note_look: {
+        Args: {
+          target_transfer: string;
+          seen?: Seen;
+          blocks?: number;
+          nonce?: number;
+          searched?: number;
+        };
+        Returns: undefined;
+      };
+      earlier_attempts: { Args: { target_item: string }; Returns: TransferFacts[] };
+      claim_reconciliation: {
+        Args: { given_ticket: string; how_many: number };
+        Returns: TransferFacts[];
+      };
+      reconciler_state: {
+        Args: Record<never, never>;
+        Returns: { asked_at: string | null; answered_at: string | null }[];
+      };
       record_transfer: {
-        Args: { target_user: string; target_transfer: string; transaction_hash: string };
+        /** Without a user, the server acts on what it found on chain by itself. */
+        Args: {
+          target_user: string | null;
+          target_transfer: string;
+          transaction_hash: string;
+          /** Found by reading blocks, rather than reported by whoever sent it. */
+          seen_in_block?: boolean;
+        };
         Returns: undefined;
       };
       release_transfer: {
-        Args: { target_user: string; target_transfer: string };
+        Args: {
+          target_user: string | null;
+          target_transfer: string;
+          because: TransferEnd;
+          /** A code, never a message. */
+          what_happened?: string;
+        };
         Returns: undefined;
       };
       settle_transfer: {
         Args: {
-          target_user: string;
+          target_user: string | null;
           target_transfer: string;
           transaction_hash: string;
           /** Left out when the transaction was reverted. */
@@ -988,6 +1109,7 @@ export type Database = {
             block_number: number;
             confirmed_at: string;
           };
+          cost?: { sent_by: string; gas_used: number; gas_price: number };
         };
         Returns: undefined;
       };

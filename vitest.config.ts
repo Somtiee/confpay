@@ -17,6 +17,8 @@ export default defineConfig({
           name: "node",
           environment: "node",
           include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
+          // Tests of upgrades build a second database, which takes seconds on a busy machine.
+          testTimeout: 30_000,
         },
       },
       {

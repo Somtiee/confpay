@@ -47,7 +47,7 @@ tab's memory (`src/blockchain/credential-store.ts`) and go when the tab closes, 
 
 Decrypting works as above, with the treasury wallet. **Paying** is separate and needs an approved
 request, a signature by a person an owner has appointed, and the treasury wallet's own confirmation.
-See [PAYMENTS.md](./PAYMENTS.md) and [AUTHENTICATION.md](./AUTHENTICATION.md#authorising-a-payment).
+See [PAYMENT_ARCHITECTURE.md](../PAYMENT_ARCHITECTURE.md) and [AUTHENTICATION.md](./AUTHENTICATION.md#authorising-a-payment).
 
 ## 6. Handles and access control
 

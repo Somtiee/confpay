@@ -21,7 +21,13 @@ import { PrivacyFacts } from "@/features/money/privacy-facts";
 import { getOrganisation } from "@/features/organisation/queries";
 import { ApprovalCard } from "@/features/payments/approval-card";
 import { maySend } from "@/features/payments/progress";
-import { getPayment, getPaymentControls, type Payment } from "@/features/payments/queries";
+import { type Payee, toPayee } from "@/features/payments/payee";
+import {
+  getExecution,
+  getPayment,
+  getPaymentControls,
+  type Payment,
+} from "@/features/payments/queries";
 import { totalOf } from "@/features/payroll/allocation";
 import { carriedPayments } from "@/features/payroll/carried";
 import { flagsOf, toLines } from "@/features/payroll/lines";
@@ -30,7 +36,7 @@ import { approvalCheck, countApprovers, getPayrollReadiness } from "@/features/p
 import { RunActions } from "@/features/payroll/run-actions";
 import { RunEditor } from "@/features/payroll/run-editor";
 import { RunStatusBadge } from "@/features/payroll/run-list";
-import { type RunPayment, RunPayments } from "@/features/payroll/run-payments";
+import { RunPayments } from "@/features/payroll/run-payments";
 import { RunProgress } from "@/features/payroll/run-progress";
 import { canBeHeld, isEditable, kindLabel, runDisplay } from "@/features/payroll/runs";
 import { getOrganisationSettings } from "@/features/workforce/queries";
@@ -192,10 +198,12 @@ async function Locked({
   prepares: boolean;
   viewer: Parameters<typeof ApprovalCard>[0]["viewer"];
 }) {
-  const [controls, organisation, payments] = await Promise.all([
+  const requestIds = run.batches.map(({ requestId }) => requestId);
+  const [controls, organisation, payments, execution] = await Promise.all([
     getPaymentControls(organisationId),
     getOrganisation(organisationId),
-    Promise.all(run.batches.map(({ requestId }) => getPayment(organisationId, requestId))),
+    Promise.all(requestIds.map((id) => getPayment(organisationId, id))),
+    getExecution(requestIds),
   ]);
   const requests = payments.filter((payment): payment is Payment => payment !== null);
   const latest = requests[0] ?? null;
@@ -206,11 +214,11 @@ async function Locked({
   const expired = latest !== null && new Date(latest.expiresAt) <= new Date();
   const included = run.items.filter(({ excluded }) => excluded === null);
   const left = run.items.filter(({ excluded }) => excluded !== null);
-  const list = included.flatMap(({ id, name, detail }): RunPayment[] => {
+  const list = included.flatMap(({ id, name, detail }): Payee[] => {
     const found = carried.get(id);
     if (!found) return [];
-    const { payment, item, progress } = found;
-    return [{ id, detail, item: { ...item, name }, requestId: payment.id, progress }];
+    const { payment, item } = found;
+    return [toPayee(payment, { ...item, name }, execution?.attempts ?? null, { key: id, detail })];
   });
   const started = list.some(({ item }) => item.transfer !== null);
   const moved = list.some(({ item }) => !maySend(item.transfer));
@@ -245,7 +253,11 @@ async function Locked({
       <div className="min-w-0 space-y-4">
         {run.status === "completed" ? (
           <Alert variant="success">
-            <p className="font-medium">Everyone in this run has been paid</p>
+            <p className="font-medium">
+              {left.length > 0
+                ? `Everyone has been paid, except ${left.length} left out`
+                : "Everyone in this run has been paid"}
+            </p>
             <p>
               Each amount was opened by the treasury and found to be what was owed. This run can no
               longer be changed.
@@ -255,12 +267,16 @@ async function Locked({
         {paying ? (
           <ConfidentialProvider>
             <RunPayments
-              payments={list}
+              name={run.name}
+              payees={list}
               treasury={latest.treasury}
+              requestId={latest.id}
+              current={execution !== null}
+              lookedAt={execution?.lookedAt ?? null}
               sendable={authorised && !expired && !held}
               maySign={controls.executors.has(viewer.userId)}
               mayLeaveOut={
-                prepares && (run.status === "partially_completed" || run.status === "failed")
+                prepares && ["partially_completed", "failed", "processing"].includes(run.status)
               }
             />
           </ConfidentialProvider>

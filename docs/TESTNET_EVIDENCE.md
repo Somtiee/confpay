@@ -96,6 +96,48 @@ The last row was made on confpay.vercel.app in a test organisation. Its schedule
 closed, and the hosted scheduler prepared the run within a minute. The employee opened the amount with
 their own wallet; the site never sent it.
 
+## The Payment Command Centre
+
+On 27 December 2026, on a local copy of the stack, with real encryption, real transactions and a scripted
+wallet. The people and amounts are made up.
+
+| What                                                          | Block     | Transaction                                                          |
+| ------------------------------------------------------------- | --------- | -------------------------------------------------------------------- |
+| **Run 1**, 0.50, declined in the wallet first, then paid      | 150940863 | `0xebfebcc64fe5f50706120714e38a8f429e36bbb2a9dc746d973be43fe6ab62dc` |
+| **Run 1**, 0.25, the wallet's answer never reached the page   | 150940923 | `0x21119b255fa4f57fb73c94c53b266e81d766fcad717064db51d133e7e864636e` |
+| **Run 1**, 0.75, the button double-clicked                    | 150941232 | `0xe55866d0db5b68366933218c301942329f59157acb6bc343fb92a78f4942c129` |
+| **Run 2**, 0.40, given up, then confirmed late in the wallet  | 150941953 | `0xfe9a090c0d2c18521d690edb96271bb481c9f783e971a3ec358b11a3d35cc158` |
+| **Run 2**, 0.30, answer lost, found with no browser open      | 150942075 | `0x478a25d688438f6797f9df9886876c02170cfd5736612b313af0abfa4d6816bd` |
+| **Run 2**, 0.20                                               | 150942474 | `0x68ea50bf8c96c2d12582988a68130d3ce8ee9a6861d10a84ac0b5976873f1905` |
+| **Run 3**, 0.10, then stopped on purpose                      | 150944152 | `0xd2395ea1673b3b988bb0a883ef46e7ba9e3b2babfdf299b8a6c2f6ded9563b1d` |
+| **Run 3**, 0.30, paid alone after someone else's was declined | 150944387 | `0xf48a610ce64cef3b2184bdcaf21c82c151438a1395728ec4518ca3a15a9b385e` |
+| **One payment**, 1.50, answer lost, another browser refused   | 150942853 | `0x962eb10d6e42c9d7015a2504655d69892f69574bc90b648c5ac1eca21021a816` |
+
+What was seen on the way:
+
+- **Nobody was paid twice.** Every person in these runs has one confirmed transaction. In run 2 the next
+  attempt found the late one before the wallet was asked, and sent nothing.
+- **Safe recovery.** After each interruption only those not yet paid were asked for. The declined person in
+  run 3 was left out with a reason, and the run finished.
+- **Reconciliation without a browser.** A due attempt was handed out against a ticket, as the database's job
+  does, found on chain by reading blocks, and settled. The same ticket was refused a second time, as were
+  a made-up one and none. The local database cannot send web requests, so a script delivered the ticket.
+- **Refused:** the sign-in wallet instead of the treasury; more than the balance, before the wallet was
+  asked; a second browser; another payment's hash; "nothing was sent" when something was; cancelling
+  while sending; paying a cancelled payment from an older tab.
+- **Roles.** A payroll manager, an administrator and an auditor, none of them appointed, were offered no way
+  to pay. Two people who are paid were kept off the pages, read no attempt, amount or history through the
+  database's API, and had nine payment functions refused with "permission denied".
+- **The employee** opened 0.50 with their own wallet. No response from the site contained the figure.
+
+`pnpm acceptance:testnet` passed again the same day: 250.75 paid in
+`0x4ef92be696df4e069872d39dd95033240ec1c80410c1f44e6ec0f2ea0e0e5876`, opened by both sides, and all six
+unauthorised decryptions refused by Zama's network.
+
+**Real, simulated and local.** Everything above is on the live testnet. The unit and component tests use a
+simulated chain and wallet, and the contract tests simulated encryption. Replaced and dropped
+transactions, invalid proofs in the page, and a decryption service that is down were tested only that way.
+
 ## Not shown by this
 
 A phone or a smart-contract treasury. The project owner has since paid someone on the hosted site with a real

@@ -1,26 +1,52 @@
 import "server-only";
-import { type Address, type Hex, isAddressEqual, TransactionReceiptNotFoundError } from "viem";
+import {
+  type Address,
+  type Hex,
+  isAddressEqual,
+  TransactionNotFoundError,
+  TransactionReceiptNotFoundError,
+} from "viem";
 import { payrollToken, zamaChain } from "@/blockchain/network";
 import { aclAbi, confidentialTokenAbi } from "@/blockchain/token-abi";
 import { findTransfer } from "@/blockchain/transfer-receipt";
-import { chainReader } from "@/server/chain";
+import { bulkReader, chainReader } from "@/server/chain";
+import type { Seen } from "@/server/supabase/database.types";
 
 /*
  * What the blockchain says about a payment. The browser reports hashes; nothing is believed until
  * the server has read it here. None of this can see an amount.
  */
 
-type Parties = { from: Address; to: Address };
+export type Parties = { from: Address; to: Address };
+
+/** The treasury already has a transaction under way, so the next one could not be told apart. */
+export class TreasuryBusyError extends Error {}
 
 /** How things stand before a wallet is asked to pay, to be able to tell later whether it did. */
 export async function chainBefore({ from, to }: Parties) {
-  const [chainId, nonce, recipientBalance] = await Promise.all([
+  const [chainId, nonce, withPending, recipientBalance, block] = await Promise.all([
     chainReader.getChainId(),
     chainReader.getTransactionCount({ address: from }),
+    chainReader.getTransactionCount({ address: from, blockTag: "pending" }),
     balancePointer(to),
+    chainReader.getBlockNumber(),
   ]);
   if (chainId !== payrollToken.chainId) throw new Error(`The RPC serves chain ${chainId}`);
-  return { nonce, recipientBalance };
+  if (withPending > nonce) throw new TreasuryBusyError();
+  return { nonce, recipientBalance, block: Number(block) };
+}
+
+/** Others can submit for a smart account, so its own count of transactions says nothing. */
+export const isSmartAccount = async (address: Address) =>
+  Boolean(await chainReader.getCode({ address }));
+
+/** How many transactions an account has sent, with and without those not in a block yet. */
+export async function transactionCounts(address: Address) {
+  const [mined, withPending] = await Promise.all([
+    chainReader.getTransactionCount({ address, blockTag: "latest" }),
+    chainReader.getTransactionCount({ address, blockTag: "pending" }),
+  ]);
+  return { mined, withPending };
 }
 
 /**
@@ -34,20 +60,18 @@ export async function nothingWasSent(
   before: { nonce: number; recipientBalance: string },
   hadHash: boolean,
 ): Promise<boolean> {
-  const [code, mined, withPending, recipientBalance] = await Promise.all([
-    chainReader.getCode({ address: from }),
-    chainReader.getTransactionCount({ address: from, blockTag: "latest" }),
-    chainReader.getTransactionCount({ address: from, blockTag: "pending" }),
+  const [smart, { mined, withPending }, recipientBalance] = await Promise.all([
+    isSmartAccount(from),
+    transactionCounts(from),
     balancePointer(to),
   ]);
   if (withPending !== mined) return false;
   const untouched = recipientBalance === before.recipientBalance;
-  // Others can submit for a smart account, so its own count of transactions says nothing.
-  if (code) return untouched;
+  if (smart) return untouched;
   return hadHash ? untouched && mined > before.nonce : untouched || mined === before.nonce;
 }
 
-const balancePointer = (owner: Address) =>
+export const balancePointer = (owner: Address) =>
   chainReader.readContract({
     address: payrollToken.address,
     abi: confidentialTokenAbi,
@@ -55,10 +79,13 @@ const balancePointer = (owner: Address) =>
     args: [owner],
   });
 
+/** What a transaction cost, and who paid for it. */
+export type Cost = { sentBy: Address; gasUsed: bigint; gasPrice: bigint };
+
 export type ChainRecord =
-  /** Not mined, or mined so recently that the network could still drop it. */
-  | { found: "waiting" }
-  | { found: "reverted" }
+  /** Not in a block, or so recently that the network could still drop it. */
+  | { found: "waiting"; seen: Seen; confirmations: number; nonce: number | null }
+  | { found: "reverted"; cost: Cost }
   /** It exists, but it is not this payment. */
   | { found: "something-else" }
   | {
@@ -67,10 +94,21 @@ export type ChainRecord =
       logIndex: number;
       blockNumber: bigint;
       confirmedAt: Date;
+      cost: Cost;
     };
 
 /** Clocks differ a little between us and the network. */
 const CLOCK_SLACK_MS = 60_000;
+
+/** Whether a transaction is a call to the token that names this recipient. */
+const isOurs = (
+  { from: sender, to: called, input }: { from: Address; to: Address | null; input: Hex },
+  { from, to }: Parties,
+) =>
+  isAddressEqual(sender, from) &&
+  called !== null &&
+  isAddressEqual(called, payrollToken.address) &&
+  input.toLowerCase().includes(to.slice(2).toLowerCase());
 
 /** Reads one transaction and decides whether it is the payment that was started at `since`. */
 export async function readPayment(
@@ -81,24 +119,41 @@ export async function readPayment(
     if (error instanceof TransactionReceiptNotFoundError) return null;
     throw error;
   });
-  if (!receipt) return { found: "waiting" };
+  if (!receipt) {
+    const known = await chainReader.getTransaction({ hash }).catch((error: unknown) => {
+      if (error instanceof TransactionNotFoundError) return null;
+      throw error;
+    });
+    return {
+      found: "waiting",
+      seen: known ? "pending" : "missing",
+      confirmations: 0,
+      nonce: known?.nonce ?? null,
+    };
+  }
 
-  const [block, final] = await Promise.all([
+  const [block, final, head] = await Promise.all([
     chainReader.getBlock({ blockNumber: receipt.blockNumber }),
     chainReader.getBlock({ blockTag: "finalized" }),
+    chainReader.getBlockNumber(),
   ]);
-  if (receipt.blockNumber > final.number) return { found: "waiting" };
+  if (receipt.blockNumber > final.number) {
+    const confirmations = Math.max(1, Number(head - receipt.blockNumber) + 1);
+    return { found: "waiting", seen: "mined", confirmations, nonce: null };
+  }
   const confirmedAt = new Date(Number(block.timestamp) * 1000);
   if (confirmedAt.getTime() < since.getTime() - CLOCK_SLACK_MS) return { found: "something-else" };
+  const cost: Cost = {
+    sentBy: receipt.from,
+    gasUsed: receipt.gasUsed,
+    gasPrice: receipt.effectiveGasPrice,
+  };
 
   if (receipt.status === "reverted") {
-    const { input } = await chainReader.getTransaction({ hash });
-    const ours =
-      isAddressEqual(receipt.from, from) &&
-      receipt.to !== null &&
-      isAddressEqual(receipt.to, payrollToken.address) &&
-      input.toLowerCase().includes(to.slice(2).toLowerCase());
-    return { found: ours ? "reverted" : "something-else" };
+    const transaction = await chainReader.getTransaction({ hash });
+    return isOurs(transaction, { from, to })
+      ? { found: "reverted", cost }
+      : { found: "something-else" };
   }
 
   const transfer = findTransfer(receipt.logs, { from, to });
@@ -111,5 +166,52 @@ export async function readPayment(
     args: [transfer.encryptedAmount, to],
   });
   if (!readable) throw new Error("The recipient was not given access to the amount");
-  return { found: "transfer", ...transfer, blockNumber: receipt.blockNumber, confirmedAt };
+  return { found: "transfer", ...transfer, blockNumber: receipt.blockNumber, confirmedAt, cost };
+}
+
+/** Blocks read at a time, and at most in one go: about a quarter of an hour of them. */
+const STRIDE = 400;
+const REACH = 2_000;
+
+export type Search = {
+  /** Transactions of the treasury that pay this recipient, the oldest first. */
+  payments: { hash: Hex; nonce: number }[];
+  /** Its transactions that do something else, by nonce. */
+  others: Map<number, Hex>;
+  /** Everything up to here has been read, and can no longer change. */
+  searchedTo: number;
+  /** Whether it was read up to the newest block. */
+  complete: boolean;
+};
+
+/**
+ * Reads blocks one after another for what the treasury sent, for when nobody could report a hash.
+ * The public RPC answers no questions about events, but it does hand out blocks.
+ */
+export async function searchBlocks({ from, to }: Parties, afterBlock: number): Promise<Search> {
+  const [{ number: final }, head] = await Promise.all([
+    chainReader.getBlock({ blockTag: "finalized" }),
+    chainReader.getBlockNumber(),
+  ]);
+  const last = Math.min(Number(head), afterBlock + REACH);
+  const payments: Search["payments"] = [];
+  const others: Search["others"] = new Map();
+  for (let start = afterBlock + 1; start <= last; start += STRIDE) {
+    const blocks = await Promise.all(
+      Array.from({ length: Math.min(STRIDE, last - start + 1) }, (_, index) =>
+        bulkReader.getBlock({ blockNumber: BigInt(start + index), includeTransactions: true }),
+      ),
+    );
+    for (const transaction of blocks.flatMap(({ transactions }) => transactions)) {
+      const { hash, nonce } = transaction;
+      if (isOurs(transaction, { from, to })) payments.push({ hash, nonce });
+      else if (isAddressEqual(transaction.from, from)) others.set(nonce, hash);
+    }
+  }
+  return {
+    payments,
+    others,
+    searchedTo: Math.max(Math.min(last, Number(final)), afterBlock),
+    complete: last === Number(head),
+  };
 }

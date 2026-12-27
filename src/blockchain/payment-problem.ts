@@ -114,9 +114,18 @@ function lacksGas(error: unknown): boolean {
   return false;
 }
 
+/** Whether whoever holds the wallet said no. */
+export const wasDeclined = (error: unknown) =>
+  error instanceof ZamaError && error.code === ZamaErrorCode.SigningRejected;
+
 /** Whether it is certain that the transaction was never sent: declined, or no money for the fee. */
-export const wasNotSent = (error: unknown) =>
-  (error instanceof ZamaError && error.code === ZamaErrorCode.SigningRejected) || lacksGas(error);
+export const wasNotSent = (error: unknown) => wasDeclined(error) || lacksGas(error);
+
+/** Zama's code for what happened, for our records. Never a message: one can hold an amount. */
+export function problemCode(error: unknown): string | undefined {
+  if (lacksGas(error)) return "no_gas";
+  return error instanceof ZamaError ? error.code.toLowerCase() : undefined;
+}
 
 /** Whether another transaction took its place, so that it can never go through. */
 export const wasCancelled = (error: unknown) =>

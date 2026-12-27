@@ -3,12 +3,19 @@ import {
   encodeEventTopics,
   type Hex,
   numberToHex,
+  TransactionNotFoundError,
   TransactionReceiptNotFoundError,
 } from "viem";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { payrollToken } from "@/blockchain/network";
 import { confidentialTokenAbi } from "@/blockchain/token-abi";
-import { chainBefore, nothingWasSent, readPayment } from "./chain-record";
+import {
+  chainBefore,
+  nothingWasSent,
+  readPayment,
+  searchBlocks,
+  TreasuryBusyError,
+} from "./chain-record";
 
 const from: Address = "0x4e4714E22a38C002e52Da85215Cb3512fc8E915f";
 const to: Address = "0x55E8C6Be5731E430AB198BC76186fE5DE3D9E1C6";
@@ -26,9 +33,13 @@ const chain = vi.hoisted(() => ({
   pointer: "0xa",
   receipt: null as object | null,
   final: 100n,
+  head: 103n,
   time: 0n,
   input: "0x",
+  known: true,
   readable: true,
+  blocks: {} as Record<string, object[]>,
+  readBlocks: 0,
 }));
 vi.mock("@/server/chain", () => ({
   chainReader: {
@@ -42,9 +53,19 @@ vi.mock("@/server/chain", () => ({
       if (!chain.receipt) throw new TransactionReceiptNotFoundError({ hash: "0x1" });
       return chain.receipt;
     },
-    getTransaction: async () => ({ input: chain.input }),
+    getTransaction: async () => {
+      if (!chain.known) throw new TransactionNotFoundError({ hash: "0x1" });
+      return { from, to: payrollToken.address, input: chain.input, nonce: 5 };
+    },
+    getBlockNumber: async () => chain.head,
     getBlock: async ({ blockTag }: { blockTag?: string }) =>
       blockTag ? { number: chain.final } : { timestamp: chain.time },
+  },
+  bulkReader: {
+    getBlock: async ({ blockNumber }: { blockNumber: bigint }) => {
+      chain.readBlocks++;
+      return { transactions: chain.blocks[String(blockNumber)] ?? [] };
+    },
   },
 }));
 
@@ -53,6 +74,8 @@ const receiptTo = (recipient: Address, more: object = {}) => ({
   blockNumber: 90n,
   from,
   to: payrollToken.address,
+  gasUsed: 560_000n,
+  effectiveGasPrice: 100_000_000n,
   logs: [
     {
       address: payrollToken.address,
@@ -77,9 +100,13 @@ beforeEach(() => {
     pointer: "0xa",
     receipt: receiptTo(to),
     final: 100n,
+    head: 103n,
     time: minedAt,
     input: "0x",
+    known: true,
     readable: true,
+    blocks: {},
+    readBlocks: 0,
   });
 });
 const read = () => readPayment(hash, { from, to, since });
@@ -90,14 +117,18 @@ it("recognises the payment", async () => {
     encryptedAmount: amount,
     logIndex: 4,
     blockNumber: 90n,
+    cost: { sentBy: from, gasUsed: 560_000n, gasPrice: 100_000_000n },
   });
 });
 
 it("waits until the network can no longer drop it", async () => {
-  chain.final = 89n;
-  expect(await read()).toEqual({ found: "waiting" });
+  Object.assign(chain, { final: 89n, head: 91n });
+  const waiting = { found: "waiting", nonce: null };
+  expect(await read()).toEqual({ ...waiting, seen: "mined", confirmations: 2 });
   chain.receipt = null;
-  expect(await read()).toEqual({ found: "waiting" });
+  expect(await read()).toEqual({ ...waiting, seen: "pending", confirmations: 0, nonce: 5 });
+  chain.known = false;
+  expect(await read()).toEqual({ ...waiting, seen: "missing", confirmations: 0 });
 });
 
 it("does not accept a payment to someone else, or one from before", async () => {
@@ -111,7 +142,7 @@ it("does not accept a payment to someone else, or one from before", async () => 
 it("counts a failed transaction only when it was this payment", async () => {
   chain.receipt = receiptTo(to, { status: "reverted", logs: [] });
   chain.input = `0x1234${to.slice(2).toLowerCase()}`;
-  expect(await read()).toEqual({ found: "reverted" });
+  expect(await read()).toMatchObject({ found: "reverted", cost: { gasUsed: 560_000n } });
   chain.input = `0x1234${other.slice(2).toLowerCase()}`;
   expect(await read()).toEqual({ found: "something-else" });
 });
@@ -122,9 +153,18 @@ it("does not call it a payment when the recipient cannot open the amount", async
 });
 
 it("refuses to start on another network", async () => {
-  expect(await chainBefore({ from, to })).toEqual({ nonce: 5, recipientBalance: "0xa" });
+  expect(await chainBefore({ from, to })).toEqual({
+    nonce: 5,
+    recipientBalance: "0xa",
+    block: 103,
+  });
   chain.id = 56;
   await expect(chainBefore({ from, to })).rejects.toThrow();
+});
+
+it("refuses to start while the treasury has another transaction under way", async () => {
+  chain.pending = 6;
+  await expect(chainBefore({ from, to })).rejects.toThrow(TreasuryBusyError);
 });
 
 const before = { nonce: 5, recipientBalance: "0xa" };
@@ -155,4 +195,42 @@ it("lets go of a transaction that vanished only once another took its place", as
 it("does not trust the transaction count of a smart account", async () => {
   Object.assign(chain, { code: "0xef0100", pointer: "0xb" });
   expect(await nothing()).toBe(false);
+});
+
+describe("reading blocks for a payment nobody could report", () => {
+  const paying = (recipient: Address, more: object = {}) => ({
+    hash,
+    from,
+    to: payrollToken.address,
+    nonce: 5,
+    input: `0x2fb74e62${recipient.slice(2).toLowerCase()}`,
+    ...more,
+  });
+
+  it("tells it from everything else the treasury and others sent", async () => {
+    chain.blocks = {
+      91: [paying(to, { from: other, hash: "0xother" }), paying(other, { nonce: 4, hash: "0x4" })],
+      95: [paying(to)],
+      96: [paying(to, { to: other, nonce: 6, hash: "0x6" }), paying(to, { to: null, nonce: 7 })],
+    };
+    const { payments, others, complete, searchedTo } = await searchBlocks({ from, to }, 90);
+    expect(payments).toEqual([{ hash, nonce: 5 }]);
+    expect([...others.keys()]).toEqual([4, 6, 7]);
+    // Up to the newest, but the last few can still change and are read again next time.
+    expect({ complete, searchedTo }).toEqual({ complete: true, searchedTo: 100 });
+    expect(chain.readBlocks).toBe(13);
+  });
+
+  it("does not read more in one go than it can, and says it is not done", async () => {
+    Object.assign(chain, { head: 9_003n, final: 9_000n });
+    const { complete, searchedTo } = await searchBlocks({ from, to }, 1_000);
+    expect({ complete, searchedTo }).toEqual({ complete: false, searchedTo: 3_000 });
+  });
+
+  it("reads nothing twice when there is nothing new", async () => {
+    Object.assign(chain, { head: 100n });
+    const { complete, searchedTo } = await searchBlocks({ from, to }, 100);
+    expect({ complete, searchedTo }).toEqual({ complete: true, searchedTo: 100 });
+    expect(chain.readBlocks).toBe(0);
+  });
 });

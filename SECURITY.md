@@ -17,7 +17,7 @@ send them.
 - **No keys here.** CONFPAY never asks for or stores a private key or recovery phrase. People sign in their
   own wallets.
 - **Paid means checked.** A payment is called paid only after the transaction is confirmed on chain and the
-  payer's wallet has opened and compared the amount.
+  payer's wallet has opened and compared the amount. No browser can mark one as arrived.
 - **Secrets stay on the server.** Database, encryption and AI keys are environment variables of the host,
   read in `src/env/server.ts`, which cannot be imported into browser code.
 
@@ -43,6 +43,22 @@ A model is treated as an outsider that can be wrong or be tricked. In full:
 What a person types to the copilot goes to the AI provider if AI is on. It says so before an owner turns it
 on. If someone types a name and a salary, the provider gets them.
 
+## Payments
+
+In full: [PAYMENT_ARCHITECTURE.md](./PAYMENT_ARCHITECTURE.md).
+
+| Threat                                       | What prevents it                                                                                          |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Paying someone twice                         | One live attempt per person, one payment per transaction, both by unique index; the chain is read first   |
+| Paying a changed list                        | The request's hash covers it; approval and signature are for that hash, checked again at every start      |
+| A page or script claiming that money arrived | Only the server settles, from the receipt and the token's event. A trigger refuses other changes of state |
+| Someone signed in but not appointed          | `start_transfer` checks the appointment; the functions are closed to signed-in people altogether          |
+| A forged call to the reconciling route       | A random ticket from the database, good once and for two minutes. The route can settle, and never send    |
+| Reading a colleague's payments               | Row level security on attempts and their history; Zama's access control on the amounts                    |
+
+Attempts keep who started them, which wallet sent them, when, the hash, the result and why one ended. They
+hold no signature, no key and no amount. The activity log repeats this without amounts.
+
 ## Requests
 
 - Server actions accept only requests from the site itself (Next.js compares origins). The copilot's
@@ -61,6 +77,8 @@ public on a blockchain whatever we do. Logs hold codes and no values.
 
 ## Known limits
 
+- A wallet can keep an old request open. If someone confirms it together with a new one, both pay. The page
+  asks them to look before trying again, and says so if it happens; no website can stop it.
 - Whoever controls the running server can read what it encrypts, and whoever operates the database can read
   names and amounts entered for payments.
 - There is no Content Security Policy yet, no key rotation, and no way for a person to delete an account.

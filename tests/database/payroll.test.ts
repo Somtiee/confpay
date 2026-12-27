@@ -828,6 +828,24 @@ describe("paying a run", () => {
     expect((await run(id)).status).toBe("completed");
   });
 
+  it("lets go of someone who has not been paid, but not while anything is on its way", async () => {
+    const id = await signedRun();
+    const [first, second] = await paymentItems(id);
+    const items = await itemsOf(id);
+    const unpaid = items.find((item) => item.user_id === second!.recipient_id)!;
+    const leaveOut = () =>
+      as(team.payroll_manager, "select leave_out_unpaid($1, 'On leave')", [unpaid.id]);
+    // Nothing has been sent, so the run can be taken back and changed instead.
+    await expect(leaveOut()).rejects.toThrow("run_state");
+    await pay(team.admin, first!.id);
+    const attempt = await start(team.admin, second!.id);
+    await expect(leaveOut()).rejects.toThrow("run_state");
+    await server("select release_transfer($1, $2, 'declined')", [team.admin.id, attempt]);
+    await leaveOut();
+    expect((await run(id)).status).toBe("completed");
+    await expect(start(team.admin, second!.id)).rejects.toThrow("run_left_out");
+  });
+
   it("fails when nobody could be paid, and stays open to another try", async () => {
     const id = await signedRun();
     const items = await paymentItems(id);

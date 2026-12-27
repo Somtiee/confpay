@@ -14,6 +14,9 @@ export const confidentialTokenAbi = parseAbi([
   "function owner() view returns (address)",
   "function paused() view returns (bool)",
   "function observerCount() view returns (uint256)",
+  "function isBlocked(address account) view returns (bool)",
+  // Takes a value the sender already holds. CONFPAY only ever asks what it would cost.
+  "function confidentialTransfer(address to, bytes32 amount) returns (bytes32)",
 ]);
 
 /** Who Zama's access control contract lets decrypt a value for good. */

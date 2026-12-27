@@ -1,7 +1,7 @@
 # Payroll
 
 Schedules prepare pay runs. People check, approve and sign them. The payment service in
-[PAYMENTS.md](./PAYMENTS.md) sends them, one confidential transfer per person. **Nothing is ever paid
+[PAYMENT_ARCHITECTURE.md](../PAYMENT_ARCHITECTURE.md) sends them, one confidential transfer per person. **Nothing is ever paid
 because a date has come.**
 
 ## A run
@@ -29,7 +29,8 @@ treasury has found every amount on chain and checked it.
 
 Administrators need the switch "who else reads pay" to prepare runs, because a run shows pay.
 
-A finished run is never changed. A correction is a new run that keeps a link to it. A payment cannot be
+Someone who cannot be paid can be left out with a reason, once a run has started and nothing is on its way.
+They can no longer be paid in that run. A finished run is never changed. A correction is a new run that keeps a link to it. A payment cannot be
 pulled back from someone's wallet.
 
 ## The scheduler

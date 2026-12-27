@@ -7,6 +7,7 @@ import { payrollToken } from "@/blockchain/network";
 import { parseTokenAmount } from "@/lib/token-amount";
 import { authoriseEmployer } from "@/server/auth/session";
 import * as authorisation from "@/server/payments/authorisation";
+import { getReadiness } from "@/server/payments/readiness";
 import { preparePayment } from "@/server/payments/request";
 import * as transfers from "@/server/payments/transfers";
 import { requireSupabase } from "@/server/supabase/client";
@@ -152,14 +153,46 @@ export async function recordTransfer(transferId: string, hash: string): Promise<
   return isId(transferId) ? transfers.recordTransfer(transferId, hash) : failed(UNKNOWN);
 }
 
+const STEPS = ["encrypting", "signing"] as const;
+export async function markTransfer(
+  transferId: string,
+  reached: (typeof STEPS)[number],
+): Promise<ActionResult> {
+  return isId(transferId) && STEPS.includes(reached)
+    ? transfers.markTransfer(transferId, reached)
+    : failed(UNKNOWN);
+}
+
+export async function checkReadiness(requestId: string) {
+  return isId(requestId) ? getReadiness(requestId) : failed(UNKNOWN);
+}
+
 export async function settleTransfer(transferId: string, hash?: string) {
   return isId(transferId) ? transfers.settleTransfer(transferId, hash) : failed(UNKNOWN);
 }
 
-export async function releaseTransfer(transferId: string, stopped: boolean): Promise<ActionResult> {
-  return isId(transferId)
-    ? transfers.releaseTransfer(transferId, stopped === true)
-    : failed(UNKNOWN);
+const stoppedSchema = z
+  .object({
+    because: z.enum(["declined", "not_asked", "replaced"]),
+    /** A code of ours or of Zama's SDK. Anything longer could hold what must not be stored. */
+    problem: z
+      .string()
+      .regex(/^[a-z_]{1,40}$/)
+      .optional(),
+  })
+  .nullable();
+
+export async function releaseTransfer(
+  transferId: string,
+  stopped: z.input<typeof stoppedSchema>,
+): Promise<ActionResult> {
+  const parsed = stoppedSchema.safeParse(stopped);
+  if (!isId(transferId) || !parsed.success) return failed(UNKNOWN);
+  const seen = parsed.data;
+  return transfers.releaseTransfer(
+    transferId,
+    seen && { because: seen.because, ...(seen.problem && { problem: seen.problem }) },
+  );
 }
 
 export async function checkTransfer(transferId: string, inFull: boolean): Promise<ActionResult> {

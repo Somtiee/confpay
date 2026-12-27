@@ -84,7 +84,7 @@ Changed variables take effect with the next deployment. When an update brings a 
 - [SECURITY.md](./SECURITY.md): the rules everything follows, and known limits
 - [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md): how the copilot works and what a model sees
 - [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md): sign-in, wallets, invitations, payment authorisation
-- [docs/PAYMENTS.md](./docs/PAYMENTS.md): how a confidential payment works, and how to build on it
+- [PAYMENT_ARCHITECTURE.md](./PAYMENT_ARCHITECTURE.md): how a confidential payment works, and how to build on it
 - [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md): what is private, who can decrypt what, threats, limits
 - [docs/DATA_CLASSIFICATION.md](./docs/DATA_CLASSIFICATION.md): every kind of data, its protection and who reads it
 - [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md): real transactions on BNB testnet

@@ -160,7 +160,7 @@ employment record starts before its person has an account and outlives their acc
 
 The treasury wallet pays each person directly through Zama's ERC-7984 token. The server decides whether
 a payment may start, holds no key, and believes a transaction only after reading it on chain. The steps,
-states, files and the interface for payroll are in [docs/PAYMENTS.md](./docs/PAYMENTS.md).
+states, files and the interface for payroll are in [PAYMENT_ARCHITECTURE.md](./PAYMENT_ARCHITECTURE.md).
 
 `payment_requests` hold what was approved, `payment_items` who gets what, and `payment_transfers` each
 attempt to send it. A request's hash covers its items, and is checked again before anyone signs.
