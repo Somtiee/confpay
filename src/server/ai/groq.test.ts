@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { groqProvider } from "./groq";
 import { ModelError } from "./provider";
 
@@ -184,6 +184,23 @@ describe("when it does not work", () => {
     expect(waits).toEqual([1]);
     const [first, second] = api.requests.map(({ body }) => body.temperature as number);
     expect(second).toBeLessThan(first!);
+  });
+
+  it("keeps to a limit for as long as it takes, up to a minute", async () => {
+    const limit = { status: 429, after: "0.1" };
+    const api = await serve(limit, limit, limit, limit, { deltas: [{ content: "Four." }] });
+    const waits: number[] = [];
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const onWait = (seconds: number) => {
+        waits.push(seconds);
+        setImmediate(() => vi.advanceTimersByTime(seconds * 1000));
+      };
+      const { text } = await begin(api).next({ ...quiet, onWait });
+      expect([text, waits]).toEqual(["Four.", [1, 4, 9, 16]]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each([

@@ -133,7 +133,9 @@ async function ask(
 ) {
   let temperature = 1;
   let shown = false;
-  for (let attempt = 1; ; attempt++) {
+  let limited = 0;
+  let waited = 0;
+  for (let attempt = 1; ;) {
     const patience = AbortSignal.any([signal, AbortSignal.timeout(PATIENCE)]);
     try {
       const response = await fetch(url, {
@@ -162,14 +164,19 @@ async function ask(
         const code = error instanceof Error ? error.name : undefined;
         throw new ModelError("unavailable", { cause: error, code });
       }
-      const wait = error.wait ?? attempt * 1_000;
-      if (shown || !error.passes || attempt === ATTEMPTS || wait > LONGEST_WAIT) {
+      // The time they name is when a little is allowed again, which may not be enough yet. So a limit
+      // is worth asking about until the time is up, each time after a longer wait.
+      const wait =
+        error.wait === null ? attempt * 1_000 : Math.max(error.wait, (++limited) ** 2 * 1_000);
+      if (error.wait === null) attempt++;
+      else waited += wait;
+      if (shown || !error.passes || attempt > ATTEMPTS || waited > LONGEST_WAIT) {
         throw new ModelError(error.reason, { code: error.code });
       }
       // Their advice for a tool request that came out wrong: ask again, a little less freely.
       if (error.garbled) temperature -= 0.3;
       else {
-        if (error.wait) onWait?.(Math.ceil(wait / 1000));
+        if (error.wait !== null) onWait?.(Math.ceil(wait / 1000));
         await pause(wait, signal).catch((cause: unknown) => {
           throw new ModelError("timeout", { cause });
         });
