@@ -80,7 +80,7 @@ export function groqProvider(
       ];
       const functions = tools.map(({ name, description, parameters }) => ({
         type: "function" as const,
-        function: { name, description, parameters },
+        function: { name, description, parameters: allowingNull(parameters) },
       }));
       return {
         async next({ answers = [], onText, onWait, signal }): Promise<ModelStep> {
@@ -113,7 +113,7 @@ export function groqProvider(
             calls: asked.map(({ id, function: { name, arguments: input } }) => ({
               id,
               name,
-              input: parsed(input),
+              input: withoutNull(parsed(input)),
             })),
             usage,
           };
@@ -306,4 +306,48 @@ function parsed(json: string): unknown {
   } catch {
     return undefined;
   }
+}
+
+type Json = Record<string, unknown>;
+const isObject = (value: unknown): value is Json =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * These models write null for what they leave out, and Groq refuses the whole tool request when the
+ * tool did not allow that. So it is allowed here, and taken out again by `withoutNull`.
+ */
+function allowingNull(schema: unknown): Json {
+  if (!isObject(schema)) return {};
+  const required = Array.isArray(schema.required) ? schema.required : [];
+  const { properties, oneOf, items } = schema;
+  return {
+    ...schema,
+    ...(isObject(properties) && {
+      properties: Object.fromEntries(
+        Object.entries(properties).map(([name, property]) => {
+          const inner = allowingNull(property);
+          return [name, required.includes(name) ? inner : orNull(inner)];
+        }),
+      ),
+    }),
+    ...(Array.isArray(oneOf) && { oneOf: oneOf.map(allowingNull) }),
+    ...(isObject(items) && { items: allowingNull(items) }),
+  };
+}
+
+const orNull = (schema: Json): Json => ({
+  ...schema,
+  ...(typeof schema.type === "string" && { type: [schema.type, "null"] }),
+  ...(Array.isArray(schema.enum) && { enum: [...schema.enum, null] }),
+  ...(Array.isArray(schema.oneOf) && { oneOf: [...schema.oneOf, { type: "null" }] }),
+});
+
+function withoutNull(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutNull);
+  if (!isObject(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([name, part]) =>
+      part === null ? [] : [[name, withoutNull(part)]],
+    ),
+  );
 }

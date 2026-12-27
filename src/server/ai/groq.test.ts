@@ -136,6 +136,53 @@ describe("a question", () => {
     ]);
   });
 
+  it("lets the model write null for what it leaves out, and drops it", async () => {
+    const args = '{"kind":null,"amounts":{"basis":"same","each":null},"list":[{"a":null,"b":1}]}';
+    const api = await serve({ end: "tool_calls", deltas: [call("t1", "pay", args)] });
+    const text = { type: "string" };
+    const turn = api.provider.begin({
+      system: "",
+      tools: [
+        {
+          name: "pay",
+          description: "",
+          parameters: {
+            type: "object",
+            properties: {
+              kind: { type: "string", enum: ["a"] },
+              amounts: {
+                oneOf: [{ type: "object", properties: { basis: text }, required: ["basis"] }],
+              },
+              title: text,
+            },
+            required: ["title"],
+          },
+        },
+      ],
+      history: [],
+      message: "",
+    });
+    expect((await turn.next(quiet)).calls[0]!.input).toEqual({
+      amounts: { basis: "same" },
+      list: [{ b: 1 }],
+    });
+    const [tool] = api.requests[0]!.body.tools as { function: { parameters: object } }[];
+    expect(tool!.function.parameters).toEqual({
+      type: "object",
+      properties: {
+        kind: { type: ["string", "null"], enum: ["a", null] },
+        amounts: {
+          oneOf: [
+            { type: "object", properties: { basis: text }, required: ["basis"] },
+            { type: "null" },
+          ],
+        },
+        title: text,
+      },
+      required: ["title"],
+    });
+  });
+
   it("takes only the end of a long conversation along", async () => {
     const api = await serve({ deltas: [{ content: "Four." }] });
     await begin(api, 20).next(quiet);
