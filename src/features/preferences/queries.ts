@@ -10,6 +10,7 @@ const DEFAULTS: UserSettings = {
   app_payments: true,
   app_people: true,
   app_documents: true,
+  app_announcements: true,
   email_payments: false,
   email_people: false,
   email_documents: false,
@@ -20,13 +21,12 @@ export const getOwnSettings = cache(async (userId: string): Promise<UserSettings
     await requireSupabase()
   )
     .from("user_settings")
-    .select(
-      "theme, session_hours, app_payments, app_people, app_documents, email_payments, email_people, email_documents",
-    )
+    .select()
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw new Error("Could not load your settings", { cause: error });
-  return data ?? DEFAULTS;
+  // A database that is one update behind lacks the newest choices.
+  return { ...DEFAULTS, ...data };
 });
 
 /** The theme alone, for every page. The theme works without it, so it never fails a page. */

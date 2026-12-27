@@ -207,6 +207,7 @@ export type UserSettings = {
   app_payments: boolean;
   app_people: boolean;
   app_documents: boolean;
+  app_announcements: boolean;
   email_payments: boolean;
   email_people: boolean;
   email_documents: boolean;
@@ -221,6 +222,20 @@ export type OrganisationSettings = {
 };
 export type DocumentKind = "contract" | "payslip" | "statement" | "identity" | "tax" | "other";
 export type MediaType = "application/pdf" | "image/png" | "image/jpeg";
+/** Where a payday stands, for the person who is paid. */
+export type PaydayStage =
+  "planned" | "preparing" | "approval" | "approved" | "sending" | "failed" | "delayed" | "paid";
+/** How a payment to someone went. "arrived" is on the blockchain, but its amount is not checked. */
+export type ReceivedState = "confirming" | "arrived" | "paid" | "short" | "failed" | "extra";
+type PayslipFacts = {
+  run_name: string;
+  kind: RunKind;
+  frequency: Frequency | null;
+  cycle_date: string | null;
+  pay_date: string;
+  transfer_id: string;
+  created_at: string;
+};
 /** A table the API can read and only database functions write. */
 type ReadOnly<Row, Relationships extends unknown[] = []> = {
   Row: Row;
@@ -522,6 +537,13 @@ export type Database = {
         Relationships: [];
       };
       organisation_settings: ReadOnly<{ organisation_id: string } & OrganisationSettings>;
+      announcements: ReadOnly<{
+        id: string;
+        organisation_id: string;
+        title: string;
+        body: string;
+        created_at: string;
+      }>;
       payroll_calendars: ReadOnly<{
         organisation_id: string;
         time_zone: string;
@@ -802,12 +824,58 @@ export type Database = {
         Returns: {
           organisation_id: string;
           id: string | null;
+          /** Their own line of a prepared run. Null while it is only a date in a plan. */
+          item_id: string | null;
           name: string;
           kind: RunKind;
           pay_date: string;
-          stage: "planned" | "preparing" | "approved" | "sending" | "delayed" | "paid";
+          stage: PaydayStage;
           frequency: Frequency | null;
+          asset: string;
+          today: string;
+          time_zone: string;
         }[];
+      };
+      post_announcement: {
+        Args: { target_organisation: string; heading: string; message: string };
+        Returns: string;
+      };
+      remove_announcement: { Args: { target_announcement: string }; Returns: undefined };
+      my_payment_sender: { Args: { target_transfer: string }; Returns: string | null };
+      my_pay_record: {
+        Args: { target_transfer: string } | { target_run_item: string };
+        Returns: {
+          worker_id: string | null;
+          amount: number;
+          sealed: string | null;
+          note: string | null;
+        }[];
+      };
+      my_payslips: {
+        Args: Record<never, never>;
+        Returns: (PayslipFacts & { id: string; organisation_id: string })[];
+      };
+      my_payslip: {
+        Args: { target_payslip: string };
+        Returns: (PayslipFacts & {
+          id: string;
+          organisation_id: string;
+          worker_id: string;
+          organisation_name: string;
+          person: string;
+          classification: Classification;
+          job_title: string | null;
+          department: string | null;
+          staff_number: string | null;
+          asset: string;
+          sealed: string;
+          note: string | null;
+          amount: number;
+          tx_hash: string;
+          block_number: number;
+          recipient_address: string;
+          confirmed_at: string;
+        })[];
       };
       create_organisation: {
         Args: { organisation_name: string; accepted_terms: string };
@@ -873,13 +941,17 @@ export type Database = {
           id: string;
           organisation_id: string;
           reference: string;
-          status: Extract<TransferStatus, "submitted" | "confirmed">;
+          status: Exclude<TransferStatus, "sending" | "released">;
+          state: ReceivedState;
+          kind: RunKind | "single";
+          pay_date: string | null;
           recipient_address: string;
           tx_hash: string;
           encrypted_amount: string | null;
           block_number: number | null;
           started_at: string;
           confirmed_at: string | null;
+          payslip_id: string | null;
         }[];
       };
       workforce_summary: {

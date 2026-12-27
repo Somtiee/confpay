@@ -8,7 +8,7 @@ import { type ReactNode, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { glide } from "@/components/motion/transitions";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { type AppModule, bottomNavigation, isActive } from "@/config/modules";
+import { type AppModule, bottomNavigation, isWithin } from "@/config/modules";
 import { cn } from "@/lib/utils";
 import { NavLinks } from "./nav-links";
 
@@ -35,7 +35,7 @@ export function MobileNavigation({
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {items.map((module) => {
           const { href, label, shortLabel, icon: Icon } = module;
-          const active = isActive(pathname, module);
+          const active = isWithin(pathname, module);
           return (
             <li key={href}>
               <Link

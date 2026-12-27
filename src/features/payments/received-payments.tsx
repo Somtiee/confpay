@@ -1,36 +1,34 @@
 "use client";
 
 import { useQueries } from "@tanstack/react-query";
-import { Eye, EyeOff, Inbox } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import type { Hex } from "viem";
 import { useConnection } from "wagmi";
 import { chain, payrollToken } from "@/blockchain/network";
 import { moneyProblem } from "@/blockchain/payment-problem";
 import { useConfidentialWallet } from "@/blockchain/use-confidential-money";
-import {
-  ConfidentialAmount,
-  type ConfidentialValue,
-} from "@/components/product/confidential-amount";
+import { type ConfidentialValue } from "@/components/product/confidential-amount";
 import { PaymentReceipt } from "@/components/product/payment-receipt";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { Card } from "@/components/ui/card";
 import { TransactionLink } from "@/features/money/transaction-link";
+import { useHideWhenAway } from "@/features/money/use-hide-when-away";
 import { useReveal } from "@/features/money/use-reveal";
 import { WalletRequired } from "@/features/money/wallet-required";
 import { sameAddress } from "@/lib/address";
-import { formatDate, formatDateTime } from "@/lib/format-date";
+import { formatDateTime } from "@/lib/format-date";
 import type { ReceivedPayment } from "./queries";
 
 const { symbol, decimals } = payrollToken;
 
 /**
- * Opens the amounts someone was paid, with the wallet they were paid to. CONFPAY never sends an
- * amount to this page: it holds pointers to encrypted values, and only that wallet can open them.
+ * Opens the amounts someone was paid, with the wallet they were paid to. What these show was read
+ * from the blockchain and decrypted here: this page only gets pointers to encrypted values.
  */
-function useAmounts(payments: readonly ReceivedPayment[], asked: boolean) {
+export function useAmounts(payments: readonly ReceivedPayment[], asked: boolean) {
   const wallet = useConfidentialWallet();
   const connected = useConnection().address;
   const results = useQueries({
@@ -54,7 +52,7 @@ function useAmounts(payments: readonly ReceivedPayment[], asked: boolean) {
   return { values, problem: failure ? moneyProblem(failure) : null };
 }
 
-function OpenAmounts({
+export function OpenAmounts({
   wallet,
   open,
   onChange,
@@ -88,76 +86,20 @@ function OpenAmounts({
   );
 }
 
-const NothingArrived = () => (
+export const NothingArrived = () => (
   <p className="text-xs text-warning">
     This transfer moved nothing. Ask your employer to send it again.
   </p>
 );
-const arrivedEmpty = (value: ConfidentialValue) =>
+export const arrivedEmpty = (value: ConfidentialValue) =>
   value.status === "revealed" && value.amount === 0n;
 
-/** The paying wallet is left out: anyone can look it up on the transaction, but it is not ours to list. */
 type Props = { payments: readonly ReceivedPayment[]; employer: string };
-
-/** Everything someone has been paid, sealed until they open it. */
-export function ReceivedPayments({ payments, employer }: Props) {
-  const [open, setOpen] = useState(false);
-  const { values, problem } = useAmounts(payments, open);
-  return (
-    <Card>
-      <CardHeader title="Payments" hint="Newest first" />
-      <div className="px-5 pt-3 pb-5">
-        <OpenAmounts wallet={payments[0]!.to} open={open} onChange={setOpen} />
-        {problem ? (
-          <Alert role="alert" variant="danger" className="mt-4">
-            <p className="font-medium">{problem.title}</p>
-            <p>{problem.description}</p>
-          </Alert>
-        ) : null}
-      </div>
-      <ul className="divide-y border-t">
-        {payments.map(({ id, reference, confirmed, at, hash }, index) => (
-          <li
-            key={id}
-            className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-5 py-4 text-sm"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-accent-soft text-accent-text max-sm:hidden">
-                <Inbox aria-hidden className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate font-medium">{reference}</p>
-                <p className="text-xs text-muted-foreground">
-                  {formatDate(at)} from {employer}
-                </p>
-              </div>
-            </div>
-            <ConfidentialAmount
-              value={values[index]!}
-              symbol={symbol}
-              decimals={decimals}
-              className="justify-self-end font-semibold"
-            />
-            <div className="sm:pl-12">
-              {arrivedEmpty(values[index]!) ? <NothingArrived /> : <TransactionLink hash={hash} />}
-            </div>
-            <div className="justify-self-end">
-              {confirmed ? (
-                <StatusBadge tone="success">On the blockchain</StatusBadge>
-              ) : (
-                <StatusBadge tone="progress">Confirming</StatusBadge>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
 
 /** One receipt per payment the network has recorded. */
 export function Receipts({ payments, employer }: Props) {
   const [open, setOpen] = useState(false);
+  useHideWhenAway(open, () => setOpen(false));
   const { values, problem } = useAmounts(payments, open);
   return (
     <>
@@ -183,6 +125,11 @@ export function Receipts({ payments, employer }: Props) {
               symbol={symbol}
               decimals={decimals}
               note={arrivedEmpty(values[index]!) ? <NothingArrived /> : undefined}
+              action={
+                <Button asChild variant="outline" size="sm" className="w-full">
+                  <Link href={`/app/employee/payments/${payment.id}`}>Details and download</Link>
+                </Button>
+              }
               facts={[
                 { term: "Recorded", detail: formatDateTime(payment.at) },
                 { term: "From", detail: employer },

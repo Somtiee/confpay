@@ -4,6 +4,7 @@ import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PapersNav } from "@/components/workspace/employee-sections";
 import { employeeModules } from "@/config/modules";
 import { DocumentList } from "@/features/documents/document-list";
 import { getDocuments } from "@/features/documents/queries";
@@ -62,6 +63,7 @@ export default async function EmployeeDocumentsPage() {
       >
         Between you and {organisationName}.
       </PageHeading>
+      <PapersNav />
       {groups.length === 0 ? (
         <Card>
           <EmptyState icon={page.icon} title="No documents yet">

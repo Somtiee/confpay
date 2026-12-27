@@ -81,6 +81,7 @@ Changed variables take effect with the next deployment. When an update brings a 
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md): structure, boundaries, privacy model and decisions
 - [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md): what is built, verified and blocked
+- [EMPLOYEE_PORTAL.md](./EMPLOYEE_PORTAL.md): what people who are paid can do and see, and where amounts come from
 - [SECURITY.md](./SECURITY.md): the rules everything follows, and known limits
 - [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md): how the copilot works and what a model sees
 - [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md): sign-in, wallets, invitations, payment authorisation

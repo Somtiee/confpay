@@ -1,9 +1,12 @@
 import "server-only";
 import type { Route } from "next";
+import { cache } from "react";
 import { memberName } from "@/features/people/queries";
 import type { Attempt } from "./execution-state";
 import { latestTransfer, type PaymentState, type TransferState } from "./progress";
+import type { RunKind } from "@/features/payroll/runs";
 import { requireSupabase } from "@/server/supabase/client";
+import type { ReceivedState } from "@/server/supabase/database.types";
 
 export async function getPaymentControls(organisationId: string) {
   const supabase = await requireSupabase();
@@ -251,29 +254,56 @@ export async function getPaymentsTo(organisationId: string, userId: string, limi
 
 export type ReceivedPayment = {
   id: string;
+  organisationId: string;
   reference: string;
-  confirmed: boolean;
+  state: ReceivedState;
+  /** The kind of pay run it was part of, or "single" for a payment outside payroll. */
+  kind: RunKind | "single";
+  payDate: string | null;
   to: string;
   hash: string;
   encryptedAmount: string | null;
   blockNumber: number | null;
   at: string;
+  sentAt: string;
+  confirmedAt: string | null;
+  payslipId: string | null;
 };
 
-/** What the signed-in person has been paid here. The database has no way to tell them the amount. */
-export async function getReceivedPayments(organisationId: string): Promise<ReceivedPayment[]> {
+/**
+ * What the signed-in person has been paid, by every employer, newest first. Amounts are not in it:
+ * they are opened with a wallet, or asked for one at a time from the payroll record.
+ */
+export const getAllReceivedPayments = cache(async (): Promise<ReceivedPayment[]> => {
   const { data, error } = await (await requireSupabase()).rpc("my_payments", {});
   if (error) throw new Error("Could not load your payments", { cause: error });
-  return data
-    .filter((row) => row.organisation_id === organisationId)
-    .map((row) => ({
-      id: row.id,
-      reference: row.reference,
-      confirmed: row.status === "confirmed",
-      to: row.recipient_address,
-      hash: row.tx_hash,
-      encryptedAmount: row.encrypted_amount,
-      blockNumber: row.block_number,
-      at: row.confirmed_at ?? row.started_at,
-    }));
+  return data.map((row) => ({
+    id: row.id,
+    organisationId: row.organisation_id,
+    reference: row.reference,
+    state: row.state,
+    kind: row.kind,
+    payDate: row.pay_date,
+    to: row.recipient_address,
+    hash: row.tx_hash,
+    encryptedAmount: row.encrypted_amount,
+    blockNumber: row.block_number,
+    at: row.confirmed_at ?? row.started_at,
+    sentAt: row.started_at,
+    confirmedAt: row.confirmed_at,
+    payslipId: row.payslip_id,
+  }));
+});
+
+/** The same, from one employer. */
+export const getReceivedPayments = async (organisationId: string) =>
+  (await getAllReceivedPayments()).filter((payment) => payment.organisationId === organisationId);
+
+/** The wallet that paid someone. Public, as it stands on the transaction. */
+export async function getPaymentSender(paymentId: string): Promise<string | null> {
+  const { data, error } = await (
+    await requireSupabase()
+  ).rpc("my_payment_sender", { target_transfer: paymentId });
+  if (error) throw new Error("Could not load the sender", { cause: error });
+  return data;
 }

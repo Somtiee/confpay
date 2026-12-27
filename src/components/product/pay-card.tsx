@@ -33,7 +33,7 @@ export function PayCard({
     <div
       style={INK}
       className={cn(
-        "relative isolate overflow-hidden rounded-xl bg-[linear-gradient(155deg,#1f58ee,#0f43cf_58%,#0a318f)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_28px_60px_-28px_#1550ec]",
+        "relative isolate flex flex-col overflow-hidden rounded-xl bg-[linear-gradient(155deg,#1f58ee,#0f43cf_58%,#0a318f)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_28px_60px_-28px_#1550ec]",
         className,
       )}
     >
@@ -42,7 +42,7 @@ export function PayCard({
         aria-hidden
         className="absolute inset-y-0 right-0 -z-1 w-2/3 bg-[radial-gradient(rgb(255_255_255/0.5)_1px,transparent_1.6px)] [mask-image:linear-gradient(100deg,transparent_30%,black)] bg-size-[14px_14px] opacity-35"
       />
-      <div className="p-6 sm:p-8">
+      <div className="flex-1 p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <p className="flex items-center gap-2 text-sm text-white/90">
             <CalendarDays aria-hidden className="size-4" /> {label}

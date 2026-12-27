@@ -70,7 +70,7 @@ export function HoldingsPanel({
 
   return (
     <Card className="overflow-hidden">
-      <div className="grid lg:grid-cols-[1.25fr_1fr]">
+      <div className="grid *:min-w-0 lg:grid-cols-[1.25fr_1fr]">
         <div className="p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <h2 className="font-sans text-sm font-semibold">{title}</h2>
@@ -85,13 +85,18 @@ export function HoldingsPanel({
             </a>
           </div>
           <p className="mt-6 text-sm text-muted-foreground">Confidential balance</p>
-          <div className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <div className="mt-1 font-display text-2xl font-semibold tracking-tight sm:text-4xl">
             {hasConfidential === false ? (
               <span className="tabular-nums">
                 0.00 <span className="text-[0.8em] text-muted-foreground">{symbol}</span>
               </span>
             ) : (
-              <ConfidentialAmount value={value} symbol={symbol} decimals={decimals} />
+              <ConfidentialAmount
+                value={value}
+                symbol={symbol}
+                decimals={decimals}
+                className="whitespace-normal"
+              />
             )}
           </div>
           <p className="mt-2 text-sm text-muted-foreground">

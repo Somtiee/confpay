@@ -9,7 +9,7 @@ const found = new Set<string>();
  * once true, as a migration does not go away.
  */
 export async function databaseHas(
-  table: "payroll_calendars" | "copilot_requests",
+  table: "announcements" | "copilot_requests" | "payroll_calendars",
 ): Promise<boolean> {
   if (found.has(table)) return true;
   const { error } = await (await requireSupabase()).from(table).select("organisation_id").limit(1);

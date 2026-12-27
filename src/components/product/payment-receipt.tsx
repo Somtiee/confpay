@@ -11,6 +11,7 @@ export function PaymentReceipt({
   decimals,
   note,
   facts,
+  action,
 }: {
   /** Leave the default only where the amount has been compared with what was owed. */
   title?: string;
@@ -19,6 +20,7 @@ export function PaymentReceipt({
   decimals: number;
   note?: ReactNode;
   facts: readonly { term: string; detail: ReactNode; mono?: boolean }[];
+  action?: ReactNode;
 }) {
   return (
     <div className="@container mx-auto h-full max-w-md rounded-lg border bg-raised shadow-raised">
@@ -45,6 +47,7 @@ export function PaymentReceipt({
           </div>
         ))}
       </dl>
+      {action ? <div className="px-6 pb-6">{action}</div> : null}
     </div>
   );
 }

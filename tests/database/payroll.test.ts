@@ -912,11 +912,21 @@ describe("what someone who is paid sees", () => {
       rule: { starts_on: day(2) },
     });
     const planned = await paydays(loner);
-    expect(planned).toHaveLength(6);
+    expect(planned).toHaveLength(12);
     expect(planned[0]).toMatchObject({ stage: "planned", name: "Loner's pay" });
-    expect(Object.keys(planned[0]!).sort()).toEqual(
-      ["frequency", "id", "kind", "name", "organisation_id", "pay_date", "stage"].sort(),
-    );
+    expect(Object.keys(planned[0]!).sort()).toEqual([
+      "asset",
+      "frequency",
+      "id",
+      "item_id",
+      "kind",
+      "name",
+      "organisation_id",
+      "pay_date",
+      "stage",
+      "time_zone",
+      "today",
+    ]);
 
     await as(team.payroll_manager, "select prepare_next_cycle($1)", [plan]);
     const [prepared] = await runsOf(plan);
@@ -924,6 +934,7 @@ describe("what someone who is paid sees", () => {
       (await paydays(loner)).find(({ stage: at }) => at !== "planned")?.stage;
     expect(await stage()).toBe("preparing");
     await submit(team.payroll_manager, prepared!.id);
+    expect(await stage()).toBe("approval");
     await decide(team.owner, prepared!.id);
     expect(await stage()).toBe("approved");
     await authorise(team.admin, prepared!.id);

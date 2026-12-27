@@ -17,7 +17,7 @@ import { shortAddress } from "@/lib/address";
 import { formatDate } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
 
-const { employment, settings } = employeeModules;
+const { employment, wallet: walletPage } = employeeModules;
 
 export const metadata: Metadata = { title: employment.label };
 
@@ -111,7 +111,7 @@ export default async function EmploymentPage() {
               <p className="text-muted-foreground">You cannot be paid until you choose a wallet.</p>
             )}
             <Button asChild variant="outline" className="mt-5 w-full">
-              <Link href={settings.href}>{wallet ? "Change wallet" : "Choose a wallet"}</Link>
+              <Link href={walletPage.href}>{wallet ? "Change wallet" : "Choose a wallet"}</Link>
             </Button>
             {earlier.length > 0 ? (
               <details className="mt-4 border-t pt-3">

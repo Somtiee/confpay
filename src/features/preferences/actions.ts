@@ -17,6 +17,7 @@ const settingSchema = z
     app_payments: z.boolean(),
     app_people: z.boolean(),
     app_documents: z.boolean(),
+    app_announcements: z.boolean(),
     email_payments: z.boolean(),
     email_people: z.boolean(),
     email_documents: z.boolean(),

@@ -59,6 +59,20 @@ In full: [PAYMENT_ARCHITECTURE.md](./PAYMENT_ARCHITECTURE.md).
 Attempts keep who started them, which wallet sent them, when, the hash, the result and why one ended. They
 hold no signature, no key and no amount. The activity log repeats this without amounts.
 
+## The employee portal
+
+In full: [EMPLOYEE_PORTAL.md](./EMPLOYEE_PORTAL.md).
+
+| Threat                                       | What prevents it                                                                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Reading a colleague's payment or payslip     | The database takes the person from the session. Someone else's id answers like one that does not exist     |
+| Passing a payslip link around                | No public file exists. The PDF is made per download, for its owner's session, and is not cached            |
+| Opening a colleague's or the payer's balance | Zama's access control list on chain, which no website can talk round                                       |
+| Showing a figure nobody decrypted            | A refusal shows none, and drops an earlier one. Payroll records are never presented as read from the chain |
+| Pay redirected by connecting a wallet        | Only a wallet proved by signature can be chosen, in a separate step, with notice, history and approval     |
+| Someone looking over a shoulder              | Amounts are covered until asked for, and again on hiding, switching wallets or leaving the tab             |
+| Amounts in alerts                            | Notifications have no field for one                                                                        |
+
 ## Requests
 
 - Server actions accept only requests from the site itself (Next.js compares origins). The copilot's

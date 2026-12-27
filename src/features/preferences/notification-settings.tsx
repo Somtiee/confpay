@@ -6,9 +6,9 @@ import type { UserSettings } from "@/server/supabase/database.types";
 import { saveSetting } from "./actions";
 
 const TOPICS = [
-  { topic: "payments", label: "Payments", hint: "Approvals, and money that reached you" },
+  { topic: "payments", label: "Payments", hint: "Paydays, approvals, and money that reached you" },
   { topic: "people", label: "People", hint: "Who joined, and changes to your own record" },
-  { topic: "documents", label: "Documents", hint: "Files shared with you or sent to you" },
+  { topic: "documents", label: "Documents", hint: "Payslips, and files shared with you" },
 ] as const;
 
 export function NotificationSettings({
@@ -23,7 +23,7 @@ export function NotificationSettings({
     <>
       <SettingsSection
         title="Notifications"
-        description="What appears under the bell in CONFPAY. Changes to your sign-in wallets always do."
+        description="What appears under the bell in CONFPAY. Changes to your wallets always do."
       >
         <div className="space-y-5">
           {TOPICS.map(({ topic, label, hint }) => (
@@ -35,6 +35,12 @@ export function NotificationSettings({
               action={(checked) => saveSetting({ [`app_${topic}`]: checked })}
             />
           ))}
+          <SettingSwitch
+            label="Announcements"
+            hint="What your employer tells everyone"
+            checked={settings.app_announcements}
+            action={(checked) => saveSetting({ app_announcements: checked })}
+          />
         </div>
       </SettingsSection>
       <SettingsSection

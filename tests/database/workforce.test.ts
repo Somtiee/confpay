@@ -605,7 +605,7 @@ describe("notifications and settings", () => {
       who.session,
       newAddress(),
     ]);
-    expect(await news(who)).toEqual(["security.wallet_added"]);
+    expect(await news(who)).toEqual(["security.wallet_added", "people.welcome"]);
   });
 
   it("let someone choose how long a sign-in lasts and end one of their own", async () => {

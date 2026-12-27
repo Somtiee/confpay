@@ -42,7 +42,7 @@ it("has words for everything that happens to a pay run", () => {
 
 it("leads to the page in the workspace someone is in", () => {
   const wallet = { wallet: "0x00000000000000000000000000000000000000aa" };
-  expect(tell("security.wallet_added", wallet, "employee").href).toBe("/app/employee/settings");
+  expect(tell("security.wallet_added", wallet, "employee").href).toBe("/app/employee/wallet");
   expect(tell("security.wallet_added", wallet, "employer").href).toBe("/app/employer/account");
   expect(tell("people.joined", { person: "Ada", worker: "7" }, "employer")).toMatchObject({
     title: "Ada accepted your invitation",
@@ -55,5 +55,25 @@ it("asks for a check when a pay wallet changes, not when it is first chosen", ()
   expect(tell("people.payout_wallet", person, "employer").body).toContain("whether it was them");
   expect(tell("people.payout_wallet", { ...person, first: "yes" }, "employer").body).toBe(
     undefined,
+  );
+});
+
+it("has words for everything someone who is paid is told", () => {
+  const portal = read("20270103000000_employee_portal");
+  const kinds = [
+    ...portal.matchAll(/'((?:payment|payday|payslip|announcement|people|security)\.[a-z_]+)'/g),
+  ].map(([, kind]) => kind!);
+  expect(new Set(kinds).size).toBeGreaterThan(8);
+  for (const kind of kinds.filter((kind) => kind !== "announcement.removed")) {
+    const { title, href } = tell(kind, {}, "employee");
+    expect(title, kind).not.toBe("Something changed in your account");
+    expect(href, kind).toMatch(/^\/app\/employee\//);
+  }
+  expect(tell("payday.soon", { run: "June", date: "2027-06-30" }, "employee")).toMatchObject({
+    title: "Payday is near: June",
+    body: "It is planned for 30 Jun 2027.",
+  });
+  expect(tell("payment.received", { transfer: "7" }, "employee").href).toBe(
+    "/app/employee/payments/7",
   );
 });

@@ -7,6 +7,7 @@ import { getBatches } from "@/server/payroll/execution";
 import { requireSupabase } from "@/server/supabase/client";
 import type {
   Database,
+  PaydayStage,
   PayState,
   RuleColumns,
   WorkerStatus,
@@ -544,14 +545,21 @@ export async function getPaidRuns(organisationId: string, limit = 24): Promise<P
 export type Payday = {
   /** Null while it is only a date in a plan. */
   id: string | null;
+  /** Their own line in the run, to ask for its approved amount. */
+  itemId: string | null;
+  organisationId: string;
   name: string;
   kind: RunKind;
   payDate: string;
-  stage: "planned" | "preparing" | "approved" | "sending" | "delayed" | "paid";
+  stage: PaydayStage;
   frequency: Rule["frequency"] | null;
+  asset: string;
+  /** The day it is now where the organisation is, and its time zone. */
+  today: string;
+  timeZone: string;
 };
 
-/** Someone's own paydays, soonest first. The database has no amounts in its answer. */
+/** Someone's own paydays with one employer, soonest first. There are no amounts in the answer. */
 export const getPaydays = cache(async (organisationId: string): Promise<Payday[]> => {
   const { data, error } = await (await requireSupabase()).rpc("my_paydays", {});
   if (error) throw new Error("Could not load your paydays", { cause: error });
@@ -559,10 +567,15 @@ export const getPaydays = cache(async (organisationId: string): Promise<Payday[]
     .filter((row) => row.organisation_id === organisationId)
     .map((row) => ({
       id: row.id,
+      itemId: row.item_id,
+      organisationId: row.organisation_id,
       name: row.name,
       kind: row.kind,
       payDate: row.pay_date,
       stage: row.stage,
       frequency: row.frequency,
+      asset: row.asset,
+      today: row.today,
+      timeZone: row.time_zone,
     }));
 });

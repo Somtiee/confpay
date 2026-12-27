@@ -140,6 +140,8 @@ employment record starts before its person has an account and outlives their acc
 | `notifications`                  | What each person was told, without amounts                                   |
 | `user_settings`                  | Theme, session length, which notifications                                   |
 | `organisation_settings`          | Who else reads pay, pay wallet approval, alerts                              |
+| `payslips`                       | A final snapshot per checked payroll payment, amounts as ciphertext          |
+| `announcements`                  | What an organisation told everyone in it                                     |
 | `email_deliveries`               | Empty until email is sent. Will hold the kind and outcome, not the address   |
 
 - **Joining.** Adding someone creates the record and an invitation bound to their wallet, in one
@@ -172,6 +174,12 @@ a `payroll_runs` row for people to review, whether or not anyone has the site op
 one payment request, linked through `payroll_batches`, and everything after that is the payment service
 above. Preparing, approving, authorising and holding the treasury wallet are four separate rights. States,
 rules and the interface for the execution service are in [docs/PAYROLL.md](./docs/PAYROLL.md).
+
+## Employee portal
+
+Pages for the person who is paid, over the same payments and payroll. Database functions named `my_…` give out
+the caller's own records and nothing else. PDFs are made per request in `src/server/pdf`. In full:
+[EMPLOYEE_PORTAL.md](./EMPLOYEE_PORTAL.md).
 
 ## AI Payout Copilot
 

@@ -4,18 +4,17 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { glide } from "@/components/motion/transitions";
-import { type AppModule, employeeModules, isActive, navigation } from "@/config/modules";
+import { type AppModule, employeeModules, isWithin, navigation } from "@/config/modules";
 import { cn } from "@/lib/utils";
 
-/** All of them but the two that stand on the right of the bar: the bell and the wallet. */
-const modules: AppModule[] = navigation.employee
-  .flatMap((group): AppModule[] => group.modules)
-  .filter(
-    ({ href }) =>
-      ![employeeModules.notifications.href, employeeModules.settings.href].some(
-        (own) => own === href,
-      ),
-  );
+const every: AppModule[] = navigation.employee.flatMap((group): AppModule[] => group.modules);
+/** Not here: the bell and the settings stand on the right, and sections are under their page. */
+const elsewhere: readonly string[] = [
+  employeeModules.notifications.href,
+  employeeModules.settings.href,
+  ...every.flatMap(({ sections = [] }) => sections),
+];
+const modules = every.filter(({ href }) => !elsewhere.includes(href));
 
 /** The employee portal has few places to go, so they fit across the top. */
 export function TopNav() {
@@ -24,7 +23,7 @@ export function TopNav() {
     <nav aria-label="Workspace" className="hidden rounded-full border bg-subtle p-1 lg:block">
       <ul className="flex">
         {modules.map((module) => {
-          const active = isActive(pathname, module);
+          const active = isWithin(pathname, module);
           return (
             <li key={module.href}>
               <Link

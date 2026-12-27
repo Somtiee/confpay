@@ -1,11 +1,18 @@
+import { ChevronRight, Download, ScrollText } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
 import { SamplePayslip } from "@/components/showcase/sample-payslip";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PapersNav } from "@/components/workspace/employee-sections";
 import { employeeModules } from "@/config/modules";
 import { DocumentList } from "@/features/documents/document-list";
 import { getDocuments } from "@/features/documents/queries";
+import { cycleOf } from "@/features/payslips/cycle";
+import { getPayslips } from "@/features/payslips/queries";
+import { formatDate } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
 
 const { payslips } = employeeModules;
@@ -15,31 +22,85 @@ export const metadata: Metadata = { title: payslips.label };
 export default async function PayslipsPage() {
   const { membership } = await requireWorkspace("employee");
   const { organisationId, organisationName } = membership;
-  const documents = await getDocuments(organisationId, { kind: "payslip" });
+  const [own, documents] = await Promise.all([
+    getPayslips(organisationId),
+    getDocuments(organisationId, { kind: "payslip" }),
+  ]);
+  const none = own.length === 0 && documents.length === 0;
   return (
     <>
-      <PageHeading title={payslips.label}>The ones {organisationName} shared with you.</PageHeading>
-      <Card>
-        {documents.length > 0 ? (
-          <DocumentList
-            organisationId={organisationId}
-            documents={documents.map((document) => ({ ...document, manages: false }))}
-          />
-        ) : (
+      <PageHeading title={payslips.label}>
+        From {organisationName}. Only you can open the ones listed here as yours.
+      </PageHeading>
+      <PapersNav />
+      {none ? (
+        <Card>
           <EmptyState icon={payslips.icon} title="No payslips yet">
-            <p>You are told when {organisationName} shares one. Only you and they can open it.</p>
+            <p>
+              You get one for every pay run, as soon as {organisationName} has checked that your
+              payment arrived in full.
+            </p>
           </EmptyState>
-        )}
-      </Card>
-      {documents.length > 0 ? null : (
+        </Card>
+      ) : null}
+      {own.length > 0 ? (
+        <Card>
+          <CardHeader title="Your payslips" hint="Made from the approved payroll record" />
+          <ul className="mt-2 divide-y border-t">
+            {own.map((slip) => (
+              <li key={slip.id} className="flex items-center gap-1 pr-2 text-sm sm:pr-3">
+                <Link
+                  href={`/app/employee/payslips/${slip.id}`}
+                  className="group flex min-w-0 flex-1 items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-accent-soft text-accent-text">
+                    <ScrollText aria-hidden className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{formatDate(slip.payDate)}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {slip.name} · {cycleOf(slip)}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    aria-hidden
+                    className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                  />
+                </Link>
+                <Button asChild variant="ghost" size="icon">
+                  <a
+                    href={`${payslips.href}/${slip.id}/file`}
+                    download
+                    aria-label={`Download the payslip of ${formatDate(slip.payDate)}`}
+                  >
+                    <Download aria-hidden />
+                  </a>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+      {documents.length > 0 ? (
+        <Card className="mt-4">
+          <CardHeader
+            title={`Files from ${organisationName}`}
+            hint="Payslips they made themselves and shared with you"
+          />
+          <div className="mt-2 border-t">
+            <DocumentList
+              organisationId={organisationId}
+              documents={documents.map((document) => ({ ...document, manages: false }))}
+            />
+          </div>
+        </Card>
+      ) : null}
+      {none ? (
         <section className="mt-10">
-          <h2 className="mb-1 text-heading">What CONFPAY is building</h2>
-          <p className="mb-4 text-sm text-muted-foreground">
-            A payslip made from the payment itself. Until then your employer adds their own.
-          </p>
+          <h2 className="mb-4 text-heading">What one looks like</h2>
           <SamplePayslip />
         </section>
-      )}
+      ) : null}
     </>
   );
 }

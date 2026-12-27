@@ -20,6 +20,7 @@ export function WalletRequired({
   address,
   name,
   reason,
+  before,
   children,
 }: {
   address: string;
@@ -27,13 +28,22 @@ export function WalletRequired({
   name: string;
   /** Completes "Connect the treasury wallet to …". */
   reason: string;
+  /** Shown above what to do about it, while the wallet is not there. */
+  before?: ReactNode;
   children: ReactNode;
 }) {
   const hydrated = useHydrated();
   const { address: connected, chainId } = useConnection();
   const [open, setOpen] = useState(false);
 
-  if (!hydrated) return <div className="h-11" />;
+  if (!hydrated) {
+    return (
+      <>
+        {before}
+        <div className="h-11" />
+      </>
+    );
+  }
   if (connected && sameAddress(connected, address)) {
     if (chainId !== chain.id) return <NetworkStatus />;
     // Another account must never inherit what this one had opened.
@@ -41,6 +51,7 @@ export function WalletRequired({
   }
   return (
     <div className="space-y-3 text-sm">
+      {before}
       {connected ? (
         <p className="flex gap-2.5">
           <ArrowLeftRight aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />

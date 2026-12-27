@@ -118,6 +118,8 @@ export function PayoutWallet({ wallets, saved }: { wallets: OwnWallet[]; saved: 
               <p className="min-w-0 flex-1 basis-56 font-mono text-xs break-all">{address}</p>
               {chosen ? (
                 <Badge>You are paid here</Badge>
+              ) : saved ? (
+                <ChangePayoutWallet id={id} from={saved} to={address} />
               ) : (
                 <ActionButton
                   variant="outline"
@@ -135,5 +137,53 @@ export function PayoutWallet({ wallets, saved }: { wallets: OwnWallet[]; saved: 
       </ul>
       <AddWallet wallets={wallets} />
     </div>
+  );
+}
+
+/** Money goes there and cannot be called back, so a change is read over before it is made. */
+function ChangePayoutWallet({ id, from, to }: { id: string; from: string; to: string }) {
+  const [open, setOpen] = useState(false);
+  const toast = useToast();
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" aria-label={`Be paid here, ${shortAddress(to)}`}>
+          Be paid here
+        </Button>
+      </DialogTrigger>
+      <DialogContent title="Change where you are paid?">
+        <dl className="space-y-3 text-sm">
+          {[
+            ["From", from],
+            ["To", to],
+          ].map(([term, address]) => (
+            <div key={term} className="rounded-md bg-muted px-4 py-3">
+              <dt className="text-xs text-muted-foreground">{term}</dt>
+              <dd className="font-mono text-xs break-all">{address}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul className="mt-5 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+          <li>Your employers see the change, and may have to approve it before they pay you.</li>
+          <li>It counts for payments prepared from now on. Those already sent do not change.</li>
+          <li>
+            One that is prepared and not sent yet is stopped, not redirected. Your employer prepares
+            it again.
+          </li>
+        </ul>
+        <ActionButton
+          variant="accent"
+          className="mt-6 w-full"
+          action={setPayoutWallet.bind(null, id)}
+          pendingLabel="Saving…"
+          onDone={() => {
+            setOpen(false);
+            toast({ tone: "success", title: "Your pay wallet was changed" });
+          }}
+        >
+          Change it
+        </ActionButton>
+      </DialogContent>
+    </Dialog>
   );
 }

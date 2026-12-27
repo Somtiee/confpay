@@ -318,7 +318,8 @@
     @apply border-border;
   }
   html {
-    @apply scroll-pt-24 bg-background;
+    /* Room for the bars at the top, and at the bottom on phones, so neither covers what has focus. */
+    @apply scroll-pt-24 bg-background max-lg:scroll-pb-24;
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;

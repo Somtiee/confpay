@@ -80,6 +80,10 @@ export function describe({ action, actor_id, subject_id, details, ...entry }: En
       return `${actor} appointed ${subject} to authorise payments`;
     case "payment_executor.removed":
       return `${actor} stopped ${subject} authorising payments`;
+    case "announcement.posted":
+      return `${actor} announced “${details.title}”`;
+    case "announcement.removed":
+      return `${actor} took back the announcement “${details.title}”`;
     case "payment.requested":
       return `${actor} asked for approval of ${details.reference}`;
     case "payment.sent":

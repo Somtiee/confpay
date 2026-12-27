@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated 27 December 2026, after Prompt 08 (payment execution).
+Updated 27 December 2026, after Prompt 09 (employee portal).
 
 ## Built
 
@@ -45,6 +45,10 @@ Updated 27 December 2026, after Prompt 08 (payment execution).
 | Every attempt kept, with its history                          | Done; states guarded in the database                                               |
 | Finding lost payments with no browser open                    | Done; run on the hosted site, by its own scheduler                                 |
 | Employee's payments and receipts, opened by their wallet      | Done; run on the live testnet                                                      |
+| Employee portal: overview, balance, payments, paydays, wallet | Done; run on the live testnet. See EMPLOYEE_PORTAL.md                              |
+| Payslips made from checked payroll payments, with PDF         | Done; amounts encrypted by our server                                              |
+| Receipts as PDF, with and without the amount                  | Done                                                                               |
+| Announcements to everyone who is paid                         | Done; in the app                                                                   |
 | Transactions and payment status                               | Done; from records the server checked on chain                                     |
 | Optional, confirmed email address                             | Done; needs an SMTP server to reach people outside the Supabase team               |
 | Cancelling a payment, also after it was authorised            | Done; refused once anything is being sent                                          |
@@ -53,6 +57,12 @@ Updated 27 December 2026, after Prompt 08 (payment execution).
 
 ### How it was checked
 
+- **The employee portal** ran in a browser against a local copy of the stack and the real test network: a new
+  person went from an invitation to their portal, changed their pay wallet and had it approved; another opened
+  their balance and a payment. A colleague and a visitor were refused at every page, file and database
+  function tried. Twelve pages at 320, 390, 820 and 1440 pixels, some in light and some in dark, had
+  no accessibility findings (axe) and nothing wider than the screen. The site was also run on the database as it was before this update: employers
+  keep working, employees get a notice.
 - **Confidential payments** ran on BNB testnet with real encryption, by script and through the app's own
   screens: [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md). The app ran on a local copy of the
   stack with a scripted wallet that signs and sends for real. A colleague and an auditor were added
@@ -114,7 +124,6 @@ Updated 27 December 2026, after Prompt 08 (payment execution).
 
 ## Not built
 
-- Payslips made from a payment. Employers can share payslips as files.
 - Payment without a person. Schedules prepare; people approve and sign ([docs/PAYROLL.md](./docs/PAYROLL.md)).
 - Taxes, hours and holiday calendars of countries.
 - Emailing invitations or notifications, and any Gmail connection. The inviter copies the link. The
@@ -126,7 +135,8 @@ Updated 27 December 2026, after Prompt 08 (payment execution).
 
 ## Blockers
 
-None. All migrations have been run on the hosted database.
+`supabase/migrations/20270103000000_employee_portal.sql` has to be run on the hosted database. Until then the
+employee portal there shows a notice; everything else works.
 
 ## Known gaps
 

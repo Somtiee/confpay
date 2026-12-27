@@ -2,16 +2,23 @@
 
 import { CheckCheck } from "lucide-react";
 import { ActionButton } from "@/components/action-button";
-import { markRead } from "./actions";
+import { markAllRead } from "./actions";
 
-export function MarkAllRead({ ids }: { ids: number[] }) {
-  if (ids.length === 0) return null;
+export function MarkAllRead({
+  organisationId,
+  shown,
+}: {
+  organisationId: string;
+  /** Whether there is anything unread. */
+  shown: boolean;
+}) {
+  if (!shown) return null;
   return (
     <ActionButton
       variant="ghost"
       size="sm"
       className="-mr-3"
-      action={markRead.bind(null, ids)}
+      action={markAllRead.bind(null, organisationId)}
       pendingLabel="Marking…"
     >
       <CheckCheck aria-hidden /> Mark all as read

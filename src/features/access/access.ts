@@ -41,3 +41,12 @@ export function homeFor(memberships: readonly Membership[], preferred?: string):
 /** Only those who can finish the set-up are held in it; everyone else may look around. */
 export const mustFinishSetup = ({ organisationReady, role }: Membership) =>
   !organisationReady && managesOrganisation(role);
+
+/** Everyone who pays this person, for telling one history from another. */
+export const employersOf = (memberships: readonly Membership[]) =>
+  memberships
+    .filter(({ workspace }) => workspace === "employee")
+    .map(({ organisationId, organisationName }) => ({
+      id: organisationId,
+      name: organisationName,
+    }));

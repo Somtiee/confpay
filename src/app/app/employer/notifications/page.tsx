@@ -21,8 +21,16 @@ import { type Notification, NotificationCentre } from "@/components/product/noti
 import type { PaymentStatus } from "@/components/product/payment-status";
 import { Card } from "@/components/ui/card";
 import { employerModules } from "@/config/modules";
-import { managesOrganisation, readsAuditLog, workspaceOf } from "@/features/access/roles";
+import {
+  managesOrganisation,
+  readsAuditLog,
+  runsWorkforce,
+  workspaceOf,
+} from "@/features/access/roles";
 import { describe, getActivity } from "@/features/activity/activity";
+import { AnnouncementDialog } from "@/features/announcements/announcement-dialog";
+import { AnnouncementManager } from "@/features/announcements/announcement-manager";
+import { getAnnouncements } from "@/features/announcements/queries";
 import { MarkAllRead } from "@/features/notifications/mark-all-read";
 import { toEntries } from "@/features/notifications/entries";
 import { getNotifications } from "@/features/notifications/queries";
@@ -34,6 +42,7 @@ import { runDisplay, type RunStatus } from "@/features/payroll/runs";
 import { getOpenInvitations } from "@/features/people/queries";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
+import { databaseHas } from "@/server/supabase/upgrade";
 import type { PayState } from "@/server/supabase/database.types";
 
 export const metadata: Metadata = { title: employerModules.notifications.label };
@@ -94,16 +103,27 @@ const RUNS_TO_PAY: readonly RunStatus[] = [
 export default async function NotificationsPage() {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
-  const [{ organisation, workers, frequency }, open, invitations, activity, payments, told, runs] =
-    await Promise.all([
-      getPayrollReadiness(organisationId),
-      getOpenPayments(organisationId),
-      getOpenInvitations(organisationId),
-      readsAuditLog(role) ? getActivity(organisationId, 15) : [],
-      getPayments(organisationId, 30),
-      getNotifications(organisationId),
-      getRuns(organisationId, { limit: 100 }),
-    ]);
+  // The code can be one update ahead of the database.
+  const announces = runsWorkforce(role) && (await databaseHas("announcements"));
+  const [
+    announcements,
+    { organisation, workers, frequency },
+    open,
+    invitations,
+    activity,
+    payments,
+    told,
+    runs,
+  ] = await Promise.all([
+    announces ? getAnnouncements(organisationId) : [],
+    getPayrollReadiness(organisationId),
+    getOpenPayments(organisationId),
+    getOpenInvitations(organisationId),
+    readsAuditLog(role) ? getActivity(organisationId, 15) : [],
+    getPayments(organisationId, 30),
+    getNotifications(organisationId),
+    getRuns(organisationId, { limit: 100 }),
+  ]);
   const now = new Date();
   const expired = invitations.filter(({ expiresAt }) => new Date(expiresAt) <= now);
   const expiredAt = (workspace: "employer" | "employee") =>
@@ -208,14 +228,19 @@ export default async function NotificationsPage() {
 
   return (
     <>
-      <PageHeading title={employerModules.notifications.label}>
+      <PageHeading
+        title={employerModules.notifications.label}
+        action={announces ? <AnnouncementDialog organisationId={organisationId} /> : null}
+      >
         What needs someone, then what has changed.
       </PageHeading>
       <Card>
         <NotificationCentre
           todo={todo.filter((entry) => entry !== false)}
           news={toEntries(told, "employer")}
-          action={<MarkAllRead ids={told.filter((row) => !row.read_at).map(({ id }) => id)} />}
+          action={
+            <MarkAllRead organisationId={organisationId} shown={told.some((row) => !row.read_at)} />
+          }
           log={activity.map((entry) => ({
             id: String(entry.id),
             icon: entry.action.startsWith("invitation") ? UserPlus : Activity,
@@ -225,6 +250,7 @@ export default async function NotificationsPage() {
           quiet="Approvals, missing wallets and expired invitations will show up here."
         />
       </Card>
+      {announcements.length > 0 ? <AnnouncementManager announcements={announcements} /> : null}
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { decipher } from "@/components/motion/decipher";
 import { settle } from "@/components/motion/transitions";
 import { cipherText } from "@/lib/cipher";
@@ -35,6 +35,10 @@ export function ConfidentialAmount({
   decimals: number;
   className?: string;
 }) {
+  const revealed = value.status === "revealed";
+  // Nothing plays on first sight; opening or sealing an amount is what animates.
+  const [wasSealed, setWasSealed] = useState(!revealed);
+  if (!revealed && !wasSealed) setWasSealed(true);
   return (
     <span
       className={cn(
@@ -42,22 +46,24 @@ export function ConfidentialAmount({
         className,
       )}
     >
-      {/* Nothing plays on first sight; opening or sealing an amount is what animates. */}
+      {/* Kept out of AnimatePresence: an amount that is hidden is gone at once. A fade would leave it
+          on the page, and stops halfway in a tab that is not in front. */}
+      {revealed ? (
+        <Revealed
+          text={formatTokenAmount(value.amount, decimals)}
+          symbol={symbol}
+          animated={wasSealed}
+        />
+      ) : null}
       <AnimatePresence initial={false} mode="popLayout">
-        {value.status === "revealed" ? (
-          <Revealed
-            key="revealed"
-            text={formatTokenAmount(value.amount, decimals)}
-            symbol={symbol}
-          />
-        ) : (
+        {revealed ? null : (
           <motion.span
             key="sealed"
             initial={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }}
             animate={{ opacity: 1, clipPath: "inset(0 0 0 0%)" }}
             exit={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }}
             transition={settle}
-            className="relative inline-block"
+            className="relative inline-block whitespace-nowrap"
           >
             <span className="sr-only">{LABELS[value.status]}</span>
             {/* Fixed width: a chip as long as the number would leak its size. */}
@@ -75,16 +81,15 @@ export function ConfidentialAmount({
   );
 }
 
-function Revealed({ text, symbol }: { text: string; symbol: string }) {
+function Revealed({ text, symbol, animated }: { text: string; symbol: string; animated: boolean }) {
   const digits = useRef<HTMLSpanElement>(null);
   const stop = useRef<() => void>(undefined);
   useEffect(() => () => stop.current?.(), []);
 
   return (
     <motion.span
-      initial={{ opacity: 0 }}
+      initial={animated ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
       onAnimationStart={(animation) => {
         const entering = typeof animation === "object" && "opacity" in animation;

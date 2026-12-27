@@ -1,20 +1,25 @@
 import "server-only";
 import { cache } from "react";
 import { requireSupabase } from "@/server/supabase/client";
+import { about } from "./about";
 
-/** What concerns this organisation, and what concerns the account whichever one is open. */
-const about = (organisationId: string) =>
-  `organisation_id.eq.${organisationId},organisation_id.is.null`;
-
-export async function getNotifications(organisationId: string, limit = 30) {
-  const { data, error } = await (
-    await requireSupabase()
-  )
+export async function getNotifications(
+  organisationId: string,
+  {
+    limit = 30,
+    unread = false,
+    before,
+  }: { limit?: number; unread?: boolean; /** Only older ones than this. */ before?: number } = {},
+) {
+  let query = (await requireSupabase())
     .from("notifications")
     .select("id, kind, details, created_at, read_at")
     .or(about(organisationId))
     .order("id", { ascending: false })
     .limit(limit);
+  if (unread) query = query.is("read_at", null);
+  if (before) query = query.lt("id", before);
+  const { data, error } = await query;
   if (error) throw new Error("Could not load your notifications", { cause: error });
   return data;
 }

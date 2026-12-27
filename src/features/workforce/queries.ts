@@ -246,10 +246,12 @@ export const getOrganisationSettings = cache(async (organisationId: string) => {
   return data;
 });
 
-/** Someone's own employment, newest first. It has no pay in it. */
-export async function getOwnEmployment(organisationId: string) {
+/** What every employer has on record about the signed-in person, newest first. No pay in it. */
+export async function getOwnEmployments() {
   const { data, error } = await (await requireSupabase()).rpc("my_employment", {});
   if (error) throw new Error("Could not load your employment", { cause: error });
-  return data.find((row) => row.organisation_id === organisationId) ?? null;
+  return data;
 }
+export const getOwnEmployment = async (organisationId: string) =>
+  (await getOwnEmployments()).find((row) => row.organisation_id === organisationId) ?? null;
 export type OwnEmployment = NonNullable<Awaited<ReturnType<typeof getOwnEmployment>>>;

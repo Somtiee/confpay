@@ -6,10 +6,10 @@ import { databaseHas } from "@/server/supabase/upgrade";
 
 export default async function EmployeeLayout({ children }: { children: ReactNode }) {
   const workspace = await requireWorkspace("employee");
-  const current = await databaseHas("payroll_calendars");
+  const current = await databaseHas("announcements");
   return (
     <EmployeeShell {...workspace}>
-      {current ? children : <UpgradeNotice migration="20261231000000_payroll" />}
+      {current ? children : <UpgradeNotice migration="20270103000000_employee_portal" />}
     </EmployeeShell>
   );
 }

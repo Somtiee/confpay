@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  BadgeCheck,
   Bell,
   BriefcaseBusiness,
   Building2,
@@ -29,6 +30,8 @@ export type AppModule = {
   icon: LucideIcon;
   /** "planned" shows a working preview. Flip it once the module does its real job. */
   status: "planned" | "ready";
+  /** Pages in the row under its title. The top and bottom bars show them as this one. */
+  sections?: readonly Route[];
 };
 
 /** Every signed-in area. The navigation, page titles and product page all read from here. */
@@ -126,9 +129,10 @@ export const employeeModules = {
     href: "/app/employee/payments",
     label: "My payments",
     shortLabel: "Payments",
-    summary: "Payments you have received. Amounts decrypt in your browser with your wallet.",
-    icon: WalletCards,
+    summary: "Every payment, to filter and open. Amounts decrypt in your browser with your wallet.",
+    icon: ReceiptText,
     status: "ready",
+    sections: ["/app/employee/receipts"],
   },
   upcoming: {
     href: "/app/employee/upcoming",
@@ -141,16 +145,24 @@ export const employeeModules = {
   payslips: {
     href: "/app/employee/payslips",
     label: "Payslips",
-    summary: "The payslips your employer shared with you, to download.",
+    summary: "A payslip for every pay run, to read and download.",
     icon: FileText,
     status: "ready",
+    sections: ["/app/employee/documents"],
   },
   receipts: {
     href: "/app/employee/receipts",
     label: "Payment receipts",
     shortLabel: "Receipts",
     summary: "On-chain proof that a payment reached you.",
-    icon: ReceiptText,
+    icon: BadgeCheck,
+    status: "ready",
+  },
+  wallet: {
+    href: "/app/employee/wallet",
+    label: "Wallet",
+    summary: "Your balance, the wallet you are paid to, and every change to it.",
+    icon: WalletCards,
     status: "ready",
   },
   employment: {
@@ -177,9 +189,9 @@ export const employeeModules = {
   },
   settings: {
     href: "/app/employee/settings",
-    label: "Profile and wallet",
+    label: "Profile and settings",
     shortLabel: "Settings",
-    summary: "Your details, your wallets and where you are paid.",
+    summary: "Your details, what you are told about, and where you are signed in.",
     icon: CircleUser,
     status: "ready",
   },
@@ -218,6 +230,7 @@ export const navigation = {
         employeeModules.upcoming,
         employeeModules.payslips,
         employeeModules.receipts,
+        employeeModules.wallet,
       ],
     },
     {
@@ -234,6 +247,11 @@ export const navigation = {
 
 export const isActive = (pathname: string, { href }: AppModule) =>
   pathname === href || pathname.startsWith(`${href}/`);
+
+/** The same, counting the pages in the row under its title. For bars that leave those out. */
+export const isWithin = (pathname: string, module: AppModule) =>
+  isActive(pathname, module) ||
+  (module.sections ?? []).some((href) => isActive(pathname, { ...module, href }));
 
 /** The bottom bar on phones: the few places people go daily. Everything else is behind "More". */
 export const bottomNavigation = {

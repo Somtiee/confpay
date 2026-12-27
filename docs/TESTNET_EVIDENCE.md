@@ -153,6 +153,24 @@ Transaction `0xda1bdb0e3d2ba06682793074335ecdd22d8c09336e1f4b62a77e09bb0077b65a`
 simulated chain and wallet, and the contract tests simulated encryption. Replaced and dropped
 transactions, invalid proofs in the page, and a decryption service that is down were tested only that way.
 
+## The employee portal
+
+27 December 2026, in a browser against a local copy of the stack, with the live test network and Zama's live
+service. The wallet is scripted and signs for real; the people are made up.
+
+- **A balance.** The card went through "Balance encrypted.", "Requesting authorized access.", "Decrypting." and
+  "Balance available." with one signature and no transaction, and covered the figure again.
+- **A payment.** The employee's wallet opened 0.50 from transaction
+  `0xebfebcc64fe5f50706120714e38a8f429e36bbb2a9dc746d973be43fe6ab62dc`. No response from the site had
+  contained the figure until the employee asked for the payroll record, which said the same.
+- **A payslip and receipts** for that payment were opened and downloaded as PDF.
+- **Refused.** A colleague asking for that payment, its receipt and its payslip got "not found" from pages,
+  files and database functions, and could write to no announcement, role, schedule, run or treasury. A visitor was
+  sent to sign in. That the token's access list refuses the decryptions themselves is shown under
+  [`pnpm acceptance:testnet`](#pnpm-acceptancetestnet).
+- **A new person** accepted an invitation that another wallet could not, reached the portal without an email
+  address, changed their pay wallet, and could be paid there once the employer had approved it.
+
 ## Not shown by this
 
 A phone or a smart-contract treasury. The project owner has since paid someone on the hosted site with a real

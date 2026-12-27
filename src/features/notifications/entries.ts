@@ -1,4 +1,13 @@
-import { FileText, KeyRound, LockKeyhole, type LucideIcon, UserCheck } from "lucide-react";
+import {
+  CalendarDays,
+  FileText,
+  KeyRound,
+  LockKeyhole,
+  type LucideIcon,
+  Megaphone,
+  ScrollText,
+  UserCheck,
+} from "lucide-react";
 import type { Notification } from "@/components/product/notification-centre";
 import type { Workspace } from "@/features/access/roles";
 import { formatDateTime } from "@/lib/format-date";
@@ -6,7 +15,10 @@ import { tell } from "./describe";
 import type { getNotifications } from "./queries";
 
 const ICONS: Record<string, LucideIcon> = {
+  announcement: Megaphone,
+  payday: CalendarDays,
   payment: LockKeyhole,
+  payslip: ScrollText,
   people: UserCheck,
   document: FileText,
   security: KeyRound,

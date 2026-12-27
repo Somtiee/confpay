@@ -37,11 +37,12 @@ each person's total into an entered amount. Agreed pay is a separate record of w
 | ------------------------------- | ---------------- | ----- | --------------- | -------------- | -------------- | ------------------------------- |
 | Employment record               | Own              | Yes   | Yes             | Yes            | Yes            | No                              |
 | Edit employment records         | No               | Yes   | Yes             | Yes            | No             | No                              |
-| Agreed pay                      | No               | Yes   | Yes             | If switched on | If switched on | No                              |
+| Agreed pay (what was promised)  | No               | Yes   | Yes             | If switched on | If switched on | No                              |
 | Schedules and unsent pay runs   | Own dates only   | Yes   | Yes             | If switched on | If switched on | No                              |
-| Payslips, statements            | Own, when shared | Yes   | Yes             | If switched on | If switched on | No                              |
+| Payslips CONFPAY makes          | Own              | No    | No              | No             | No             | No                              |
+| Payslips, statements uploaded   | Own, when shared | Yes   | Yes             | If switched on | If switched on | No                              |
 | Contracts, identity, tax, other | Own, when shared | Yes   | Yes             | Yes            | No             | No                              |
-| Amounts entered for payments    | No; they decrypt | Yes   | Yes             | Yes            | Yes            | No                              |
+| Amounts entered for payments    | Own, on request  | Yes   | Yes             | Yes            | Yes            | No                              |
 | Pay wallet and its history      | Own              | Yes   | Yes             | Yes            | Yes            | No                              |
 | Treasury address in CONFPAY     | Not returned     | Yes   | Yes             | Yes            | Yes            | No                              |
 | Other sign-in wallets, sessions | Own              | No    | No              | No             | No             | No                              |
@@ -52,9 +53,11 @@ each person's total into an entered amount. Agreed pay is a separate record of w
 "If switched on" is an owner's choice under Settings > Privacy and alerts. Nobody but an owner can change
 their own employment record or agreed pay, whatever their role.
 
-**The treasury address.** CONFPAY's pages and functions for employees leave it out. That is tidiness, not
-secrecy: every payment on BNB Chain names the wallet that sent it, and a receipt links to that
-transaction.
+**The treasury address.** Someone who was paid sees which wallet paid them, with that payment. It is public:
+every payment on BNB Chain names the wallet that sent it. Lists and other pages for employees leave it out.
+
+**A payslip** holds the same amounts as the payment it is about, encrypted by our server. Employers see those in
+the pay run, not through the payslip.
 
 ## How the server's encryption works
 

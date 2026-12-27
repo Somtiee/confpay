@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import { type MemberRole, ROLE_DETAILS, type Workspace } from "@/features/access/roles";
 import { shortAddress } from "@/lib/address";
+import { formatDate } from "@/lib/format-date";
 
 export type Told = { title: string; body?: string; href?: Route };
 
@@ -9,6 +10,9 @@ export function tell(kind: string, details: Record<string, string>, workspace: W
   const { reference = "A payment", person = "Someone", title = "a document", to } = details;
   const at = `/app/${workspace}`;
   const payment = { href: `${at}/payments/${details.payment}` as Route };
+  const own = {
+    href: `${at}/payments${details.transfer ? `/${details.transfer}` : ""}` as Route,
+  };
   const worker = {
     href: `${at}/workforce${details.worker ? `/${details.worker}` : ""}` as Route,
   };
@@ -30,11 +34,55 @@ export function tell(kind: string, details: Record<string, string>, workspace: W
         body: "A second transaction for the same payment turned up on the blockchain.",
         ...payment,
       };
+    case "payment.sending":
+      return {
+        title: `${reference} is on its way to you`,
+        body: "The network still has to record it.",
+        ...own,
+      };
     case "payment.received":
       return {
         title: `${reference} was paid to you`,
         body: "Open it with your wallet to read the amount.",
-        href: `${at}/payments` as Route,
+        ...own,
+      };
+    case "payment.failed":
+      return {
+        title: `${reference} did not reach you`,
+        body: "The payroll team can see it too, and can send it again.",
+        ...own,
+      };
+    case "payday.soon":
+      return {
+        title: `Payday is near: ${run}`,
+        body: details.date ? `It is planned for ${formatDate(details.date)}.` : undefined,
+        href: `${at}/upcoming` as Route,
+      };
+    case "payday.approved":
+      return {
+        title: `${run} was approved, and you are in it`,
+        body: "It still has to be signed and sent.",
+        href: `${at}/upcoming` as Route,
+      };
+    case "payslip.ready":
+      return {
+        title: `Your payslip for ${reference} is ready`,
+        body: "Only you can open it.",
+        href: `${at}/payslips${details.payslip ? `/${details.payslip}` : ""}` as Route,
+      };
+    case "announcement.posted":
+      return { title, body: "An announcement to everyone.", href: `${at}/notifications` as Route };
+    case "people.welcome":
+      return {
+        title: `Welcome to ${details.organisation ?? "your portal"}`,
+        body: "Check your wallet and your details, and you are ready to be paid.",
+        href: `${at}/wallet` as Route,
+      };
+    case "security.payout_wallet":
+      return {
+        title: details.first ? `You are paid to ${wallet}` : `You are now paid to ${wallet}`,
+        body: "If this was not you, change it back, sign out everywhere and tell your employer.",
+        href: (workspace === "employer" ? `${at}/account` : `${at}/wallet`) as Route,
       };
     case "payroll.prepared":
       return {
@@ -72,7 +120,7 @@ export function tell(kind: string, details: Record<string, string>, workspace: W
       return {
         title: "Your pay wallet was approved",
         body: "You can be paid to it now.",
-        href: `${at}/employment` as Route,
+        href: `${at}/wallet` as Route,
       };
     case "people.status":
       return {
@@ -98,12 +146,12 @@ export function tell(kind: string, details: Record<string, string>, workspace: W
       return {
         title: `${wallet} can now sign in to your account`,
         body: "If this was not you, remove it and sign out everywhere.",
-        href: (workspace === "employer" ? `${at}/account` : `${at}/settings`) as Route,
+        href: (workspace === "employer" ? `${at}/account` : `${at}/wallet`) as Route,
       };
     case "security.wallet_removed":
       return {
         title: `${wallet} can no longer sign in to your account`,
-        href: (workspace === "employer" ? `${at}/account` : `${at}/settings`) as Route,
+        href: (workspace === "employer" ? `${at}/account` : `${at}/wallet`) as Route,
       };
     default:
       return { title: "Something changed in your account" };
