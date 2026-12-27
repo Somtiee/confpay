@@ -250,9 +250,10 @@ export const checkWalletDestinations = defineTool({
     const waiting = staff.filter(({ payState }) => payState === "invited").length;
     return {
       data: {
-        checked: staff.length,
-        without_pay_wallet: missing,
-        have_not_joined_yet: waiting,
+        people_checked: staff.length,
+        people_with_a_pay_wallet: staff.filter(({ payout }) => payout !== null).length,
+        people_without_a_pay_wallet: missing,
+        people_who_have_not_joined_yet: waiting,
         ...forModel(findings),
       },
       summary: `Checked ${people(staff.length)}. ${foundInWords(findings)}${
