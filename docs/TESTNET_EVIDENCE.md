@@ -194,3 +194,18 @@ through the app's screens. What it showed is in [PRIVACY_VERIFICATION.md](../PRI
 | Its second step, reverted: someone else was faster | 150987494 | `0x9902e3c52d22596545d85ef4ce22b453ccc070dee4835fdfb9dfd60426c5faa0` |
 | Unshield 2.00, first step                          | 150987583 | `0xe40f52554bc73bc3993c211c3193b3eab5144fd4b52c73b46e90a06b8062a8a2` |
 | Unshield 2.00, second step                         | 150987613 | `0x92493717e2f6f2bd7f256e8bbf3cbf16641cbf09d89c9e3d522a3853ba4d223b` |
+
+### The payroll in the README
+
+Prepared by its schedule, approved, authorised and paid through the screens, between 21:27 and 21:30 UTC. The company is
+invented. All five became final, the treasury opened each amount and found it complete, and the first person opened their balance
+of 4,250.00. The access control contract allows each amount to the payer and to the person paid, and refused it to a colleague.
+
+| Amount from the records | Block     | Transaction                                                          |
+| ----------------------: | --------- | -------------------------------------------------------------------- |
+|     40,000.00, shielded | 150989524 | `0xf821503359270f08e63b7f6490ab0e2ef417f5da8da7e88edf87e4f17dc3595e` |
+|                4,250.00 | 150990192 | `0x35a83eb64fee8431f3648119f784461db662372a0765efa06b0071cc62513f37` |
+|                3,600.00 | 150990264 | `0x5c168d2cc14f071e804dadee829c600b2a28cdca9ee8ef70cc705adde471b70b` |
+|                2,400.00 | 150990336 | `0xbc9022cdc9b3b0171ec45c028851b900983836c17169460672d9022cd2afce70` |
+|                2,900.00 | 150990408 | `0xee30197ccadc13cd4658345d37a7abb61e0661f807c290c45b59d678cacbf195` |
+|                1,850.00 | 150990480 | `0x2bbd3520264d5056a2b371e249da1c4519c70eb015fca54ad90a3adaa6293ba9` |

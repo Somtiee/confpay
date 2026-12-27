@@ -10,7 +10,7 @@ export function SignedInAs({ session }: { session: Session }) {
       className="mt-8 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground"
     >
       Signed in with <span className="font-mono">{shortAddress(session.wallet)}</span>
-      <Button variant="ghost" size="sm">
+      <Button type="submit" variant="ghost" size="sm">
         Sign out
       </Button>
     </form>

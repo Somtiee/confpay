@@ -30,7 +30,7 @@ export function WalletWatcher({ ownWallets }: { ownWallets: readonly string[] })
         </p>
         <div className="flex gap-1">
           <SignOutForm action={signOut}>
-            <Button variant="outline" size="sm">
+            <Button type="submit" variant="outline" size="sm">
               Sign in with it
             </Button>
           </SignOutForm>

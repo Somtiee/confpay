@@ -109,7 +109,7 @@ Updated 27 December 2026, after the full audit (Prompt 11). What the audit chang
   The browser runs for sign-in, onboarding, roles, the workforce, payroll and the copilot passed again. The new
   pages, dialogs and details were checked with axe-core from 320 to 1280 pixels in both themes; one page
   that was too wide at 320 was fixed.
-- `pnpm check` runs 798 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- `pnpm check` runs 799 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.

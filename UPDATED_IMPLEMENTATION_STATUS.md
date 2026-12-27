@@ -33,6 +33,7 @@ the audit changed, and what is open.
 | The error page promised that nothing was paid                | It asks to check first                 |
 | The privacy setting and policy left things out               | Both are complete                      |
 | The copilot drafted a payroll for nobody                     | It says that nobody is in the schedule |
+| Small buttons in the schedule form could start it too early  | Only "Start this schedule" does        |
 | The email step asked again after an address was confirmed    | It says that the address is set up     |
 
 No feature was removed, no design was changed, and the database needs no update.

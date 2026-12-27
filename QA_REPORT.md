@@ -7,7 +7,7 @@ evidence, fix and test, in [SECURITY_AUDIT.md](./SECURITY_AUDIT.md).
 
 | Check                                   | Result                                                                      |
 | --------------------------------------- | --------------------------------------------------------------------------- |
-| Application tests                       | 798 passed, none skipped                                                    |
+| Application tests                       | 799 passed, none skipped                                                    |
 | Contract tests                          | 9 passed; 1 more on a fork of the live testnet                              |
 | TypeScript, ESLint, formatting          | Clean                                                                       |
 | Production build                        | Works                                                                       |

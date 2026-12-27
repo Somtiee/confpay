@@ -8,8 +8,8 @@
 | --------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
 | Application builds                      | Yes                      | Locally, on GitHub and at Vercel                                                    |
 | TypeScript and lint                     | Yes                      | [QA_REPORT.md](./QA_REPORT.md)                                                      |
-| Critical tests                          | Yes                      | 798 and 10 contract tests                                                           |
-| Real Zama transfers on BNB testnet      | Yes                      | Five confidential payments during this audit alone                                  |
+| Critical tests                          | Yes                      | 799 and 10 contract tests                                                           |
+| Real Zama transfers on BNB testnet      | Yes                      | Ten confidential payments during this audit alone                                   |
 | The person paid can open the amount     | Yes                      | [PRIVACY_VERIFICATION.md](./PRIVACY_VERIFICATION.md)                                |
 | No unauthorised financial access        | Yes, in everything tried | [SECURITY_AUDIT.md](./SECURITY_AUDIT.md)                                            |
 | Payments are carried out safely         | Yes, with M-01 open      | [KNOWN_LIMITATIONS.md](./KNOWN_LIMITATIONS.md)                                      |

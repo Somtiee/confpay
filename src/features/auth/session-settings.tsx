@@ -55,7 +55,7 @@ export function SessionSettings({
       </PagedList>
       <SessionLength hours={hours} />
       <SignOutForm action={signOutEverywhere}>
-        <Button variant="danger" className="mt-5">
+        <Button type="submit" variant="danger" className="mt-5">
           Sign out everywhere
         </Button>
       </SignOutForm>

@@ -88,7 +88,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[id]">) 
               invited wallet can accept this.
             </p>
             <form action={signOutTo.bind(null, here)}>
-              <Button variant="accent" className="w-full">
+              <Button type="submit" variant="accent" className="w-full">
                 Sign in with the invited wallet
               </Button>
             </form>

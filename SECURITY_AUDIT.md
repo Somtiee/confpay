@@ -1,6 +1,7 @@
 # Security audit
 
-27 December 2026, covering everything built in Prompts 01 to 10, at commit `c79a5e7`, with fixes in `a7ee620`.
+27 December 2026, covering everything built in Prompts 01 to 10, at commit `c79a5e7`, with fixes in `a7ee620`
+and, for A-11, in the commit after the reports.
 
 **This is an internal review, done with the same AI assistant that wrote the code. It is not an
 independent or formal third-party audit, and none has been done.** CONFPAY runs on BNB Smart Chain testnet
@@ -16,7 +17,7 @@ Related: [PRIVACY_VERIFICATION.md](./PRIVACY_VERIFICATION.md), [QA_REPORT.md](./
 | Critical      | 0     | -     | 0                                                    |
 | High          | 1     | 1     | 0                                                    |
 | Medium        | 6     | 3     | 3, in [KNOWN_LIMITATIONS.md](./KNOWN_LIMITATIONS.md) |
-| Low           | 13    | 5     | 8, in the same place                                 |
+| Low           | 14    | 6     | 8, in the same place                                 |
 | Informational | 5     | 1     | 4, in the same place                                 |
 
 No way was found to read another organisation's data, to pay without the treasury wallet, or to decrypt an
@@ -110,6 +111,16 @@ amount without being entitled to it. That is what these tests showed, not a proo
 - **Affected:** the last step of both onboardings.
 - **Remediation:** The heading follows the state.
 - **Test:** None. It is a text.
+
+### A-11 Low: small buttons in a form could save it too early
+
+- **Affected:** `src/components/ui/button.tsx`; seen in the form for a new schedule, also in the one for days off.
+- **Description:** Inside a form, a button submits it unless told otherwise. "Choose all who can be paid" and the
+  calendar's arrows therefore started the schedule, before its amounts were filled in. Nobody could be paid
+  by it: runs without amounts cannot be sent for approval.
+- **Evidence:** Found while making the pictures for the README: the prepared run had no amounts.
+- **Remediation:** Buttons only submit when they say so. Every form was checked for the one that does.
+- **Test:** `button.test.tsx`; the schedule was made again in the browser and kept its five amounts.
 
 ## What was examined
 

@@ -25,7 +25,7 @@ than 18 ms beyond what counts as smooth. The home page of the hosted site answer
 
 - **Encryption** is the largest: files of 2.9 and 1.3 MB. They load only when someone pays, shields or
   opens an amount, never on a first visit.
-- **One payment** takes 20 to 30 seconds: about 10 to encrypt, then Zama's check, the wallet and the
+- **One payment** takes 20 to 35 seconds: about 10 to encrypt, then Zama's check, the wallet and the
   blockchain. Each step is shown. People are paid one after another.
 - **Unshielding** took 38 seconds.
 

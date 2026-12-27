@@ -24,13 +24,16 @@ const buttonVariants = cva(
   },
 );
 
+/** Inside a form, a plain button submits it. Only the one that says so should. */
 export function Button({
   className,
   variant,
   size,
   asChild = false,
+  type = "button",
   ...props
 }: ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
-  const Component = asChild ? Slot.Root : "button";
-  return <Component className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  const look = cn(buttonVariants({ variant, size }), className);
+  if (asChild) return <Slot.Root className={look} {...props} />;
+  return <button type={type} className={look} {...props} />;
 }
