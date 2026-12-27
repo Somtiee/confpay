@@ -12,6 +12,10 @@ import { CLIENT, fakeGoogle } from "./fake-google";
 const world = vi.hoisted(() => ({
   google: {} as Record<string, string>,
   person: null as { id: string; session: string } | null,
+  setEmail: null as unknown as (
+    id: string,
+    email: string,
+  ) => Promise<{ error: { code: string } | null }>,
   call: null as unknown as (
     name: string,
     args: Record<string, unknown>,
@@ -43,6 +47,12 @@ vi.mock("google-auth-library", async (original) => {
 });
 vi.mock("@/server/supabase/admin", () => ({
   supabaseAdmin: () => ({
+    auth: {
+      admin: {
+        updateUserById: async (id: string, { email }: { email: string }) =>
+          world.setEmail(id, email),
+      },
+    },
     rpc: (name: string, args: Record<string, unknown> = {}) => world.call(name, args, "server"),
   }),
 }));
@@ -59,11 +69,21 @@ const jar = vi.hoisted(() => new Map<string, string>());
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) => (jar.has(name) ? { value: jar.get(name) } : undefined),
+    set: (name: string, value: string) => jar.set(name, value),
   }),
 }));
+vi.mock("@/server/auth/session", () => {
+  const getSession = async () => world.person && { userId: world.person.id };
+  return { getSession, requireSession: getSession };
+});
+vi.mock("@/server/supabase/upgrade", () => ({ databaseHas: async () => true }));
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+// What a page does after it answered. Here the test does that itself.
+vi.mock("next/server", async (original) => ({ ...(await original<object>()), after: () => {} }));
 
 import { GET as callback } from "@/app/api/google/callback/route";
 import { POST as deliverRoute } from "@/app/api/mail/deliver/route";
+import { confirmCode, confirmWithGoogle, saveEmail } from "@/features/contact-email/actions";
 import { SEND_SCOPE } from "@/server/google/oauth";
 import { checkMailboxes, deliverMail } from "@/server/mail/deliver";
 import { disconnect, startConnecting, STATE_COOKIE } from "@/server/mail/connection";
@@ -101,6 +121,14 @@ beforeAll(async () => {
     } catch (error) {
       const { message, code } = error as { message: string; code: string };
       return { data: null, error: { message, code } };
+    }
+  };
+  world.setEmail = async (id, email) => {
+    try {
+      await db.query("update auth.users set email = $1 where id = $2", [email, id]);
+      return { error: null };
+    } catch {
+      return { error: { code: "email_exists" } };
     }
   };
   const real = globalThis.fetch;
@@ -249,6 +277,25 @@ describe("connecting a mailbox", () => {
     expect(await comeBack(url)).toBe("invalid");
     world.person = null;
     expect(await mailbox(acme)).not.toMatchObject({ state: "connected" });
+  });
+
+  it("comes back to the page it was started from, and to no other", async () => {
+    for (const [from, path] of [
+      ["team", "/onboarding/team"],
+      ["communication", "/app/employer/settings/communication"],
+      ["https://evil.example", "/app/employer/settings/communication"],
+    ] as const) {
+      world.person = acme.owner;
+      const started = await startConnecting(acme.id);
+      if (!started.ok) throw new Error(started.reason);
+      jar.set(STATE_COOKIE.name, `${started.state}.${from}`);
+      const response = await callback(
+        new Request(google.consent(started.url, "pay@example.com", { without: SEND_SCOPE })),
+      );
+      expect(response.headers.get("location")).toBe(
+        `https://confpay.example${path}?google=not_allowed`,
+      );
+    }
   });
 
   it("takes each answer once", async () => {
@@ -458,6 +505,92 @@ describe("sending", () => {
     await invite(acme);
     await deliverMail();
     expect(await messages()).toMatchObject([{ status: "failed", error_code: "invalidArgument" }]);
+  });
+});
+
+describe("an address of one's own", () => {
+  const emailOf = async (who: Person) =>
+    (
+      await as<{ email: string | null }>(who, "select email from profiles where id = $1", [who.id])
+    )[0]?.email;
+  /** Asks for a code as someone, and reads it in the inbox it was sent to. */
+  const ask = async (who: Person, email: string) => {
+    world.person = who;
+    const asked = await saveEmail({ email });
+    await deliverMail();
+    const last = state.emails.at(-1);
+    return { asked, to: last?.to, code: /^[A-Z0-9]{4}-[A-Z0-9]{4}$/m.exec(last?.text ?? "")?.[0] };
+  };
+
+  it("is confirmed with a code, by whoever asked for it, once", async () => {
+    await connect(acme);
+    const { asked, to, code } = await ask(ada, "ada.new@example.com");
+    expect(asked).toEqual({ ok: true, data: "code" });
+    expect(to).toContain("ada.new@example.com");
+    expect(await emailOf(ada)).toBe("ada@example.com");
+
+    expect(await confirmCode({ code: "AAAA-AAAA" })).toMatchObject({ ok: false });
+    // Someone else who got hold of the code can do nothing with it, and does not use it up.
+    world.person = ben;
+    expect(await confirmCode({ code: code! })).toMatchObject({ ok: false });
+    expect(await emailOf(ben)).toBe("ben@example.com");
+
+    world.person = ada;
+    // The way people type.
+    expect(await confirmCode({ code: ` ${code!.toLowerCase().replace("-", " ")} ` })).toEqual({
+      ok: true,
+      data: undefined,
+    });
+    expect(await emailOf(ada)).toBe("ada.new@example.com");
+    expect(await confirmCode({ code: code! })).toMatchObject({ ok: false });
+    expect(logged.join()).not.toContain(code);
+  });
+
+  it("does not accept a code after an hour", async () => {
+    await connect(acme);
+    const { code } = await ask(ada, "late@example.com");
+    await db.exec("update private.address_checks set expires_at = now() - interval '1 second'");
+    expect(await confirmCode({ code: code! })).toMatchObject({ ok: false });
+    expect(await emailOf(ada)).not.toBe("late@example.com");
+  });
+
+  /** Asks Google as someone, says who they are there, and comes back. */
+  const prove = async (
+    who: Person,
+    address: string,
+    { then = () => {}, back = (url: string) => url } = {},
+  ) => {
+    world.person = who;
+    const page = await confirmWithGoogle("settings");
+    if (!page.ok) throw new Error(page.message);
+    then();
+    const response = await callback(new Request(back(google.consent(page.data, address))));
+    const { pathname, hash, searchParams } = new URL(response.headers.get("location")!);
+    return { asked: new URL(page.data).searchParams, at: pathname + hash, searchParams };
+  };
+
+  it("is confirmed by Google without a mailbox, and without access to anything", async () => {
+    const { asked, at, searchParams } = await prove(ada, "ada.google@example.com");
+    expect(asked.get("scope")).toBe("openid email");
+    expect(asked.get("access_type")).toBe("online");
+    expect(at).toBe("/app/employee/settings#email");
+    expect(searchParams.get("email")).toBe("confirmed");
+    expect(await emailOf(ada)).toBe("ada.google@example.com");
+    expect((await db.query("select 1 from private.mail_connections")).rows).toEqual([]);
+  });
+
+  it("takes Google's answer only from the person and browser that asked", async () => {
+    const before = await emailOf(ada);
+    const other = await prove(ada, "evil@example.com", { then: () => (world.person = ben) });
+    expect(other.searchParams.get("email")).toBe("invalid");
+    const elsewhere = await prove(ada, "evil@example.com", { then: () => jar.clear() });
+    expect(elsewhere.searchParams.get("google")).toBe("invalid");
+    const forged = await prove(ada, "evil@example.com", {
+      back: (url) => url.replace(/state=[^&]+/, "state=someone-elses"),
+    });
+    expect(forged.searchParams.get("google")).toBe("invalid");
+    expect(await emailOf(ada)).toBe(before);
+    expect(await emailOf(ben)).toBe("ben@example.com");
   });
 });
 

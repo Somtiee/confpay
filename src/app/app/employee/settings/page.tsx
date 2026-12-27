@@ -15,13 +15,16 @@ import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: employeeModules.settings.label };
 
-export default async function EmployeeSettingsPage() {
+export default async function EmployeeSettingsPage({
+  searchParams,
+}: PageProps<"/app/employee/settings">) {
   const { session } = await requireWorkspace("employee");
   const { profile, userId } = session;
-  const [settings, devices, reach] = await Promise.all([
+  const [settings, devices, { ways, ...reach }, { email: outcome }] = await Promise.all([
     getOwnSettings(userId),
     getDevices(userId),
     getEmailReach(),
+    searchParams,
   ]);
   return (
     <>
@@ -46,7 +49,12 @@ export default async function EmployeeSettingsPage() {
           </Link>
         </Button>
       </SettingsSection>
-      <EmailSettings email={session.email} mailbox={reach.mailbox} />
+      <EmailSettings
+        email={session.email}
+        ways={ways}
+        place="settings"
+        outcome={typeof outcome === "string" ? outcome : undefined}
+      />
       <div id="notifications" className="scroll-mt-24">
         <NotificationSettings
           settings={settings}

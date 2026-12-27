@@ -125,11 +125,17 @@ can move its funds without us.
 
 ## Optional email
 
-People can add an address on their account page and confirm it. It is shown to their employer, and they
-choose which notices they also want there. Notifications inside CONFPAY never depend on it. It cannot sign
-anyone in, join an organisation or approve a payment. A confirmation link works once, in any browser, and
-signs nobody in. It is sent from the Gmail account of an organisation they belong to, if one is connected, and
-otherwise by Supabase.
+People can add an address on their account page, at the end of either onboarding, or never. It is shown to
+their employer, and they choose which notices they also want there. Notifications inside CONFPAY never depend
+on it. It cannot sign anyone in, join an organisation or approve a payment. There are two ways to confirm it:
+
+- **With Google.** Google is asked for `openid email` and nothing else, and its keys are dropped at once. The
+  question is kept in an encrypted cookie for ten minutes and answered only for the same person in the same
+  browser. This works for everyone, also before Google's review ([GMAIL.md](./GMAIL.md)).
+- **With a code** of 8 characters, sent from the Gmail account of an organisation they belong to. It works once,
+  for an hour, only in the account that asked for it. Only its hash is kept.
+
+On a site without a Google client, Supabase sends a link instead, which signs nobody in either.
 
 Gmail is a separate connection with its own Google client that can only send ([GMAIL.md](./GMAIL.md)). It
 does not go through Supabase's Google provider, which would make it a way to sign in.

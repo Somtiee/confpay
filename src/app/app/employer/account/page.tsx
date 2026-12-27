@@ -14,14 +14,15 @@ import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: employerModules.account.label };
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: PageProps<"/app/employer/account">) {
   const { session } = await requireWorkspace("employer");
   const { profile } = session;
-  const [wallets, settings, devices, reach] = await Promise.all([
+  const [wallets, settings, devices, { ways, ...reach }, { email: outcome }] = await Promise.all([
     getOwnWallets(session.userId),
     getOwnSettings(session.userId),
     getDevices(session.userId),
     getEmailReach(),
+    searchParams,
   ]);
   return (
     <>
@@ -42,7 +43,12 @@ export default async function AccountPage() {
       >
         <SignInWallets wallets={wallets} current={session.wallet} />
       </SettingsSection>
-      <EmailSettings email={session.email} mailbox={reach.mailbox} />
+      <EmailSettings
+        email={session.email}
+        ways={ways}
+        place="account"
+        outcome={typeof outcome === "string" ? outcome : undefined}
+      />
       <NotificationSettings
         settings={settings}
         email={session.email}

@@ -34,7 +34,10 @@ const facts = (kind: string, changes: Partial<LetterFacts> = {}): LetterFacts =>
   ...changes,
 });
 const letter = (kind: string, changes?: Partial<LetterFacts>) => {
-  const written = compose(facts(kind, changes), { organisationId: ORGANISATION, token: "t0ken" });
+  const written = compose(facts(kind, changes), {
+    organisationId: ORGANISATION,
+    code: "K7MP-4Q2X",
+  });
   return { ...written, ...render(written) };
 };
 const invitation = {
@@ -82,13 +85,25 @@ it("says something real in every email, with a link and a way to stop", () => {
     expect(paragraphs.join("").length, heading).toBeGreaterThan(15);
     for (const part of [subject, html, text]) expect(part).not.toMatch(/undefined|null|\[object/);
     expect(text).toContain(heading);
-    expect(text).toContain("https://confpay.example/");
+    // The email with a code is the one that leads nowhere.
+    if (!text.includes("K7MP-4Q2X")) expect(text).toContain("https://confpay.example/");
     expect(text).toContain("ada@example.com");
     expect(text).toContain("never asks for a seed phrase");
   }
   expect(letter("payday.soon").text).toContain(
     `Choose which emails you get: https://confpay.example/app/open/${ORGANISATION}/employee/settings`,
   );
+});
+
+it("gives a code to type, and no link that would confirm by itself", () => {
+  const { html, text, preview, subject } = letter("address.check");
+  for (const part of [html, text]) {
+    expect(part).toContain("K7MP-4Q2X");
+    expect(part).not.toContain("/auth/confirm");
+  }
+  // Not where a locked phone would show it.
+  expect(subject + preview).not.toContain("K7MP");
+  expect(letter("payday.soon").html).not.toContain("K7MP");
 });
 
 it("holds no amount, not even if one got into the details", () => {
@@ -156,7 +171,7 @@ describe("what other people wrote", () => {
   it("cannot lead anywhere but to CONFPAY", () => {
     for (const { html } of all) {
       const links = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(([, link]) => link!);
-      expect(links.length).toBeGreaterThan(1);
+      expect(links.length).toBeGreaterThan(html.includes("K7MP-4Q2X") ? 0 : 1);
       for (const link of links) expect(link).toMatch(/^https:\/\/confpay\.example\//);
     }
     expect(() =>

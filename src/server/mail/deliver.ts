@@ -17,13 +17,13 @@ import { buildMessage } from "./message";
 /** Mailboxes to work on at once. Within one, messages go out one after the other. */
 const SIDE_BY_SIDE = 4;
 
-/** What a link that checks an address is sealed with while it waits in the queue. */
+/** What a code that checks an address is sealed with while it waits in the queue. */
 export const ADDRESS_CHECK = "address-check";
 
 function write(facts: LetterFacts, organisationId: string, from: string) {
   const { token: sealed } = facts.details;
-  const token = sealed && openMailSecret(ADDRESS_CHECK, sealed);
-  const letter = compose(facts, { organisationId, ...(token && { token }) });
+  const code = sealed && openMailSecret(ADDRESS_CHECK, sealed);
+  const letter = compose(facts, { organisationId, ...(code && { code }) });
   return buildMessage({
     ...render(letter),
     from: { name: `${facts.organisation} via CONFPAY`, address: from },

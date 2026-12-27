@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { submitAction } from "@/lib/submit-action";
+import type { MailboxPlace } from "@/server/google/places";
 import { connectMailbox } from "./actions";
 
 const ASKED = [
@@ -31,11 +32,14 @@ export function ConnectDialog({
   organisationName,
   label,
   outline = false,
+  from = "communication",
 }: {
   organisationId: string;
   organisationName: string;
   label: string;
   outline?: boolean;
+  /** The page to come back to. */
+  from?: MailboxPlace;
 }) {
   const [agreed, setAgreed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -44,7 +48,7 @@ export function ConnectDialog({
   const agreeId = useId();
   const go = () =>
     start(async () => {
-      const result = await submitAction(connectMailbox(organisationId));
+      const result = await submitAction(connectMailbox(organisationId, from));
       if (!result) return;
       setProblem(result.ok ? null : result.message);
       if (!result.ok) return;
@@ -108,6 +112,13 @@ export function ConnectDialog({
               Privacy
             </a>
           </p>
+          <Alert>
+            <p className="font-medium">Tick the box on Google&apos;s page</p>
+            <p className="mt-0.5">
+              Next to “Send email on your behalf” is a box that Google leaves empty. Without a tick
+              there, nothing is connected.
+            </p>
+          </Alert>
           <label htmlFor={agreeId} className="flex cursor-pointer gap-3 rounded-md bg-muted p-4">
             <input
               id={agreeId}

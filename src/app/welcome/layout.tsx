@@ -6,7 +6,7 @@ import { SignedInAs } from "@/components/signed-in-as";
 import { ToastProvider } from "@/components/ui/toast";
 import { requireSession } from "@/server/auth/session";
 
-/** The two things an employee does after joining: a profile, and choosing where they are paid. */
+/** What an employee does after joining: a profile, where they are paid, and an email if they like. */
 export default async function WelcomeLayout({ children }: { children: ReactNode }) {
   const session = await requireSession();
   if (!session.memberships.some(({ workspace }) => workspace === "employee")) redirect("/app");

@@ -14,6 +14,8 @@ import { googleEnv } from "@/env/server";
 export const SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send";
 /** Sending, and which account it is, to show that. Nothing here can read a mailbox. */
 export const SCOPES = [SEND_SCOPE, "openid", "email"];
+/** Who someone is, to confirm their own address. Google shows no warning for this to anyone. */
+const ADDRESS_SCOPES = ["openid", "email"];
 
 /** Without both values, nobody can connect a mailbox, and the pages say so. */
 export const googleConfigured = googleEnv.client !== null;
@@ -38,16 +40,24 @@ function client() {
 export type ConnectSecrets = { verifier: string; nonce: string };
 
 /** Google's page, and what to remember to check its answer. */
-export async function consentPage(state: string, nonce: string) {
+export async function consentPage(
+  state: string,
+  nonce: string,
+  purpose: "send" | "address" = "send",
+) {
   const google = client();
   const { codeVerifier, codeChallenge } = await google.generateCodeVerifierAsync();
   const url = google.generateAuthUrl({
-    scope: SCOPES,
     state,
     nonce,
-    // For sending while nobody is around. Google gives the key for that only when it asks again.
-    access_type: "offline",
-    prompt: "consent select_account",
+    ...(purpose === "send"
+      ? {
+          scope: SCOPES,
+          // For sending while nobody is around. Google gives the key for that only when it asks again.
+          access_type: "offline",
+          prompt: "consent select_account",
+        }
+      : { scope: ADDRESS_SCOPES, access_type: "online", prompt: "select_account" }),
     // Never picks up something this account once allowed CONFPAY to do.
     include_granted_scopes: false,
     code_challenge_method: CodeChallengeMethod.S256,
@@ -93,11 +103,8 @@ const sameText = (a: string, b: string) => {
   return left.length === right.length && timingSafeEqual(left, right);
 };
 
-/** Trades the code from Google's page for the keys, and checks that they are what was asked for. */
-export async function redeemCode(
-  code: string,
-  { verifier, nonce }: ConnectSecrets,
-): Promise<Grant> {
+/** Trades the code from Google's page for the keys, and checks whose they are. */
+async function identify(code: string, { verifier, nonce }: ConnectSecrets) {
   const google = client();
   const { tokens } = await google.getToken({ code, codeVerifier: verifier }).catch((error) => {
     const { code: reason } = googleError(error);
@@ -107,9 +114,7 @@ export async function redeemCode(
   });
   // Keys that turn out to be no use are dropped, not revoked: that would end what the same account
   // allowed for another organisation too.
-  if (!tokens.id_token || !tokens.access_token || !tokens.expiry_date) {
-    throw new GrantError("invalid");
-  }
+  if (!tokens.id_token) throw new GrantError("invalid");
   const identity = await google
     .verifyIdToken({ idToken: tokens.id_token, audience: googleEnv.client!.id })
     .then((ticket) => ticket.getPayload())
@@ -122,13 +127,24 @@ export async function redeemCode(
   ) {
     throw new GrantError("invalid");
   }
-  // People can untick this on Google's page and still go on.
-  if (!tokens.scope?.split(" ").includes(SEND_SCOPE) || !tokens.refresh_token) {
-    throw new GrantError("not_allowed");
+  return { tokens, address: identity.email.toLowerCase(), subject: identity.sub };
+}
+
+/** The address of whoever answered on Google's page. The keys are dropped: there is no use for them. */
+export const proveAddress = async (code: string, secrets: ConnectSecrets): Promise<string> =>
+  (await identify(code, secrets)).address;
+
+/** The keys to send from someone's account. */
+export async function redeemCode(code: string, secrets: ConnectSecrets): Promise<Grant> {
+  const { tokens, address, subject } = await identify(code, secrets);
+  // Google shows this as a box, empty at first, and people can go on without ticking it.
+  if (!tokens.scope?.split(" ").includes(SEND_SCOPE)) throw new GrantError("not_allowed");
+  if (!tokens.refresh_token || !tokens.access_token || !tokens.expiry_date) {
+    throw new GrantError("invalid");
   }
   return {
-    address: identity.email.toLowerCase(),
-    subject: identity.sub,
+    address,
+    subject,
     refreshToken: tokens.refresh_token,
     accessToken: tokens.access_token,
     expiresAt: new Date(tokens.expiry_date),

@@ -16,6 +16,8 @@ export type Letter = {
   /** Words that someone at the organisation wrote, set apart from ours. */
   quote?: string;
   facts?: readonly (readonly [label: string, value: string])[];
+  /** To type into CONFPAY. */
+  code?: string;
   action?: { label: string; href: string; /** Also in full, to copy. */ spelledOut?: boolean };
   notes?: readonly string[];
   /** Who sent this, why, and how to stop it. */
@@ -53,7 +55,8 @@ function ownLink(href: string) {
 const lines = (value: string) => escape(value).replace(/\r?\n/g, "<br>");
 
 function html(letter: Letter) {
-  const { subject, preview, heading, greeting, paragraphs, quote, facts, action, notes } = letter;
+  const { subject, preview, heading, greeting, paragraphs, quote, facts, code, action, notes } =
+    letter;
   const paragraph = (text: string, style = `color:${INK}`, name = "ink") =>
     `<p class="${name}" style="margin:0 0 16px;${FONT};font-size:16px;line-height:25px;${style}">${lines(text)}</p>`;
   const small = (content: string) =>
@@ -107,6 +110,11 @@ ${
     : ""
 }
 ${
+  code
+    ? `<p class="ink quote" style="margin:4px 0 24px;padding:16px 12px;background:#eff1f5;border-radius:8px;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:28px;line-height:36px;font-weight:700;letter-spacing:3px;color:${INK}">${escape(code)}</p>`
+    : ""
+}
+${
   action
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="button" style="margin:4px 0 24px"><tr><td align="center" bgcolor="${BLUE}" style="background:${BLUE};border-radius:8px"><a href="${escape(ownLink(action.href))}" style="display:inline-block;padding:13px 24px;${FONT};font-size:16px;line-height:22px;font-weight:600;color:#ffffff;text-decoration:none">${escape(action.label)}</a></td></tr></table>`
     : ""
@@ -141,7 +149,7 @@ ${small(escape(TESTNET))}
 
 /** The same for programs that show no HTML, and for people who prefer it. */
 function text(letter: Letter) {
-  const { heading, greeting, paragraphs, quote, facts, action, notes, footer } = letter;
+  const { heading, greeting, paragraphs, quote, facts, code, action, notes, footer } = letter;
   return `${[
     heading,
     greeting,
@@ -152,6 +160,7 @@ function text(letter: Letter) {
         .map((line) => `> ${line}`)
         .join("\n"),
     facts?.map(([label, value]) => `${label}: ${oneLine(value)}`).join("\n"),
+    code,
     action && `${action.label}:\n${ownLink(action.href)}`,
     ...(notes ?? []),
     "--",

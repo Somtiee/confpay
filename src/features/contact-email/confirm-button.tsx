@@ -6,16 +6,9 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
 import { submitAction } from "@/lib/submit-action";
-import { confirmAddress, confirmEmail } from "./actions";
+import { confirmEmail } from "./actions";
 
-export function ConfirmEmailButton({
-  token,
-  own = false,
-}: {
-  token: string;
-  /** Whether CONFPAY sent the link itself, and not Supabase. */
-  own?: boolean;
-}) {
+export function ConfirmEmailButton({ token }: { token: string }) {
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -44,7 +37,7 @@ export function ConfirmEmailButton({
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
-            const answer = await submitAction(own ? confirmAddress(token) : confirmEmail(token));
+            const answer = await submitAction(confirmEmail(token));
             if (answer) setResult(answer);
           })
         }

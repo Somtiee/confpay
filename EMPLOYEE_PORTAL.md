@@ -126,8 +126,9 @@ run on the test network is in [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE
 ## Email
 
 Optional in every way. There is a contact address that has to be confirmed, and a switch for each kind of
-notice. Neither is asked for on the way in, and neither can sign anyone in. Nobody connects a Google account
-of their own, and CONFPAY cannot read anyone's mail. An email says that something happened and links to the
+notice. The last step of the
+onboarding offers the address, with a button to skip it. Neither can sign anyone in. The address is confirmed
+with a code sent to it, or by Google, which tells CONFPAY the address and gives no access to the mailbox. An email says that something happened and links to the
 portal, which asks for the wallet. It never holds an amount or a payslip. See [docs/GMAIL.md](./docs/GMAIL.md).
 
 ## Limits

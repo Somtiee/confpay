@@ -95,7 +95,7 @@ export const OUTCOMES: Record<string, { ok: boolean; text: string }> = {
   declined: { ok: false, text: "You did not allow it at Google, so nothing was connected." },
   not_allowed: {
     ok: false,
-    text: "Google's page has a box that allows sending email, and it was left empty. Nothing was connected. Try again and tick it.",
+    text: "Google did not get your permission to send, so nothing was connected. Press Connect Gmail again, and on Google's page tick the empty box next to “Send email on your behalf” before you continue.",
   },
   invalid: {
     ok: false,

@@ -11,7 +11,7 @@ export default async function WelcomePage() {
   const { profile } = await requireSession();
   return (
     <>
-      <ProgressBar label="Step 1 of 2" value={1} max={2} className="mb-8" />
+      <ProgressBar label="Step 1 of 3" value={1} max={3} className="mb-8" />
       <StepHeading title="Your profile">
         Your employer sees this. Your colleagues do not.
       </StepHeading>

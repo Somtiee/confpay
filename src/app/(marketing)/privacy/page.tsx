@@ -44,7 +44,11 @@ const SECTIONS = [
 const GOOGLE = [
   {
     title: "What we ask for",
-    body: "An owner or administrator can connect a Gmail account so that their organisation can send from it. Google then asks them to let CONFPAY send email on their behalf (the gmail.send permission) and see the account's email address. We ask for nothing else.",
+    body: "An owner or administrator can connect a Gmail account so that their organisation can send from it. Google then asks them to let CONFPAY send email on their behalf (the gmail.send permission) and see the account's email address. We ask for nothing else to send.",
+  },
+  {
+    title: "Confirming your own address",
+    body: "Anyone can also use Google to confirm their own email address instead of typing a code. Then we ask Google only who you are, keep the address on your profile and nothing else, and get no access to your mailbox. You keep signing in with your wallet.",
   },
   {
     title: "What we do with it",
@@ -56,7 +60,7 @@ const GOOGLE = [
   },
   {
     title: "What we store, and how",
-    body: "The account's address and the keys Google gives us. The keys are encrypted on our server and never reach a browser. For each email we send we keep its kind, a partly hidden address, the time and whether Google accepted it, for up to 90 days. We do not keep a copy of the email. It stays in the account's Sent folder.",
+    body: "For an account that sends, its address and the keys Google gives us. The keys are encrypted on our server and never reach a browser. For each email we send we keep its kind, a partly hidden address, the time and whether Google accepted it, for up to 90 days. We do not keep a copy of the email. It stays in the account's Sent folder.",
   },
   {
     title: "Who we share it with",

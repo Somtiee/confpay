@@ -1,4 +1,5 @@
 import { CircleSlash, MailCheck, MailWarning } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -54,7 +55,21 @@ export function Mailbox({
               : "This site is not set up for Gmail yet, so no account can be connected. Whoever runs the site has to register it with Google first."}
           </Alert>
         ) : manages ? (
-          connect("Connect Gmail")
+          <>
+            {connect("Connect Gmail")}
+            <p className="text-muted-foreground">
+              Sending needs Google&apos;s own page: a typed address and a code prove whose mailbox
+              it is, but do not let anyone send from it. To get notices yourself, use either way
+              under{" "}
+              <Link
+                href="/app/employer/account#email"
+                className="text-foreground underline underline-offset-4"
+              >
+                Account
+              </Link>
+              .
+            </p>
+          </>
         ) : (
           <p className="text-muted-foreground">An owner or administrator can connect one.</p>
         )}

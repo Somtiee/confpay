@@ -1,38 +1,53 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { after } from "next/server";
 import { z } from "zod";
 import { type ActionResult, done, failed } from "@/lib/action-result";
 import { requireSession } from "@/server/auth/session";
-import { hashOf, mailConfigured, randomToken } from "@/server/mail/connection";
+import { ADDRESS_PLACES, type AddressPlace } from "@/server/google/places";
+import { mailConfigured } from "@/server/mail/connection";
 import { ADDRESS_CHECK, deliverSoon } from "@/server/mail/deliver";
+import {
+  codeHash,
+  newCode,
+  PROOF_COOKIE,
+  setAddress,
+  startProving,
+} from "@/server/mail/own-address";
 import { sealMailSecret } from "@/server/sealed";
 import { supabaseAdmin } from "@/server/supabase/admin";
 import { requireSupabase } from "@/server/supabase/client";
 import { databaseHas } from "@/server/supabase/upgrade";
 import { placeholderEmail } from "@/server/wallet/account";
-import { type EmailInput, emailSchema } from "./schema";
+import {
+  ADDRESS_OUTCOMES,
+  type CodeInput,
+  codeSchema,
+  type EmailInput,
+  emailSchema,
+} from "./schema";
 
 /**
- * Sends a confirmation link, from the mailbox of an organisation the person belongs to if one is
- * connected, and from Supabase otherwise. The address appears on the profile once it was opened.
+ * Sends a code, from the mailbox of an organisation the person belongs to if one is connected, and
+ * otherwise a link from Supabase. The address appears on the profile once either was used.
  */
-export async function saveEmail(input: EmailInput): Promise<ActionResult> {
+export async function saveEmail(input: EmailInput): Promise<ActionResult<"code" | "link">> {
   const parsed = emailSchema.safeParse(input);
   if (!parsed.success) return failed("Enter a valid email address.");
-  await requireSession();
+  const { userId } = await requireSession();
   const supabase = await requireSupabase();
   if (mailConfigured && (await databaseHas("mail_messages"))) {
-    const token = randomToken();
+    const code = newCode();
     const checked = await supabase.rpc("begin_address_check", {
       new_address: parsed.data.email,
-      given_token_hash: hashOf(token),
-      sealed_token: sealMailSecret(ADDRESS_CHECK, token),
+      given_token_hash: codeHash(userId, code),
+      sealed_token: sealMailSecret(ADDRESS_CHECK, code),
     });
     if (!checked.error) {
       after(deliverSoon);
-      return done;
+      return { ok: true, data: "code" };
     }
     if (checked.error.message === "too_many_emails") {
       return failed("Too many emails. Try again tomorrow.");
@@ -43,7 +58,7 @@ export async function saveEmail(input: EmailInput): Promise<ActionResult> {
     }
   }
   const { error } = await supabase.auth.updateUser({ email: parsed.data.email });
-  if (!error) return done;
+  if (!error) return { ok: true, data: "link" };
   if (error.status === 429) return failed("Too many emails. Wait an hour and try again.");
   if (error.code === "email_exists") return failed("That address cannot be used here.");
   if (error.code === "email_address_not_authorized" || error.code === "email_address_invalid") {
@@ -69,25 +84,33 @@ export async function removeEmail(): Promise<ActionResult> {
   return done;
 }
 
-/** Uses a link we sent ourselves, for whoever asked for it. Opening it signs nobody in either. */
-export async function confirmAddress(token: string): Promise<ActionResult> {
-  const expired = failed("This link has expired or was already used. Send yourself a new one.");
-  const parsed = tokenSchema.safeParse(token);
-  if (!parsed.success) return expired;
-  const admin = supabaseAdmin();
-  const { data } = await admin.rpc("take_address_check", {
-    given_token_hash: hashOf(parsed.data),
+/** Uses the code from an email we sent. It works only for the account that asked for it. */
+export async function confirmCode(input: CodeInput): Promise<ActionResult> {
+  const wrong = failed(
+    "That code is not right, or it is older than an hour. Check it or get a new one.",
+  );
+  const parsed = codeSchema.safeParse(input);
+  if (!parsed.success) return wrong;
+  const { userId } = await requireSession();
+  const { data } = await supabaseAdmin().rpc("take_address_check", {
+    given_token_hash: codeHash(userId, parsed.data.code),
   });
   const check = data?.[0];
-  if (!check) return expired;
-  const { error } = await admin.auth.admin.updateUserById(check.user_id, {
-    email: check.address,
-    email_confirm: true,
-  });
-  if (!error) return done;
-  if (error.code === "email_exists") return failed("That address cannot be used here.");
-  console.error("[email] confirming failed", { code: error.code });
-  return failed("We could not save it. Send yourself a new link and try again.");
+  if (!check || check.user_id !== userId) return wrong;
+  const outcome = await setAddress(userId, check.address);
+  if (outcome !== "confirmed") return failed(ADDRESS_OUTCOMES[outcome]!);
+  revalidatePath("/", "layout");
+  return done;
+}
+
+/** Answers with Google's page, which only asks who someone is. Back from it: /api/google/callback. */
+export async function confirmWithGoogle(place: AddressPlace): Promise<ActionResult<string>> {
+  if (!mailConfigured) return failed("This site is not set up for Google yet.");
+  if (!ADDRESS_PLACES.includes(place)) return failed("That did not work. Try again.");
+  const { userId } = await requireSession();
+  const { url, cookie } = await startProving(userId, place);
+  (await cookies()).set(PROOF_COOKIE.name, cookie, PROOF_COOKIE.options);
+  return { ok: true, data: url };
 }
 
 const tokenSchema = z.string().min(1).max(200);

@@ -86,6 +86,7 @@ In full: [docs/GMAIL.md](./docs/GMAIL.md).
 | Telling many people about one person                                    | One message per person. The code has no CC, BCC or second recipient                                                  |
 | Extra headers or code through names and texts                           | Line breaks removed, addresses checked, all text escaped, links to this site only                                    |
 | The same email twice                                                    | A unique key per event and person. What may have been sent is never sent again                                       |
+| Claiming someone else's address                                         | Google vouches for it, or a code sent there; the code works only in the account that asked, once, for an hour        |
 | Approving by email                                                      | Impossible. Links open CONFPAY, which asks for the wallet                                                            |
 | Pestering a stranger                                                    | 3 emails per invitation, limits per person and day, addresses confirmed first                                        |
 

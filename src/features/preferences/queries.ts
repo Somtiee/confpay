@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { mailConfigured } from "@/server/mail/connection";
 import { requireSupabase } from "@/server/supabase/client";
 import { databaseHas } from "@/server/supabase/upgrade";
 import type { UserSettings } from "@/server/supabase/database.types";
@@ -39,13 +40,13 @@ export const getOwnSettings = cache(async (userId: string): Promise<UserSettings
   return { ...DEFAULTS, ...data };
 });
 
-/** What the notification settings need to know besides the settings. */
+/** Whether email can reach people here, who sends it, and how an address can be confirmed. */
 export async function getEmailReach() {
   const ready = await databaseHas("mail_messages");
-  if (!ready) return { ready, mailbox: null };
+  if (!ready) return { ready, mailbox: null, ways: { google: mailConfigured, mailbox: null } };
   const { data, error } = await (await requireSupabase()).rpc("my_mailbox");
   if (error) throw new Error("Could not look for a mailbox", { cause: error });
-  return { ready, mailbox: data };
+  return { ready, mailbox: data, ways: { google: mailConfigured, mailbox: data } };
 }
 
 /** The theme alone, for every page. The theme works without it, so it never fails a page. */

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { managesOrganisation } from "@/features/access/roles";
 import { type ActionResult, done, failed } from "@/lib/action-result";
 import { authoriseEmployer, requireSession } from "@/server/auth/session";
+import { MAILBOX_PLACES, type MailboxPlace } from "@/server/google/places";
 import {
   accessTo,
   disconnect,
@@ -46,12 +47,16 @@ function outcome(what: string, error: { code?: string; message: string } | null)
 }
 
 /** Answers with Google's page. Coming back from it is /api/google/callback. */
-export async function connectMailbox(organisationId: string): Promise<ActionResult<string>> {
+export async function connectMailbox(
+  organisationId: string,
+  from: MailboxPlace,
+): Promise<ActionResult<string>> {
   if (!mailConfigured) return NOT_SET_UP;
+  if (!MAILBOX_PLACES.includes(from)) return refused;
   if (!(await authoriseEmployer(organisationId, managesOrganisation))) return refused;
   const started = await startConnecting(organisationId);
   if (!started.ok) return failed(REFUSALS[started.reason] ?? "That did not work. Try again.");
-  (await cookies()).set(STATE_COOKIE.name, started.state, STATE_COOKIE.options);
+  (await cookies()).set(STATE_COOKIE.name, `${started.state}.${from}`, STATE_COOKIE.options);
   return { ok: true, data: started.url };
 }
 

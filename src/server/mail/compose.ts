@@ -18,14 +18,14 @@ const NOT_AN_APPROVAL =
   "Opening this email or its link approves nothing. You decide in CONFPAY, signed in with your wallet.";
 
 type Body = Pick<Letter, "heading" | "paragraphs"> &
-  Partial<Pick<Letter, "subject" | "quote" | "facts" | "action" | "notes">>;
+  Partial<Pick<Letter, "subject" | "quote" | "facts" | "code" | "action" | "notes">>;
 
 export type Address = {
   organisationId: string;
-  /** Only in the email that checks an address. */ token?: string;
+  /** Only in the email that checks an address. */ code?: string;
 };
 
-export function compose(facts: LetterFacts, { organisationId, token }: Address): Letter {
+export function compose(facts: LetterFacts, { organisationId, code }: Address): Letter {
   const { kind, details, name, organisation, workspace, invitation, announcement, by, to } = facts;
   /** Opens CONFPAY at the right organisation, for people who belong to several. */
   const at = (path: string) => `/app/open/${organisationId}${path.replace(/^\/app/, "")}`;
@@ -207,18 +207,14 @@ export function compose(facts: LetterFacts, { organisationId, token }: Address):
       }
       case "address.check":
         return {
-          subject: "Confirm your email address for CONFPAY",
+          subject: "Your code for CONFPAY",
           heading: "Is this your address?",
           paragraphs: [
-            "Someone added it to their CONFPAY account, to get notices about their pay here. If that was you, confirm it.",
+            "Someone added it to their CONFPAY account, to get notices from CONFPAY here. If that was you, enter this code on the page where you typed the address.",
           ],
-          action: {
-            label: "Confirm my address",
-            href: `/auth/confirm?check=${encodeURIComponent(token ?? "")}`,
-            spelledOut: true,
-          },
+          code: code ?? "",
           notes: [
-            "The link works once, for an hour. If this was not you, ignore it and nothing happens.",
+            "The code works once, for an hour, and only in the account that asked for it. Do not pass it on. If this was not you, ignore it and nothing happens.",
           ],
         };
       case "test":

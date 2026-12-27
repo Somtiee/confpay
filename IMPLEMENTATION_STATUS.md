@@ -4,70 +4,70 @@ Updated 27 December 2026, after Prompt 10 (email through Gmail).
 
 ## Built
 
-| Area                                                          | State                                                                              |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Design system, light and dark                                 | Redesigned in 03B. See docs/DESIGN.md                                              |
-| Theme choice: light, dark or match device                     | Done; remembered, no flash on load                                                 |
-| Logo switching                                                | Done, with the official black and white files                                      |
-| Home, product, how it works, security pages                   | Redesigned in 03B; demonstrations use the real components                          |
-| Wallet sign-in, sign-out, sign out everywhere                 | Done                                                                               |
-| Several wallets per account, account switching                | Done                                                                               |
-| Contract wallets (ERC-1271)                                   | Done; run with a contract on a local chain                                         |
-| WalletConnect                                                 | Built; hidden until a project ID is set, not run against the relay                 |
-| Employer onboarding, 7 steps, progress saved                  | Done                                                                               |
-| Employee onboarding by invitation                             | Done                                                                               |
-| Six roles, several organisations per person                   | Done; enforced in Postgres                                                         |
-| One wallet: paid by several companies, running others         | Done; one menu to switch, join and create                                          |
-| Team, workforce, organisation settings, activity log          | Done                                                                               |
-| Employer and employee workspaces                              | Done: separate layouts and routes under `/app`                                     |
-| Employment records, search, filters, sorting, paging          | Done; searched in the database                                                     |
-| Pages in every list that can grow                             | Done; one control (`page-bar`, `paged-list`), read a page at a time where possible |
-| Inviting one person or a CSV file, preview and error file     | Done; bound to a wallet, everyone or no one, up to 500                             |
-| Invitations: waiting, expired, accepted, cancelled, again     | Done                                                                               |
-| Person page: edit, suspend, end, remove, history              | Done                                                                               |
-| Agreed pay                                                    | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`                         |
-| Documents with versions, both ways, payslips included         | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`                         |
-| Pay wallet history and optional approval                      | Done; payments and payroll follow it                                               |
-| Who else reads pay, alerts, session length, devices           | Done                                                                               |
-| Notifications                                                 | Done in the app, with read and unread and a choice of topics; by email as an extra |
-| Schedules: weekly, two-weekly, twice monthly, monthly, custom | Done; the database prepares due runs by itself, with nobody signed in              |
-| Pay calendar: time zone, working days, days off               | Done                                                                               |
-| Payroll Studio: people, amounts, bonuses, review              | Done; drafts are encrypted, saved, compared with last time                         |
-| Payroll CSV import                                            | Done; matched, checked and corrected before use, reference kept                    |
-| Approval, signature and payment of a run                      | Done; run on the live testnet. One transaction per person                          |
-| Partly paid runs, holds, corrections, cancelling              | Done; nobody is paid twice                                                         |
-| Payroll reports, dashboards, employee paydays                 | Done; from real records only                                                       |
-| Copilot: built-in checks and drafts, one click                | Done; from real records, no AI needed                                              |
-| Copilot: requests in plain words                              | Works on the hosted site with Groq (free). Claude (paid) is built, **not yet run** |
-| Copilot: limits, activity, retention                          | Done; in the database                                                              |
-| Treasury by signature, approval policy, appointed wallets     | Done                                                                               |
-| Confidential balance, shield, unshield, test money            | Done; run on the live testnet                                                      |
-| Paying one person: prepare, approve, authorise, send          | Done; run on the live testnet, with recovery from a lost wallet reply              |
-| Payment Command Centre: checklist, fee, progress, receipts    | Done; run on the live testnet, for one person and for whole runs                   |
-| Every attempt kept, with its history                          | Done; states guarded in the database                                               |
-| Finding lost payments with no browser open                    | Done; run on the hosted site, by its own scheduler                                 |
-| Employee's payments and receipts, opened by their wallet      | Done; run on the live testnet                                                      |
-| Employee portal: overview, balance, payments, paydays, wallet | Done; run on the live testnet. See EMPLOYEE_PORTAL.md                              |
-| Payslips made from checked payroll payments, with PDF         | Done; amounts encrypted by our server                                              |
-| Receipts as PDF, with and without the amount                  | Done                                                                               |
-| Announcements to everyone, employees or contractors           | Done; in the app, and by email if wanted                                           |
-| Gmail: connect, test, check, disconnect                       | Done against a stand-in for Google; **not yet run with a real account**            |
-| Emails: invitations, reminders, approvals, payments, payslips | Done; queue, retries, limits, log. No amounts, one recipient each                  |
-| Email choices, for organisations and for each person          | Done                                                                               |
-| Copilot: drafts of announcements and invitation notes         | Done; a person reads and sends them                                                |
-| Privacy policy page                                           | Done; Google asks for one                                                          |
-| Transactions and payment status                               | Done; from records the server checked on chain                                     |
-| Optional, confirmed email address                             | Done; through the organisation's Gmail, or an SMTP server set up in Supabase       |
-| Cancelling a payment, also after it was authorised            | Done; refused once anything is being sent                                          |
-| Contract toolchain                                            | Done; local and live-fork tests pass                                               |
-| CI                                                            | Written; runs on GitHub                                                            |
+| Area                                                          | State                                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Design system, light and dark                                 | Redesigned in 03B. See docs/DESIGN.md                                                      |
+| Theme choice: light, dark or match device                     | Done; remembered, no flash on load                                                         |
+| Logo switching                                                | Done, with the official black and white files                                              |
+| Home, product, how it works, security pages                   | Redesigned in 03B; demonstrations use the real components                                  |
+| Wallet sign-in, sign-out, sign out everywhere                 | Done                                                                                       |
+| Several wallets per account, account switching                | Done                                                                                       |
+| Contract wallets (ERC-1271)                                   | Done; run with a contract on a local chain                                                 |
+| WalletConnect                                                 | Built; hidden until a project ID is set, not run against the relay                         |
+| Employer onboarding, 7 steps, progress saved                  | Done                                                                                       |
+| Employee onboarding by invitation                             | Done                                                                                       |
+| Six roles, several organisations per person                   | Done; enforced in Postgres                                                                 |
+| One wallet: paid by several companies, running others         | Done; one menu to switch, join and create                                                  |
+| Team, workforce, organisation settings, activity log          | Done                                                                                       |
+| Employer and employee workspaces                              | Done: separate layouts and routes under `/app`                                             |
+| Employment records, search, filters, sorting, paging          | Done; searched in the database                                                             |
+| Pages in every list that can grow                             | Done; one control (`page-bar`, `paged-list`), read a page at a time where possible         |
+| Inviting one person or a CSV file, preview and error file     | Done; bound to a wallet, everyone or no one, up to 500                                     |
+| Invitations: waiting, expired, accepted, cancelled, again     | Done                                                                                       |
+| Person page: edit, suspend, end, remove, history              | Done                                                                                       |
+| Agreed pay                                                    | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`                                 |
+| Documents with versions, both ways, payslips included         | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`                                 |
+| Pay wallet history and optional approval                      | Done; payments and payroll follow it                                                       |
+| Who else reads pay, alerts, session length, devices           | Done                                                                                       |
+| Notifications                                                 | Done in the app, with read and unread and a choice of topics; by email as an extra         |
+| Schedules: weekly, two-weekly, twice monthly, monthly, custom | Done; the database prepares due runs by itself, with nobody signed in                      |
+| Pay calendar: time zone, working days, days off               | Done                                                                                       |
+| Payroll Studio: people, amounts, bonuses, review              | Done; drafts are encrypted, saved, compared with last time                                 |
+| Payroll CSV import                                            | Done; matched, checked and corrected before use, reference kept                            |
+| Approval, signature and payment of a run                      | Done; run on the live testnet. One transaction per person                                  |
+| Partly paid runs, holds, corrections, cancelling              | Done; nobody is paid twice                                                                 |
+| Payroll reports, dashboards, employee paydays                 | Done; from real records only                                                               |
+| Copilot: built-in checks and drafts, one click                | Done; from real records, no AI needed                                                      |
+| Copilot: requests in plain words                              | Works on the hosted site with Groq (free). Claude (paid) is built, **not yet run**         |
+| Copilot: limits, activity, retention                          | Done; in the database                                                                      |
+| Treasury by signature, approval policy, appointed wallets     | Done                                                                                       |
+| Confidential balance, shield, unshield, test money            | Done; run on the live testnet                                                              |
+| Paying one person: prepare, approve, authorise, send          | Done; run on the live testnet, with recovery from a lost wallet reply                      |
+| Payment Command Centre: checklist, fee, progress, receipts    | Done; run on the live testnet, for one person and for whole runs                           |
+| Every attempt kept, with its history                          | Done; states guarded in the database                                                       |
+| Finding lost payments with no browser open                    | Done; run on the hosted site, by its own scheduler                                         |
+| Employee's payments and receipts, opened by their wallet      | Done; run on the live testnet                                                              |
+| Employee portal: overview, balance, payments, paydays, wallet | Done; run on the live testnet. See EMPLOYEE_PORTAL.md                                      |
+| Payslips made from checked payroll payments, with PDF         | Done; amounts encrypted by our server                                                      |
+| Receipts as PDF, with and without the amount                  | Done                                                                                       |
+| Announcements to everyone, employees or contractors           | Done; in the app, and by email if wanted                                                   |
+| Gmail: connect, test, check, disconnect                       | Done against a stand-in for Google; **not yet run with a real account**                    |
+| Emails: invitations, reminders, approvals, payments, payslips | Done; queue, retries, limits, log. No amounts, one recipient each                          |
+| Email choices, for organisations and for each person          | Done                                                                                       |
+| Copilot: drafts of announcements and invitation notes         | Done; a person reads and sends them                                                        |
+| Privacy policy page                                           | Done; Google asks for one                                                                  |
+| Transactions and payment status                               | Done; from records the server checked on chain                                             |
+| Optional, confirmed email address                             | Done; with Google, or a code sent by the organisation's Gmail; offered in both onboardings |
+| Cancelling a payment, also after it was authorised            | Done; refused once anything is being sent                                                  |
+| Contract toolchain                                            | Done; local and live-fork tests pass                                                       |
+| CI                                                            | Written; runs on GitHub                                                                    |
 
 ### How it was checked
 
 - **Email** (Prompt 10): automated tests run the application's code, the real database rules and Google's own
   library against a local server that plays Google: connecting, forged and reused answers, a missing
   permission, revoked and expired keys, two organisations, retries, breaks, no answer, duplicates. In a browser
-  on a local copy: connecting, a test, invitations, a confirmed address, a reminder, announcements, a copilot
+  on a local copy: connecting (also in the onboarding, and with the box for sending left empty), a test, invitations, an address confirmed by code and by Google, a reminder, announcements, a copilot
   draft posted by a person, lost access, reconnecting and disconnecting. The changed pages were checked with
   axe-core at 320, 390 and 1280 pixels, and before the database update as well. The emails were looked at in
   Chromium in both themes. **Not checked: a real Google account, and how Gmail, Outlook or Apple Mail show them.**

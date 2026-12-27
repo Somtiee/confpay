@@ -16,6 +16,14 @@ and the page Google sends people back to does nothing for someone who is not sig
 
 Nothing else: no inbox, contacts, files or calendar.
 
+Google shows the first one as a box that starts out empty. Someone who goes on without ticking it comes back
+with "Google did not get your permission to send", and nothing is connected. A typed address and a code cannot
+replace this page: they show whose mailbox it is, but only Google can let an app send from it.
+
+People can also confirm **their own** address with Google. That asks for `openid email` alone. Google makes an
+exception for it: no test user list, no warning and no end after 7 days, even before its review
+([source](https://support.google.com/cloud/answer/15549945)).
+
 ## Setting it up
 
 You need a Google account, about 15 minutes, and access to the settings of your host.
@@ -34,7 +42,8 @@ You need a Google account, about 15 minutes, and access to the settings of your 
    `https://confpay.vercel.app/api/google/callback`. For local work, add `http://localhost:3000/api/google/callback`.
 7. Put the client ID and the client secret into your host as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`,
    and deploy again. `DATA_ENCRYPTION_KEY` and `SUPABASE_SECRET_KEY` have to be set too.
-8. In CONFPAY: Settings > Communication > Connect Gmail. Then send a test.
+8. In CONFPAY: Settings > Communication > Connect Gmail, or the team step of the onboarding. Tick the box on
+   Google's page. Then send a test.
 
 If one of the two values is missing or mistyped, email stays off, the settings page says so, and the rest of
 the site is not affected.
@@ -114,13 +123,14 @@ can write a draft; a person allowed to send reads it and presses the button.
 
 ## Where it is
 
-| Part                              | File                                          |
-| --------------------------------- | --------------------------------------------- |
-| Tables, rules, queue              | `supabase/migrations/20270104000000_mail.sql` |
-| Google sign-in for sending, Gmail | `src/server/google/`                          |
-| Connection, templates, sending    | `src/server/mail/`                            |
-| Settings, log, invitation button  | `src/features/mail/`                          |
-| Tests with a stand-in for Google  | `tests/mail/`, `tests/database/mail.test.ts`  |
+| Part                              | File                                                            |
+| --------------------------------- | --------------------------------------------------------------- |
+| Tables, rules, queue              | `supabase/migrations/20270104000000_mail.sql`                   |
+| Google sign-in for sending, Gmail | `src/server/google/`                                            |
+| Connection, templates, sending    | `src/server/mail/`                                              |
+| Confirming one's own address      | `src/server/mail/own-address.ts`, `src/features/contact-email/` |
+| Settings, log, invitation button  | `src/features/mail/`                                            |
+| Tests with a stand-in for Google  | `tests/mail/`, `tests/database/mail.test.ts`                    |
 
 To undo the database part, run `supabase/rollback/20270104000000_mail.sql`. Disconnect the mailboxes first:
 the keys are deleted with the tables, and Google would go on listing CONFPAY.
