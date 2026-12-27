@@ -194,8 +194,26 @@ describe("when it does not work", () => {
   it("does not take nonsense, half an answer or an error for an answer", async () => {
     expect(await failureOf({ raw: "data: {nonsense\n\n" })).toEqual(["unreadable", 1]);
     expect(await failureOf({ raw: stream(answer).slice(0, 180) })).toEqual(["unreadable", 1]);
-    const broken = `data: ${JSON.stringify({ error: { message: "secret detail" } })}\n\n`;
-    expect(await failureOf({ raw: broken })).toEqual(["unavailable", 1]);
+  });
+
+  const midway = (error: object) =>
+    `event: error\ndata: ${JSON.stringify({ error: { message: "secret detail", ...error } })}\n\n`;
+  it("reads what goes wrong in the middle of an answer, and tries again if nothing was shown", async () => {
+    const wrong = midway({ code: "tool_use_failed", status_code: 400, failed_generation: "x" });
+    const api = await serve({ raw: wrong }, answer);
+    expect((await begin(api).next(quiet)).text).toBe("Four.");
+    const said = stream(answer).split("\n\n").slice(0, 2).join("\n\n");
+    expect(await failureOf({ raw: `${said}\n\n${wrong}` })).toEqual(["unreadable", 1]);
+    expect(await failureOf({ raw: midway({ status_code: 400 }) })).toEqual(["unavailable", 1]);
+  });
+
+  it("keeps the company's code for it, and nothing else", async () => {
+    const body = { error: { message: "secret detail", code: "model_not_found" } };
+    const failure = begin(await serve({ status: 404, body })).next(quiet);
+    await expect(failure).rejects.toMatchObject({
+      reason: "unavailable",
+      code: "404 model_not_found",
+    });
   });
 
   it("stops when it is told to, also between two attempts", async () => {

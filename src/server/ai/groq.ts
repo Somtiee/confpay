@@ -1,6 +1,12 @@
 import "server-only";
 import { z } from "zod";
-import { ModelError, type ModelProvider, type ModelStep, type ModelTurn } from "./provider";
+import {
+  ModelError,
+  type ModelFailure,
+  type ModelProvider,
+  type ModelStep,
+  type ModelTurn,
+} from "./provider";
 
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 /** The free plan counts every word sent within a minute, so little of a long conversation goes along. */
@@ -129,6 +135,7 @@ async function ask(
   signal: AbortSignal,
 ) {
   let temperature = 1;
+  let shown = false;
   for (let attempt = 1; ; attempt++) {
     const patience = AbortSignal.any([signal, AbortSignal.timeout(PATIENCE)]);
     try {
@@ -140,38 +147,77 @@ async function ask(
         cache: "no-store",
         redirect: "error",
       });
-      if (response.ok && response.body) return await read(response.body, onText);
-
-      const { status } = response;
-      const garbled = status === 422 || (status === 400 && (await wroteBadly(response)));
-      if (status === 401 || status === 403) throw new ModelError("key_refused");
-      if (status === 413) throw new ModelError("too_long");
-      const wait =
-        status === 429
-          ? Number(response.headers.get("retry-after") ?? "5") * 1000 || 5_000
-          : attempt * 1_000;
-      if (status === 429 && wait >= USED_UP) throw new ModelError("used_up");
-      const helps = garbled || status === 429 || status >= 500;
-      if (!helps || attempt === ATTEMPTS || wait > LONGEST_WAIT) {
-        throw new ModelError(garbled ? "unreadable" : status === 429 ? "busy" : "unavailable");
+      if (!response.ok || !response.body) {
+        throw new Refused(
+          response.status,
+          await response.json().catch(() => null),
+          response.headers.get("retry-after"),
+        );
       }
-      // Their advice for a tool request that came out wrong: ask again, a little less freely.
-      if (garbled) temperature -= 0.3;
-      else await pause(wait, patience);
+      return await read(response.body, (delta) => {
+        shown = true;
+        onText(delta);
+      });
     } catch (error) {
       if (error instanceof ModelError) throw error;
       if (patience.aborted) throw new ModelError("timeout", { cause: error });
-      throw new ModelError("unavailable", { cause: error });
+      if (!(error instanceof Refused)) {
+        const code = error instanceof Error ? error.name : undefined;
+        throw new ModelError("unavailable", { cause: error, code });
+      }
+      const wait = error.wait ?? attempt * 1_000;
+      if (shown || !error.passes || attempt === ATTEMPTS || wait > LONGEST_WAIT) {
+        throw new ModelError(error.reason, { code: error.code });
+      }
+      // Their advice for a tool request that came out wrong: ask again, a little less freely.
+      if (error.garbled) temperature -= 0.3;
+      else {
+        await pause(wait, patience).catch((cause: unknown) => {
+          throw new ModelError("timeout", { cause });
+        });
+      }
     }
   }
 }
 
-/** Whether the model wrote a tool request that Groq itself could not accept. */
-async function wroteBadly(response: Response) {
-  const body = z
-    .object({ error: z.object({ failed_generation: z.unknown() }) })
-    .safeParse(await response.json().catch(() => null));
-  return body.success && body.data.error.failed_generation !== undefined;
+const errorSchema = z.object({
+  error: z.object({
+    code: z.string().nullish(),
+    type: z.string().nullish(),
+    status_code: z.number().nullish(),
+    failed_generation: z.unknown().optional(),
+  }),
+});
+
+/** Groq said no: before it began, or in the middle of an answer. */
+class Refused extends Error {
+  /** The model wrote a tool request that Groq itself could not accept. */
+  readonly garbled: boolean;
+  readonly code: string;
+  readonly status: number;
+  readonly wait: number | null;
+  constructor(status: number, body: unknown, after: string | null = null) {
+    super("Groq refused a request");
+    const { data } = errorSchema.safeParse(body);
+    this.status = data?.error.status_code ?? status;
+    this.garbled =
+      this.status === 422 ||
+      data?.error.code === "tool_use_failed" ||
+      data?.error.failed_generation !== undefined;
+    this.code = `${this.status} ${data?.error.code ?? data?.error.type ?? ""}`.trim();
+    this.wait = this.status === 429 ? Number(after ?? "5") * 1000 || 5_000 : null;
+  }
+  /** Whether asking again can help. */
+  get passes() {
+    return this.garbled || this.status === 429 || this.status >= 500;
+  }
+  get reason(): ModelFailure {
+    if (this.garbled) return "unreadable";
+    if (this.status === 401 || this.status === 403) return "key_refused";
+    if (this.status === 413) return "too_long";
+    if (this.status === 429) return (this.wait ?? 0) >= USED_UP ? "used_up" : "busy";
+    return "unavailable";
+  }
 }
 
 const pause = (time: number, signal: AbortSignal) =>
@@ -197,7 +243,8 @@ async function read(body: ReadableStream<Uint8Array>, onText: (delta: string) =>
     const chunk = chunkSchema.safeParse(parsed(data));
     if (!chunk.success) throw new ModelError("unreadable");
     const { choices, error, x_groq: extra } = chunk.data;
-    if (error || extra?.error) throw new ModelError("unavailable");
+    if (error) throw new Refused(500, { error });
+    if (extra?.error) throw new ModelError("unavailable", { code: `stream ${extra.error}` });
     if (extra?.usage) {
       usage = { input: extra.usage.prompt_tokens, output: extra.usage.completion_tokens };
     }

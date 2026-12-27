@@ -62,8 +62,11 @@ export type ModelFailure =
 export class ModelError extends Error {
   constructor(
     readonly reason: ModelFailure,
-    options?: ErrorOptions,
+    options?: ErrorOptions & { code?: string | undefined },
   ) {
     super(`The model did not answer: ${reason}`, options);
+    this.code = options?.code?.replace(/[^\w .-]/g, "").slice(0, 26);
   }
+  /** What the company calls it, such as "400 model_not_found". For whoever looks after the site. */
+  readonly code: string | undefined;
 }

@@ -174,14 +174,19 @@ export async function answer(
   } catch (error) {
     if (!(error instanceof ModelError)) throw error;
     const stopped = signal.aborted && signal.reason?.name !== "TimeoutError";
-    console.error("[copilot] the model did not answer", { reason: error.reason });
+    console.error("[copilot] the model did not answer", { reason: error.reason, code: error.code });
     emit({
       type: "end",
       answeredBy: "model",
       ok: false,
       notice: stopped ? "You stopped this answer." : MODEL_NOTICES[error.reason],
     });
-    return { outcome: stopped ? "stopped" : "failed", failure: error.reason, text, usage };
+    return {
+      outcome: stopped ? "stopped" : "failed",
+      failure: [error.reason, error.code].filter(Boolean).join(" "),
+      text,
+      usage,
+    };
   }
 
   work.askWhatIsOpen();
