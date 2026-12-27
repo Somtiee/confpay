@@ -51,6 +51,7 @@ import {
 import { getPayrollReadiness } from "@/features/payroll/readiness";
 import { byMonth, forChart } from "@/features/payroll/report";
 import { RunList, RunStatusBadge } from "@/features/payroll/run-list";
+import { InvitationBanner } from "@/features/invitations/invitation-banner";
 import { getOpenInvitations } from "@/features/people/queries";
 import { PAY_STATES } from "@/features/workforce/pay-state";
 import { shortAddress } from "@/lib/address";
@@ -189,6 +190,7 @@ export default async function EmployerOverviewPage() {
       >
         You are signed in as {ROLE_DETAILS[role].label.toLowerCase()}
       </DashboardHeader>
+      <InvitationBanner />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <FinancialMetricCard

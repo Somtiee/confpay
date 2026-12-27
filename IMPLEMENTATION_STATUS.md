@@ -17,6 +17,7 @@ Updated 27 December 2026, after Prompt 09 (employee portal).
 | Employer onboarding, 7 steps, progress saved                  | Done                                                                               |
 | Employee onboarding by invitation                             | Done                                                                               |
 | Six roles, several organisations per person                   | Done; enforced in Postgres                                                         |
+| One wallet: paid by several companies, running others         | Done; one menu to switch, join and create                                          |
 | Team, workforce, organisation settings, activity log          | Done                                                                               |
 | Employer and employee workspaces                              | Done: separate layouts and routes under `/app`                                     |
 | Employment records, search, filters, sorting, paging          | Done; searched in the database                                                     |

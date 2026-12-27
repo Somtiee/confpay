@@ -1,4 +1,4 @@
-import { Hourglass, KeyRound, WalletMinimal } from "lucide-react";
+import { Hourglass, KeyRound, MailOpen, WalletMinimal } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { employeeModules } from "@/config/modules";
+import { ROLE_DETAILS } from "@/features/access/roles";
 import { AnnouncementList } from "@/features/announcements/announcement-list";
 import { getAnnouncements } from "@/features/announcements/queries";
+import { getWaitingInvitations } from "@/features/invitations/preview";
 import { toEntries } from "@/features/notifications/entries";
 import { MarkAllRead } from "@/features/notifications/mark-all-read";
 import { countUnread, getNotifications } from "@/features/notifications/queries";
@@ -31,15 +33,23 @@ export default async function EmployeeNotificationsPage({
   const { organisationId, organisationName } = membership;
   const { show, page, said } = await searchParams;
   const unread = show === "unread";
-  const [wallet, own, told, waiting, record, announcements] = await Promise.all([
+  const [wallet, own, told, waiting, record, announcements, invited] = await Promise.all([
     getPayoutWallet(session.userId),
     getOwnWallets(session.userId),
     getNotifications(organisationId, { page: pageFrom(page), size: SIZE, unread }),
     countUnread(organisationId),
     getOwnEmployment(organisationId),
     getAnnouncements(organisationId, pageFrom(said), ANNOUNCED),
+    getWaitingInvitations(),
   ]);
   const todo: (Notification | false)[] = [
+    ...invited.map(({ id, organisationName: from, role: as }) => ({
+      id,
+      icon: MailOpen,
+      title: `${from} has invited you`,
+      body: `Your role there: ${ROLE_DETAILS[as].label.toLowerCase()}. You keep this account.`,
+      href: `/invite/${id}` as Route,
+    })),
     wallet === null && {
       id: "pay-wallet",
       icon: WalletMinimal,

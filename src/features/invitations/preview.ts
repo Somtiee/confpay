@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { z } from "zod";
 import type { MemberRole } from "@/features/access/roles";
 import { createSupabaseClient, requireSupabase } from "@/server/supabase/client";
@@ -39,3 +40,14 @@ export async function getMyInvitations() {
     role,
   }));
 }
+export type WaitingInvitation = Awaited<ReturnType<typeof getMyInvitations>>[number];
+
+/** The same, for beside other things: a workspace opens whether or not these can be loaded. */
+export const getWaitingInvitations = cache(async (): Promise<WaitingInvitation[]> => {
+  try {
+    return await getMyInvitations();
+  } catch (error) {
+    console.error("[invitations] loading failed", { error: String(error) });
+    return [];
+  }
+});

@@ -8,6 +8,7 @@ import { menuItemStyles, menuStyles } from "./menu-styles";
 
 export const DropdownMenu = Primitive.Root;
 export const DropdownMenuTrigger = Primitive.Trigger;
+export const DropdownMenuGroup = Primitive.Group;
 export const DropdownMenuRadioGroup = Primitive.RadioGroup;
 
 export function DropdownMenuContent({
@@ -26,6 +27,16 @@ export function DropdownMenuContent({
         {...props}
       />
     </Primitive.Portal>
+  );
+}
+
+/** Names the group it is in, for those who see it and those who hear it. */
+export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof Primitive.Label>) {
+  return (
+    <Primitive.Label
+      className={cn("px-3 pt-2.5 pb-1 text-xs font-medium text-muted-foreground", className)}
+      {...props}
+    />
   );
 }
 

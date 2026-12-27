@@ -22,6 +22,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { employeeModules } from "@/config/modules";
 import { ROLE_DETAILS } from "@/features/access/roles";
 import { BalanceCard } from "@/features/money/balance-card";
+import { InvitationBanner } from "@/features/invitations/invitation-banner";
 import { toEntries } from "@/features/notifications/entries";
 import { getNotifications } from "@/features/notifications/queries";
 import { getReceivedPayments } from "@/features/payments/queries";
@@ -84,6 +85,7 @@ export default async function EmployeeOverviewPage() {
         </div>
       </header>
 
+      <InvitationBanner />
       {wallet === null || !approved ? (
         <Link
           href={walletPage.href}

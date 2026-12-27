@@ -130,6 +130,10 @@ can.
 wallet, a session, a treasury or a payment, are open to the secret key alone, which only
 `src/server/supabase/admin.ts` uses. They repeat every other check, such as the caller's role.
 
+One wallet is one person, who can be paid by several organisations and run others. The menu with the
+organisation's name moves between them and creates new ones; invitations from others wait there, on the
+overview and in the notifications. No organisation is told about someone's other ones.
+
 ## Workforce
 
 `member_roles` says who may do something. `workers` says who is employed. They are separate because an

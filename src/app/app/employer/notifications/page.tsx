@@ -3,6 +3,7 @@ import {
   CalendarClock,
   Landmark,
   type LucideIcon,
+  MailOpen,
   MailWarning,
   PauseCircle,
   PenLine,
@@ -25,6 +26,7 @@ import { employerModules } from "@/config/modules";
 import {
   managesOrganisation,
   readsAuditLog,
+  ROLE_DETAILS,
   runsWorkforce,
   workspaceOf,
 } from "@/features/access/roles";
@@ -32,6 +34,7 @@ import { describe, getActivityPage } from "@/features/activity/activity";
 import { AnnouncementDialog } from "@/features/announcements/announcement-dialog";
 import { AnnouncementManager } from "@/features/announcements/announcement-manager";
 import { getAnnouncements } from "@/features/announcements/queries";
+import { getWaitingInvitations } from "@/features/invitations/preview";
 import { MarkAllRead } from "@/features/notifications/mark-all-read";
 import { toEntries } from "@/features/notifications/entries";
 import { countUnread, getNotifications } from "@/features/notifications/queries";
@@ -134,6 +137,7 @@ export default async function NotificationsPage({
     told,
     unread,
     runs,
+    invited,
   ] = await Promise.all([
     announces ? getAnnouncements(organisationId, pageFrom(pages.said), ANNOUNCED) : NONE,
     getPayrollReadiness(organisationId),
@@ -146,6 +150,7 @@ export default async function NotificationsPage({
     getNotifications(organisationId, { page: pageFrom(pages.page), size: SIZE }),
     countUnread(organisationId),
     getRuns(organisationId, { limit: 100 }),
+    getWaitingInvitations(),
   ]);
   const now = new Date();
   const expired = invitations.filter(({ expiresAt }) => new Date(expiresAt) <= now);
@@ -157,6 +162,13 @@ export default async function NotificationsPage({
   const manages = managesOrganisation(role);
 
   const todo: (Notification | false)[] = [
+    ...invited.map(({ id, organisationName: from, role: as }) => ({
+      id,
+      icon: MailOpen,
+      title: `${from} has invited you`,
+      body: `Your role there: ${ROLE_DETAILS[as].label.toLowerCase()}. You keep this account.`,
+      href: `/invite/${id}` as Route,
+    })),
     ...open
       .filter(({ status }) => status === "pending")
       .map(({ id, reference, given, required, href }) => ({

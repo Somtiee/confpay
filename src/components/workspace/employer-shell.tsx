@@ -5,6 +5,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { ToastProvider } from "@/components/ui/toast";
 import { employerModules } from "@/config/modules";
 import { WalletWatcher } from "@/features/auth/wallet-watcher";
+import { getWaitingInvitations } from "@/features/invitations/preview";
 import { getOrganisation } from "@/features/organisation/queries";
 import { getSavedTheme } from "@/features/preferences/queries";
 import { ThemeSync } from "@/features/preferences/theme-sync";
@@ -34,15 +35,16 @@ export async function EmployerShell({
   children: ReactNode;
 }) {
   const sidebar = (await cookies()).get(SIDEBAR_COOKIE)?.value;
-  const [wallets, { treasury }, theme] = await Promise.all([
+  const [wallets, { treasury }, theme, invitations] = await Promise.all([
     getOwnWallets(session.userId),
     getOrganisation(membership.organisationId),
     getSavedTheme(session.userId),
+    getWaitingInvitations(),
   ]);
   // Paying takes the treasury's wallet, so switching to it here is nothing to warn about.
   const expected = [...wallets, ...(treasury ? [treasury] : [])].map(({ address }) => address);
   const footer = <SignOutButton session={session} />;
-  const switcher = { current: membership, memberships: session.memberships };
+  const switcher = { current: membership, memberships: session.memberships, invitations };
 
   return (
     <WalletProviders>

@@ -6,6 +6,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { employeeModules } from "@/config/modules";
 import type { Membership } from "@/features/access/access";
 import { WalletWatcher } from "@/features/auth/wallet-watcher";
+import { getWaitingInvitations } from "@/features/invitations/preview";
 import { getSavedTheme } from "@/features/preferences/queries";
 import { ThemeSync } from "@/features/preferences/theme-sync";
 import { getOwnWallets } from "@/features/wallets/queries";
@@ -28,11 +29,11 @@ export async function EmployeeShell({
   session: Session;
   children: ReactNode;
 }) {
-  const [wallets, theme] = await Promise.all([
+  const [wallets, theme, invitations] = await Promise.all([
     getOwnWallets(session.userId),
     getSavedTheme(session.userId),
+    getWaitingInvitations(),
   ]);
-  const several = session.memberships.length > 1;
   return (
     <WalletProviders>
       <ToastProvider>
@@ -59,13 +60,15 @@ export async function EmployeeShell({
             </div>
           </header>
           <WalletWatcher ownWallets={wallets.map(({ address }) => address)} />
-          {several ? (
-            <div className="border-y bg-surface/60">
-              <div className="mx-auto max-w-5xl px-1 sm:px-3">
-                <WorkspaceSwitcher current={membership} memberships={session.memberships} />
-              </div>
+          <div className="border-y bg-surface/60">
+            <div className="mx-auto max-w-5xl px-1 sm:px-3">
+              <WorkspaceSwitcher
+                current={membership}
+                memberships={session.memberships}
+                invitations={invitations}
+              />
             </div>
-          ) : null}
+          </div>
           <main
             id="content"
             className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 sm:px-6 lg:pt-10 lg:pb-20"
