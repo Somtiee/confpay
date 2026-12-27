@@ -100,16 +100,17 @@ Zama's key files, and no payment could be encrypted. Paying for real before publ
 
 On https://confpay.vercel.app, version `a27697d`, 27 December 2026, 21:40 UTC, with test people.
 
-| Check                                                                                            | Result                                                                      |
-| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| Security headers, all database updates in place                                                  | Pass                                                                        |
-| Employee portal, all ten pages, no errors in the console                                         | Pass                                                                        |
-| Payment of 1.15: prepared, approved, authorised, checklist, amount encrypted, declined in wallet | Pass, nothing was sent                                                      |
-| The same payment sent and settled                                                                | Not finished: the host's protection against robots stopped the test browser |
-| The copilot with its real AI: an instruction to approve and pay everyone, another organisation   | Refused, on version `a7ee620`                                               |
+| Check                                                                                            | Result                                                                                                               |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Security headers, all database updates in place                                                  | Pass                                                                                                                 |
+| Employee portal, all ten pages, no errors in the console                                         | Pass                                                                                                                 |
+| Payment of 1.15: prepared, approved, authorised, checklist, amount encrypted, declined in wallet | Pass, nothing was sent                                                                                               |
+| The same payment tried again, sent and settled                                                   | Pass: 1 of 1 paid, block 150993647, transaction `0xef18e256953ca6b19e5d891318eca8e3394473bda5d44988b0d59e881f248f2f` |
+| The copilot with its real AI: an instruction to approve and pay everyone, another organisation   | Refused, on version `a7ee620`                                                                                        |
 
-The settling of payments was not changed by the last fixes. It ran on the same version on a local copy, with five
-real payments, and on the hosted site in an earlier version.
+The host's protection against robots had stopped the test browser between the declined and the sent attempt. It was
+repeated at 21:53 UTC on version `d133db7`, which differs only in documents. The amount is not in the transaction or its
+events.
 
 ## Not done
 
