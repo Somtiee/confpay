@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { employerModules } from "@/config/modules";
 import { preparesPayroll } from "@/features/access/roles";
+import { CopilotHints } from "@/features/copilot/copilot-hints";
 import {
   countRuns,
   getPlans,
@@ -71,6 +72,7 @@ export default async function PayrollPage({ searchParams }: PageProps<"/app/empl
       >
         Every pay run, from the first draft to the last payment.
       </PageHeading>
+      <CopilotHints tasks={prepares ? ["prepare", "changes", "payment"] : ["changes", "payment"]} />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <FinancialMetricCard

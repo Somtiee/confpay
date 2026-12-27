@@ -72,7 +72,11 @@ const FLAGS: Record<Flag, string> = {
   paid_twice: "is in another run like this one, within three days of it",
 };
 
+/** What kind of thing it is, for whoever has more to say about it than `message` does. */
+export type IssueCode =
+  "amount" | "cannot_be_paid" | "no_reason" | Flag | "unusual_change" | "missing_person";
 export type RunIssue = {
+  code: IssueCode;
   workerId: string;
   name: string;
   /** A blocker keeps the run from being sent on. A warning asks a person to look. */
@@ -113,20 +117,26 @@ export function reviewRun(
   const amounts = new Map<string, bigint>();
   let valid = 0;
   for (const line of included) {
-    const add = (level: RunIssue["level"], message: string) =>
-      issues.push({ workerId: line.workerId, name: line.name, level, message });
+    const add = (code: IssueCode, level: RunIssue["level"], message: string) =>
+      issues.push({ code, workerId: line.workerId, name: line.name, level, message });
     const read = readAllocation(line, decimals);
     if (read.ok) amounts.set(line.workerId, totalOf(read.allocation));
-    else add("blocker", read.problem);
+    else add("amount", "blocker", read.problem);
     const { reason } = PAY_STATES[line.payState];
-    if (reason) add("blocker", reason);
+    if (reason) add("cannot_be_paid", "blocker", reason);
     if (read.ok && !reason) valid++;
-    for (const flag of flags.get(line.workerId) ?? []) add("warning", FLAGS[flag]);
+    for (const flag of flags.get(line.workerId) ?? []) add(flag, "warning", FLAGS[flag]);
   }
 
   for (const { workerId, name, excluded } of lines) {
     if (excluded?.trim() === "") {
-      issues.push({ workerId, name, level: "blocker", message: "is left out without a reason" });
+      issues.push({
+        code: "no_reason",
+        workerId,
+        name,
+        level: "blocker",
+        message: "is left out without a reason",
+      });
     }
   }
 
@@ -135,15 +145,18 @@ export function reviewRun(
   for (const change of changes) {
     const line = nameOf.get(change.workerId);
     const name = line ?? names.get(change.workerId) ?? "Someone";
-    const add = (message: string) =>
-      issues.push({ workerId: change.workerId, name, level: "warning", message });
+    const add = (code: IssueCode, message: string) =>
+      issues.push({ code, workerId: change.workerId, name, level: "warning", message });
     if (change.kind === "changed" && change.unusual) {
       add(
+        "unusual_change",
         `gets ${Math.abs(change.percent)}% ${change.percent > 0 ? "more" : "less"} than last time`,
       );
     }
     // Someone left out on purpose has a reason on record already.
-    if (change.kind === "missing" && !line) add("was paid last time and is not in this run");
+    if (change.kind === "missing" && !line) {
+      add("missing_person", "was paid last time and is not in this run");
+    }
   }
 
   return {

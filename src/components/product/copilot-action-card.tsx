@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Lightbulb } from "lucide-react";
+import { BadgeCheck, FilePenLine, Lightbulb } from "lucide-react";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { settle } from "@/components/motion/transitions";
@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 const SOURCES = {
   /** The model's words. Dotted edge: open to question. */
   suggestion: { icon: Lightbulb, label: "Copilot suggestion" },
+  /** Something that will only exist once a person says yes. */
+  proposal: { icon: FilePenLine, label: "Proposal, not saved" },
   /** Worked out or looked up by CONFPAY's own code. Solid edge. */
   verified: { icon: BadgeCheck, label: "Checked by CONFPAY" },
 };
@@ -17,6 +19,7 @@ const SOURCES = {
 export function CopilotActionCard({
   source,
   title,
+  label: ownLabel,
   index = 0,
   footer,
   children,
@@ -24,6 +27,8 @@ export function CopilotActionCard({
 }: {
   source: keyof typeof SOURCES;
   title: string;
+  /** When there is more to say than what the source says about itself. */
+  label?: string;
   index?: number;
   footer?: ReactNode;
   children: ReactNode;
@@ -56,7 +61,7 @@ export function CopilotActionCard({
           )}
         >
           <Icon aria-hidden className="size-3.5" />
-          {label}
+          {ownLabel ?? label}
         </span>
       </header>
       {children}

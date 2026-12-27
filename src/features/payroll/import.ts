@@ -119,7 +119,11 @@ export function toRows(
   });
 }
 
-export type RowIssue = { level: "problem" | "warning"; message: string };
+export type RowIssue = {
+  code: "nobody" | "twice" | "other_wallet" | "cannot_be_paid" | "asset" | "amount";
+  level: "problem" | "warning";
+  message: string;
+};
 
 /** What is wrong with each row. One problem keeps the whole file from being used. */
 export function checkRows(
@@ -131,29 +135,33 @@ export function checkRows(
   const first = new Map<string, number>();
   return rows.map((row) => {
     const issues: RowIssue[] = [];
-    const add = (message: string, level: RowIssue["level"] = "problem") =>
-      issues.push({ level, message });
+    const add = (code: RowIssue["code"], message: string, level: RowIssue["level"] = "problem") =>
+      issues.push({ code, level, message });
     const person = row.workerId ? byId.get(row.workerId) : undefined;
     if (!person) {
       add(
+        "nobody",
         row.who === ""
           ? "Says nobody's name, number, email or wallet"
           : "Nobody, or more than one person, matches this",
       );
     } else {
       const earlier = first.get(person.id);
-      if (earlier !== undefined) add(`${person.name} is in row ${earlier} already`);
+      if (earlier !== undefined) add("twice", `${person.name} is in row ${earlier} already`);
       else first.set(person.id, row.number);
       if (row.wallet && person.wallet && !sameAddress(row.wallet, person.wallet)) {
-        add(`Has another wallet than the one on record, ${shortAddress(person.wallet)}`);
+        add(
+          "other_wallet",
+          `Has another wallet than the one on record, ${shortAddress(person.wallet)}`,
+        );
       }
-      if (person.payState !== "ready") add("Cannot be paid yet", "warning");
+      if (person.payState !== "ready") add("cannot_be_paid", "Cannot be paid yet", "warning");
     }
     if (row.asset && plain(row.asset) !== plain(symbol)) {
-      add(`Asks for ${row.asset}, and only ${symbol} can be paid`);
+      add("asset", `Asks for ${row.asset}, and only ${symbol} can be paid`);
     }
     const read = readAllocation(row, decimals);
-    if (!read.ok) add(read.problem[0]!.toUpperCase() + read.problem.slice(1));
+    if (!read.ok) add("amount", read.problem[0]!.toUpperCase() + read.problem.slice(1));
     return issues;
   });
 }

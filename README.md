@@ -9,10 +9,10 @@ only the payer and the recipient can decrypt them.
 Built for the Zama track of the BNB Privacy Hackathon. It targets **BNB Smart Chain testnet (chain
 ID 97)**, has not been audited, and must not be used to pay real salaries.
 
-You can sign in with a wallet, keep a workforce with documents and agreed pay, invite people, shield test USDC and pay one person at a time with a real
-confidential transfer: [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md) lists the transactions.
-Whole pay runs are not built yet. [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) says exactly
-what works.
+You can sign in with a wallet, keep a workforce with documents and agreed pay, let schedules prepare pay runs,
+have a copilot check and draft them, and pay each person with a real confidential transfer:
+[docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md) lists the transactions.
+[IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) says exactly what works.
 
 ## Run it locally
 
@@ -46,6 +46,11 @@ earlier email accounts, and undoing that.
 **WalletConnect (optional).** Set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` to let people scan a code with a
 phone wallet.
 
+**AI (optional).** The copilot's checks work without it. To ask in your own words, set `ANTHROPIC_API_KEY` to a
+key from [platform.claude.com](https://platform.claude.com), which costs money per question; set a spending
+limit there. An owner then turns AI on in the copilot. [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md) says what is
+sent.
+
 **Invitations** name a wallet address. Send the link yourself: CONFPAY does not email it.
 
 ## Deploy to Vercel
@@ -75,6 +80,8 @@ Changed variables take effect with the next deployment. When an update brings a 
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md): structure, boundaries, privacy model and decisions
 - [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md): what is built, verified and blocked
+- [SECURITY.md](./SECURITY.md): the rules everything follows, and known limits
+- [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md): how the copilot works and what a model sees
 - [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md): sign-in, wallets, invitations, payment authorisation
 - [docs/PAYMENTS.md](./docs/PAYMENTS.md): how a confidential payment works, and how to build on it
 - [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md): what is private, who can decrypt what, threats, limits

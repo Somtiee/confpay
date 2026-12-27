@@ -34,7 +34,7 @@ const QUESTIONS = [
   {
     question: "What works today?",
     answer:
-      "You can sign in, set up an organisation, invite people, let schedules prepare your pay runs, and pay them with encrypted test money. Each person is paid in their own transaction. The AI model is not connected yet. The payments shown on these public pages are simulations.",
+      "You can sign in, set up an organisation, invite people, let schedules prepare your pay runs, and pay them with encrypted test money. Each person is paid in their own transaction. The copilot checks your records and drafts pay runs; to ask it in your own words, an owner turns on an AI model first. The payments shown on these public pages are simulations.",
   },
   {
     question: "Can I pay real salaries with it?",

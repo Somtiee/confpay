@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated 27 December 2026, after Prompt 06 (payroll engine).
+Updated 27 December 2026, after Prompt 07 (AI Payout Copilot).
 
 ## Built
 
@@ -35,7 +35,9 @@ Updated 27 December 2026, after Prompt 06 (payroll engine).
 | Approval, signature and payment of a run                      | Done; run on the live testnet. One transaction per person             |
 | Partly paid runs, holds, corrections, cancelling              | Done; nobody is paid twice                                            |
 | Payroll reports, dashboards, employee paydays                 | Done; from real records only                                          |
-| Copilot workspace                                             | Interface done; three scripted examples, no AI model                  |
+| Copilot: built-in checks and drafts, one click                | Done; from real records, no AI needed                                 |
+| Copilot: requests in plain words                              | Built; needs an AI key. **Not yet run with a real model**             |
+| Copilot: limits, activity, retention                          | Done; in the database                                                 |
 | Treasury by signature, approval policy, appointed wallets     | Done                                                                  |
 | Confidential balance, shield, unshield, test money            | Done; run on the live testnet                                         |
 | Paying one person: prepare, approve, authorise, send          | Done; run on the live testnet, with recovery from a lost wallet reply |
@@ -62,7 +64,16 @@ Updated 27 December 2026, after Prompt 06 (payroll engine).
   administrator and auditor were each held to their part, and two employees got nothing of the runs
   through pages or the database's API. 16 pages were checked with axe-core at four sizes; an unnamed table
   column and 3 pixels of overflow at 320 were fixed.
-- `pnpm check` runs 366 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- **The copilot** (Prompt 07): 135 tests, described in [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md#how-it-is-tested).
+  In a browser on a local copy of the stack, without AI, all eight checks ran on real records. With a
+  scripted stand-in for the provider's API: an owner turned AI on, a typed request became a proposal, nothing
+  was saved before the click, and one draft after it. The requests that reached the stand-in were searched for
+  the names, wallets, token and schedules of the organisation and had none. An administrator and an auditor
+  saw no amounts and got no draft; an employee, an outsider, a visitor and another site were refused. Earlier
+  runs for Prompts 01 to 06 passed again, and a pay run was approved by a second person, signed and paid to
+  three people on BNB testnet. The page was checked with axe-core at four sizes in both themes; one list that
+  the keyboard could not reach was fixed. How well a real model understands requests has not been measured.
+- `pnpm check` runs 493 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.
@@ -101,14 +112,14 @@ Updated 27 December 2026, after Prompt 06 (payroll engine).
 - Changing the encryption key, and automatic retention limits.
 - Deleting an account, leaving an organisation, recovering a lost only wallet.
 - Contracts: `contracts/src` is empty on purpose. The treasury uses Zama's token directly.
-- AI copilot provider. The copilot answers three scripted examples with invented people, labelled as such.
-  Anything else gets a reply from the application saying that no model is connected.
+- A second AI provider. The interface is ready for one ([AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md#setting-up-a-model)).
+- Scanned documents and spreadsheets other than CSV in the copilot.
 
 ## Blockers
 
-| Blocker                | Blocks  | Who resolves it       |
-| ---------------------- | ------- | --------------------- |
-| AI provider not chosen | Copilot | Owner, before copilot |
+| Blocker             | Blocks                               | Who resolves it                    |
+| ------------------- | ------------------------------------ | ---------------------------------- |
+| `ANTHROPIC_API_KEY` | Asking the copilot in your own words | Owner: a paid key, set at the host |
 
 ## Known gaps
 

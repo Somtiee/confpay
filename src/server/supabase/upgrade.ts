@@ -1,23 +1,20 @@
 import "server-only";
 import { requireSupabase } from "./client";
 
-let upToDate = false;
+const found = new Set<string>();
 
 /**
- * Whether the database has the newest migration. The code and the database are updated separately,
- * so for a while one can be ahead: better to say so than to fail on every page. Remembered once
- * true, as a migration does not go away.
+ * Whether the database has a table that a page cannot do without. The code and the database are
+ * updated separately, so for a while one can be ahead: better to say so than to fail. Remembered
+ * once true, as a migration does not go away.
  */
-export async function databaseIsCurrent(): Promise<boolean> {
-  if (upToDate) return true;
-  const { error } = await (
-    await requireSupabase()
-  )
-    .from("payroll_calendars")
-    .select("organisation_id")
-    .limit(1);
+export async function databaseHas(
+  table: "payroll_calendars" | "copilot_requests",
+): Promise<boolean> {
+  if (found.has(table)) return true;
+  const { error } = await (await requireSupabase()).from(table).select("organisation_id").limit(1);
   // PostgREST's code for a table it does not know. Anything else is another problem.
   if (error?.code === "PGRST205") return false;
-  upToDate = !error;
+  if (!error) found.add(table);
   return true;
 }

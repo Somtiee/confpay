@@ -16,12 +16,14 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { BackLink } from "@/components/workspace/back-link";
 import { employerModules } from "@/config/modules";
 import { preparesPayroll, runsWorkforce } from "@/features/access/roles";
+import { CopilotHints } from "@/features/copilot/copilot-hints";
 import { PrivacyFacts } from "@/features/money/privacy-facts";
 import { getOrganisation } from "@/features/organisation/queries";
 import { ApprovalCard } from "@/features/payments/approval-card";
-import { maySend, progressOf } from "@/features/payments/progress";
+import { maySend } from "@/features/payments/progress";
 import { getPayment, getPaymentControls, type Payment } from "@/features/payments/queries";
 import { totalOf } from "@/features/payroll/allocation";
+import { carriedPayments } from "@/features/payroll/carried";
 import { flagsOf, toLines } from "@/features/payroll/lines";
 import { getCandidates, getRun, type PayRun } from "@/features/payroll/queries";
 import { approvalCheck, countApprovers, getPayrollReadiness } from "@/features/payroll/readiness";
@@ -83,6 +85,19 @@ export default async function RunPage({ params }: PageProps<"/app/employer/payro
         />
       </div>
       <Notices run={run} />
+      {run.status === "cancelled" ? null : (
+        <CopilotHints
+          tasks={
+            run.batches.length > 0
+              ? ["payment", "changes"]
+              : run.plan
+                ? ["changes", "check"]
+                : ["check"]
+          }
+          subject={{ kind: "run", id: run.id }}
+          className="mb-4"
+        />
+      )}
       {editing ? (
         <Editing run={run} organisationId={organisationId} />
       ) : (
@@ -184,33 +199,19 @@ async function Locked({
   ]);
   const requests = payments.filter((payment): payment is Payment => payment !== null);
   const latest = requests[0] ?? null;
-  // Newest batch first, so whoever was sent on twice shows where they are now.
-  const carried = new Map<string, RunPayment>();
-  for (const batch of run.batches) {
-    const payment = requests.find(({ id }) => id === batch.requestId);
-    for (const { runItemId, paymentItemId } of batch.payees) {
-      const item = payment?.items.find(({ id }) => id === paymentItemId);
-      const person = run.items.find(({ id }) => id === runItemId);
-      if (!payment || !item || !person) continue;
-      const progress = progressOf(payment, item.transfer);
-      // An earlier batch still counts for the people it did pay.
-      if (carried.has(runItemId) && progress.status !== "paid") continue;
-      carried.set(runItemId, {
-        id: runItemId,
-        detail: person.detail,
-        item: { ...item, name: person.name },
-        requestId: payment.id,
-        progress,
-      });
-    }
-  }
+  const carried = carriedPayments(run, requests);
 
   const held = run.status === "paused";
   const authorised = latest?.status === "authorised";
   const expired = latest !== null && new Date(latest.expiresAt) <= new Date();
   const included = run.items.filter(({ excluded }) => excluded === null);
   const left = run.items.filter(({ excluded }) => excluded !== null);
-  const list = included.flatMap(({ id }) => carried.get(id) ?? []);
+  const list = included.flatMap(({ id, name, detail }): RunPayment[] => {
+    const found = carried.get(id);
+    if (!found) return [];
+    const { payment, item, progress } = found;
+    return [{ id, detail, item: { ...item, name }, requestId: payment.id, progress }];
+  });
   const started = list.some(({ item }) => item.transfer !== null);
   const moved = list.some(({ item }) => !maySend(item.transfer));
   const paying = latest !== null && (authorised || started);

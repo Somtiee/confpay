@@ -40,3 +40,10 @@ it("wants an encryption key that is long enough, and does not print a short one"
   expect(attempt).toThrow(/at least 32 characters/);
   expect(attempt).not.toThrow(/short-secret/);
 });
+
+it("wants a real AI key or none, and does not print a wrong one", () => {
+  expect(parseEnv(serverEnvSchema, { ANTHROPIC_API_KEY: "" }).ANTHROPIC_API_KEY).toBeUndefined();
+  const attempt = () => parseEnv(serverEnvSchema, { ANTHROPIC_API_KEY: "my-secret-thing" });
+  expect(attempt).toThrow(/does not look like an Anthropic key/);
+  expect(attempt).not.toThrow(/my-secret-thing/);
+});

@@ -17,7 +17,7 @@ const VERSION = "v1.";
 /** Without a key, agreed pay and documents are switched off. Nothing falls back to plain text. */
 export const sealingConfigured = Boolean(serverEnv.DATA_ENCRYPTION_KEY);
 
-type Purpose = "pay" | "document";
+type Purpose = "pay" | "document" | "copilot";
 
 function keyFor(purpose: Purpose): Buffer {
   if (!serverEnv.DATA_ENCRYPTION_KEY) throw new Error("DATA_ENCRYPTION_KEY is not configured");
@@ -42,6 +42,19 @@ export function openBytes(purpose: Purpose, context: string, sealed: Uint8Array)
     .setAAD(Buffer.from(context))
     .setAuthTag(data.subarray(-TAG));
   return Buffer.concat([decipher.update(data.subarray(IV, -TAG)), decipher.final()]);
+}
+
+/** Words and drafts of the copilot, bound to what they belong to. */
+export const sealText = (context: string, text: string) =>
+  VERSION + sealBytes("copilot", context, Buffer.from(text)).toString("base64url");
+
+export function openText(context: string, sealed: string): string {
+  if (!sealed.startsWith(VERSION)) throw new Error("Unknown format of sealed text");
+  return openBytes(
+    "copilot",
+    context,
+    Buffer.from(sealed.slice(VERSION.length), "base64url"),
+  ).toString();
 }
 
 const payContext = (workerId: string, unit: string) => `${workerId}/${unit}`;

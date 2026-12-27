@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { employerModules } from "@/config/modules";
+import { CopilotHints } from "@/features/copilot/copilot-hints";
 import { progressOf } from "@/features/payments/progress";
 import { getPayments } from "@/features/payments/queries";
 import { shortAddress } from "@/lib/address";
@@ -62,6 +63,7 @@ export default async function TransactionsPage() {
       <PageHeading title={transactions.label}>
         Where each payment is, and why if it stopped.
       </PageHeading>
+      {records.length > 0 ? <CopilotHints tasks={["payment", "report"]} /> : null}
       {records.length > 0 ? (
         <Card>
           <TransactionCentre

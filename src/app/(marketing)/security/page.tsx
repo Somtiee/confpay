@@ -26,7 +26,7 @@ const commitments = [
   {
     icon: PenLine,
     title: "The copilot drafts, a person signs",
-    body: "It can suggest people and amounts. It cannot supply a wallet address, approve a run, sign or start a payment.",
+    body: "It prepares a draft from your records and what you tell it. It cannot make up an amount, supply a wallet address, approve a run, sign or start a payment.",
   },
   {
     icon: SearchCheck,

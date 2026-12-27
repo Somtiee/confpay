@@ -10,8 +10,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { glide, settle } from "@/components/motion/transitions";
+import { useEffect, useRef, useState } from "react";
+import { settle } from "@/components/motion/transitions";
 import { useReducedMotion } from "@/components/motion/use-reduced-motion";
 import { ConfidentialAmount } from "@/components/product/confidential-amount";
 import { CopilotActionCard } from "@/components/product/copilot-action-card";
@@ -29,13 +29,11 @@ const TOKEN = { symbol: "cUSDC", decimals: 6 };
 type Turn = { key: number; text: string; example: Example | null };
 
 /**
- * The copilot's workspace. No model is connected yet, so only the scripted examples get an answer;
- * anything else is answered by the application, which says so. `rail` holds what the caller can
- * show beside the conversation.
+ * How the copilot works, for visitors. No model and no records are behind it, so only the scripted
+ * examples get an answer; anything else is answered by the application, which says so.
  */
-export function CopilotWorkspace({ rail, className }: { rail?: ReactNode; className?: string }) {
+export function CopilotWorkspace() {
   const [turns, setTurns] = useState<readonly Turn[]>([]);
-  const [history, setHistory] = useState<readonly { key: number; entry: string }[]>([]);
   const [text, setText] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -52,68 +50,52 @@ export function CopilotWorkspace({ rail, className }: { rail?: ReactNode; classN
     return () => observer.disconnect();
   }, [started]);
 
-  const log = (entry: string) =>
-    setHistory((current) => [{ key: (current[0]?.key ?? 0) + 1, entry }, ...current].slice(0, 8));
   const send = (message: string) => {
     const asked = message.trim();
     if (asked === "") return;
     const example = EXAMPLES.find(({ prompt }) => prompt === asked) ?? null;
     setTurns([...turns, { key: turns.length, text: asked, example }]);
-    log(example ? `You asked: ${example.title.toLowerCase()}` : "You wrote an instruction");
     setText("");
   };
 
   return (
-    <div
-      className={cn("grid min-w-0", rail !== undefined && "xl:grid-cols-[1fr_19rem]", className)}
-    >
-      <div className="flex h-[min(44rem,82dvh)] min-w-0 flex-col">
-        <div
-          ref={scroller}
-          // Focusable, so the conversation can be scrolled from the keyboard.
-          tabIndex={0}
-          role="log"
-          aria-label="Conversation with the copilot"
-          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
-        >
-          <div ref={content} className="mx-auto flex min-h-full max-w-3xl flex-col p-4 sm:p-6">
-            {turns.length === 0 ? (
-              <Welcome onPick={send} />
-            ) : (
-              <div className="space-y-6">
-                {turns.map(({ key, text: asked, example }) => (
-                  <div key={key} className="space-y-5">
-                    <CopilotMessage from="you">{asked}</CopilotMessage>
-                    {example ? (
-                      <Answer example={example} onEvent={log} />
-                    ) : (
-                      <CopilotMessage from="app">
-                        No AI model is connected to CONFPAY yet, so nobody has read this. The
-                        examples below show how the copilot will answer.
-                      </CopilotMessage>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+    <div className="flex h-[min(44rem,82dvh)] min-w-0 flex-col">
+      <div
+        ref={scroller}
+        // Focusable, so the conversation can be scrolled from the keyboard.
+        tabIndex={0}
+        role="log"
+        aria-label="Conversation with the copilot"
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      >
+        <div ref={content} className="mx-auto flex min-h-full max-w-3xl flex-col p-4 sm:p-6">
+          {turns.length === 0 ? (
+            <Welcome onPick={send} />
+          ) : (
+            <div className="space-y-6">
+              {turns.map(({ key, text: asked, example }) => (
+                <div key={key} className="space-y-5">
+                  <CopilotMessage from="you">{asked}</CopilotMessage>
+                  {example ? (
+                    <Answer example={example} />
+                  ) : (
+                    <CopilotMessage from="app">
+                      This is a demonstration without an AI model, so nobody has read this. The
+                      examples below show how the copilot answers.
+                    </CopilotMessage>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-        <Composer
-          text={text}
-          onChange={setText}
-          onSend={send}
-          onClear={turns.length > 0 ? () => setTurns([]) : null}
-        />
       </div>
-      {rail === undefined ? null : (
-        <aside
-          aria-label="Context for the copilot"
-          className="space-y-6 border-t bg-subtle p-5 xl:border-t-0 xl:border-l"
-        >
-          {rail}
-          <History entries={history} />
-        </aside>
-      )}
+      <Composer
+        text={text}
+        onChange={setText}
+        onSend={send}
+        onClear={turns.length > 0 ? () => setTurns([]) : null}
+      />
     </div>
   );
 }
@@ -213,7 +195,7 @@ function Composer({
 }
 
 /** One scripted answer, played the way a model's would arrive: working, words, then the cards. */
-function Answer({ example, onEvent }: { example: Example; onEvent: (entry: string) => void }) {
+function Answer({ example }: { example: Example }) {
   const { steps, reply, refused } = example;
   const reducedMotion = useReducedMotion();
   const [tick, setTick] = useState(0);
@@ -260,18 +242,14 @@ function Answer({ example, onEvent }: { example: Example; onEvent: (entry: strin
           <StreamedText>{reply}</StreamedText>
         </div>
       )}
-      {shown >= last && !refused ? <Cards example={example} onEvent={onEvent} /> : null}
+      {shown >= last && !refused ? <Cards example={example} /> : null}
     </CopilotMessage>
   );
 }
 
-function Cards({ example, onEvent }: { example: Example; onEvent: (entry: string) => void }) {
+function Cards({ example }: { example: Example }) {
   const { draft, comparison, recommendation, readiness } = example;
   const [decision, setDecision] = useState<"kept" | "discarded" | null>(null);
-  const decide = (next: "kept" | "discarded") => {
-    setDecision(next);
-    onEvent(next === "kept" ? "You kept the draft for review" : "You discarded the draft");
-  };
   const total = draft?.lines.reduce((sum, { amount }) => sum + amount, 0n) ?? 0n;
 
   return (
@@ -286,10 +264,10 @@ function Cards({ example, onEvent }: { example: Example; onEvent: (entry: string
               <AnimatePresence mode="wait" initial={false}>
                 {decision === null ? (
                   <motion.div key="ask" exit={{ opacity: 0 }} className="flex flex-wrap gap-2">
-                    <Button size="sm" onClick={() => decide("kept")}>
+                    <Button size="sm" onClick={() => setDecision("kept")}>
                       Keep as draft
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => decide("discarded")}>
+                    <Button size="sm" variant="ghost" onClick={() => setDecision("discarded")}>
                       Discard
                     </Button>
                   </motion.div>
@@ -384,36 +362,5 @@ function Cards({ example, onEvent }: { example: Example; onEvent: (entry: string
         ) : null}
       </div>
     </div>
-  );
-}
-
-function History({ entries }: { entries: readonly { key: number; entry: string }[] }) {
-  return (
-    <section>
-      <h3 className="font-sans text-sm font-semibold">This session</h3>
-      {entries.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">
-          What you ask for and decide is listed here.
-        </p>
-      ) : (
-        <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
-          <AnimatePresence initial={false}>
-            {entries.map(({ key, entry }) => (
-              <motion.li
-                key={key}
-                layout
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={glide}
-                className="flex gap-2.5"
-              >
-                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
-                {entry}
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
-      )}
-    </section>
   );
 }

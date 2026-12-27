@@ -79,8 +79,9 @@ fingers use them. The bar and the drawer respect the safe area.
 | PayrollStudio, SchedulePlanner, MonthCalendar   | `features/payroll/`                                 |
 | RunProgress, RunPayments, ImportPanel           | `features/payroll/`                                 |
 | WorkforceDirectory                              | `features/workforce/directory.tsx`                  |
-| CopilotWorkspace                                | `features/copilot/copilot-workspace.tsx`            |
+| Copilot Console, CardView, CopilotHints         | `features/copilot/`                                 |
+| CopilotWorkspace, the public demonstration      | `features/copilot/copilot-workspace.tsx`            |
 
-`components/ui` knows nothing about the product, and ESLint enforces it. The studio, planner, directory
-and copilot take their data as props, so the public demonstration and the signed-in pages use the same
+`components/ui` knows nothing about the product, and ESLint enforces it. The studio, planner and
+directory take their data as props, so the public demonstration and the signed-in pages use the same
 code.

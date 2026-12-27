@@ -157,6 +157,10 @@ export function describe({ action, actor_id, subject_id, details, ...entry }: En
       return `${actor} approved the pay wallet of ${details.person}`;
     case "setting.changed":
       return `${actor} turned ${details.to} “${SETTINGS[details.setting ?? ""] ?? details.setting}”`;
+    case "copilot.ai_changed":
+      return `${actor} switched the AI of the copilot ${details.to}`;
+    case "copilot.draft_saved":
+      return `${actor} confirmed the draft ${details.run}, which the copilot proposed`;
     case "document.unshared":
       return `${actor} stopped sharing the document “${details.title}”`;
     case "document.added":

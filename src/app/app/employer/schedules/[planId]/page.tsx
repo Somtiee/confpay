@@ -7,6 +7,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { BackLink } from "@/components/workspace/back-link";
 import { employerModules } from "@/config/modules";
 import { preparesPayroll, runsWorkforce } from "@/features/access/roles";
+import { CopilotHints } from "@/features/copilot/copilot-hints";
 import { typed } from "@/features/payroll/lines";
 import { NextSteps } from "@/features/payroll/next-steps";
 import { PlanActions } from "@/features/payroll/plan-actions";
@@ -64,6 +65,12 @@ export default async function PlanPage({ params }: PageProps<"/app/employer/sche
         <div className="mb-6">
           <PlanActions plan={plan} mayPrepare={prepares} />
         </div>
+      ) : null}
+      {plan.status === "active" ? (
+        <CopilotHints
+          tasks={prepares ? ["prepare", "changes", "check"] : ["changes", "check"]}
+          subject={{ kind: "schedule", id: plan.id }}
+        />
       ) : null}
       {plan.status === "active" && plan.nextRunAt && prepares ? (
         <NextSteps

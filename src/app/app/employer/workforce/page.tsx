@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { employerModules } from "@/config/modules";
 import { runsWorkforce } from "@/features/access/roles";
+import { CopilotHints } from "@/features/copilot/copilot-hints";
 import { WorkforceAnalytics } from "@/features/workforce/analytics";
 import { DirectoryView } from "@/features/workforce/directory-view";
 import { filterSchema, toQuery } from "@/features/workforce/filters";
@@ -55,6 +56,7 @@ export default async function WorkforcePage({
         The employees and contractors you pay.
       </PageHeading>
       <WorkforceNav waiting={summary.invited} />
+      {empty ? null : <CopilotHints tasks={["profiles", "wallets", "duplicates", "recent"]} />}
       {empty ? (
         <Card>
           <EmptyState icon={workforce.icon} title="Nobody here yet" action={actions}>

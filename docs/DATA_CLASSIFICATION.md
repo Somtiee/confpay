@@ -14,15 +14,16 @@ So: the database is not "FHE-encrypted". Only what is on chain is.
 
 ## Classes
 
-| Class                          | What                                                                                                             | Where                               | Protection                                    |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------- |
-| A. Personal identity           | Name, country, contact email, sign-in wallets, identity and tax documents                                        | Postgres; files in Storage          | Row level security; files encrypted           |
-| B. Employment                  | Classification, job, department, dates, status, staff number, contracts                                          | Postgres; files in Storage          | Row level security; files encrypted           |
-| C. Off-chain payroll           | Agreed pay, amounts in schedules and pay runs, payslips, statements                                              | Postgres (ciphertext); Storage      | Encrypted by our server, then access rules    |
-|                                | Amounts entered for a payment                                                                                    | `payment_items`                     | Row level security only                       |
-| D. Encrypted blockchain amount | What was transferred, every balance                                                                              | BNB Smart Chain, as Zama ciphertext | FHE; opened only by a wallet the token allows |
-| E. Public blockchain metadata  | Payer and recipient addresses, time, token, that it was a confidential transfer, shielded and unshielded amounts | BNB Smart Chain                     | None. Anyone can read it, for good            |
-| F. Decrypted payment           | An amount opened by the treasury or by the person paid                                                           | That browser tab's memory           | Never sent to us or stored; gone on reload    |
+| Class                          | What                                                                                                             | Where                                   | Protection                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------- |
+| A. Personal identity           | Name, country, contact email, sign-in wallets, identity and tax documents                                        | Postgres; files in Storage              | Row level security; files encrypted           |
+| B. Employment                  | Classification, job, department, dates, status, staff number, contracts                                          | Postgres; files in Storage              | Row level security; files encrypted           |
+| C. Off-chain payroll           | Agreed pay, amounts in schedules and pay runs, payslips, statements                                              | Postgres (ciphertext); Storage          | Encrypted by our server, then access rules    |
+|                                | Amounts entered for a payment                                                                                    | `payment_items`                         | Row level security only                       |
+|                                | Conversations with the copilot, and drafts it proposed                                                           | `copilot_messages`, `copilot_proposals` | Encrypted by our server, then access rules    |
+| D. Encrypted blockchain amount | What was transferred, every balance                                                                              | BNB Smart Chain, as Zama ciphertext     | FHE; opened only by a wallet the token allows |
+| E. Public blockchain metadata  | Payer and recipient addresses, time, token, that it was a confidential transfer, shielded and unshielded amounts | BNB Smart Chain                         | None. Anyone can read it, for good            |
+| F. Decrypted payment           | An amount opened by the treasury or by the person paid                                                           | That browser tab's memory               | Never sent to us or stored; gone on reload    |
 
 **Why entered amounts are not encrypted by our server.** The owner decided that they live in Postgres
 (see [ARCHITECTURE.md](../ARCHITECTURE.md#privacy-model)). Approving a payment compares and hashes them
@@ -44,6 +45,8 @@ each person's total into an entered amount. Agreed pay is a separate record of w
 | Pay wallet and its history      | Own              | Yes   | Yes             | Yes            | Yes            | No                              |
 | Treasury address in CONFPAY     | Not returned     | Yes   | Yes             | Yes            | Yes            | No                              |
 | Other sign-in wallets, sessions | Own              | No    | No              | No             | No             | No                              |
+| Own copilot conversations       | Own              | Own   | Own             | Own            | Own            | No                              |
+| What the copilot did, in counts | No               | Yes   | Own             | Yes            | Yes            | No                              |
 | Activity log                    | No               | Yes   | No              | Yes            | Yes            | No                              |
 
 "If switched on" is an owner's choice under Settings > Privacy and alerts. Nobody but an owner can change
@@ -55,7 +58,7 @@ transaction.
 
 ## How the server's encryption works
 
-`src/server/sealed.ts`. AES-256-GCM with a random nonce. The keys for pay and for documents are derived
+`src/server/sealed.ts`. AES-256-GCM with a random nonce. The keys for pay, documents and the copilot are derived
 from `DATA_ENCRYPTION_KEY` (HKDF-SHA-256), which lives in the host's settings and never in the
 repository, the database or the browser.
 
@@ -67,7 +70,7 @@ repository, the database or the browser.
 - Files go to a private bucket without access rules. Downloads pass through
   `/app/documents/[version]`, which asks the database first, sends them as attachments and forbids
   caching. A file is accepted for what it contains: PDF, PNG or JPEG, up to 4 MB.
-- Without a key, both features are switched off. Nothing falls back to plain text.
+- Without a key, these features are switched off and conversations are not kept. Nothing falls back to plain text.
 
 **If the key is lost or changed, everything it encrypted is lost.** There is no key rotation yet.
 
@@ -76,6 +79,8 @@ repository, the database or the browser.
 - **Logs.** The server logs error codes, not values. The activity log says _that_ pay was changed or
   which fields were edited, never what they are.
 - **Notifications.** A reference, a name or a title; never an amount.
+- **The AI provider.** Names, addresses, amounts and file contents from the records are not sent. What a
+  person types is, once an owner has turned AI on ([AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)).
 - **Analytics and error tracking.** There are none.
 - **The page itself.** Agreed pay is not in the HTML. It is fetched when someone presses Open.
 - **Exports.** The directory's export and the import preview are made in the browser and hold no pay from
@@ -87,6 +92,8 @@ repository, the database or the browser.
 - Ending an employment leaves the person their payslips and documents. Removing their access closes the
   portal. The record stays with the employer, who may be obliged to keep it. **There are no automatic retention limits**, and no
   way yet for a person to delete their account.
+- Copilot conversations are deleted after 30 days or when asked, proposals after a day, and the record of what
+  it did after a year.
 - Activity log entries cannot be edited or deleted through CONFPAY.
 
 ## Not covered

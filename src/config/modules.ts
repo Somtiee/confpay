@@ -67,7 +67,7 @@ export const employerModules = {
     shortLabel: "Copilot",
     summary: "Describe who to pay in plain language and get a draft to check and approve.",
     icon: Sparkles,
-    status: "planned",
+    status: "ready",
   },
   payments: {
     href: "/app/employer/payments",

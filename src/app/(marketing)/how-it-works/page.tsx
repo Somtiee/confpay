@@ -18,8 +18,7 @@ export default function HowItWorksPage() {
   return (
     <>
       <PageIntro title="A pay run, from funding to payslip">
-        It works today, with test money. The copilot is a preview, and payslips are files you share.
-        Here is each step.
+        It works today, with test money. Payslips are files you share. Here is each step.
       </PageIntro>
 
       <div className="container-page pb-section">

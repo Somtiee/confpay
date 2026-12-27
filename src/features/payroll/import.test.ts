@@ -99,7 +99,7 @@ describe("checking rows", () => {
   it("only warns about someone without a wallet: they may choose one before payday", () => {
     const { file, mapping } = read("Staff number,Amount\nE-2,5");
     expect(checkRows(toRows(file, mapping, people), people, TOKEN)).toEqual([
-      [{ level: "warning", message: "Cannot be paid yet" }],
+      [{ code: "cannot_be_paid", level: "warning", message: "Cannot be paid yet" }],
     ]);
   });
 });

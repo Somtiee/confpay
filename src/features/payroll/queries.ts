@@ -101,6 +101,7 @@ const toPlan = (row: PlanRow) => ({
   approvals: row.required_approvals,
   separateApprover: row.separate_approver,
   people: row.payroll_plan_members.length,
+  memberIds: row.payroll_plan_members.map(({ worker_id }) => worker_id),
   nextPayDate: row.next_pay_date,
   /** When its next run is prepared. */
   nextRunAt: row.next_run_at,
@@ -426,16 +427,21 @@ export async function getRun(organisationId: string, id: string) {
 }
 export type PayRun = NonNullable<Awaited<ReturnType<typeof getRun>>>;
 
-/** The run of the same plan before this one, with what each person got, to compare with. */
-async function getPreviousRun(run: { id: string; plan_id: string | null; pay_date: string }) {
+/**
+ * The run of the same plan before this one, with what each person got, to compare with. Without an
+ * `id` it is for a cycle that has not been prepared yet.
+ */
+export async function getPreviousRun(run: {
+  id?: string;
+  plan_id: string | null;
+  pay_date: string;
+}) {
   if (!run.plan_id) return null;
-  const { data, error } = await (
-    await requireSupabase()
-  )
+  const query = (await requireSupabase())
     .from("payroll_runs")
     .select("id, name, pay_date, payroll_run_items(id, worker_id, person, excluded_reason)")
-    .eq("plan_id", run.plan_id)
-    .neq("id", run.id)
+    .eq("plan_id", run.plan_id);
+  const { data, error } = await (run.id ? query.neq("id", run.id) : query)
     .lte("pay_date", run.pay_date)
     .in("status", [...RUN_FILTERS.payment, "completed"])
     .order("pay_date", { ascending: false })

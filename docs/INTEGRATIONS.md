@@ -41,15 +41,15 @@ What to know before building on it:
 
 ## Services to connect
 
-| Service               | Needed for                  | Status                                            |
-| --------------------- | --------------------------- | ------------------------------------------------- |
-| Supabase project      | Sign-in and all stored data | Hosted project running                            |
-| Test BNB              | Fees of every transaction   | The treasury wallet needs a little, from a faucet |
-| AI model provider     | AI Payout Copilot           | Interface defined; provider not chosen            |
-| Hosting               | Public demo                 | Live at https://confpay.vercel.app                |
-| WalletConnect project | Phone wallets by code       | Optional: free ID from dashboard.reown.com        |
-| Encryption key        | Agreed pay and documents    | Set at the host as `DATA_ENCRYPTION_KEY`          |
-| Email delivery        | The optional email address  | Needs your SMTP server to reach outsiders         |
+| Service               | Needed for                  | Status                                             |
+| --------------------- | --------------------------- | -------------------------------------------------- |
+| Supabase project      | Sign-in and all stored data | Hosted project running                             |
+| Test BNB              | Fees of every transaction   | The treasury wallet needs a little, from a faucet  |
+| AI model provider     | The copilot's own words     | Anthropic adapter built; needs `ANTHROPIC_API_KEY` |
+| Hosting               | Public demo                 | Live at https://confpay.vercel.app                 |
+| WalletConnect project | Phone wallets by code       | Optional: free ID from dashboard.reown.com         |
+| Encryption key        | Agreed pay and documents    | Set at the host as `DATA_ENCRYPTION_KEY`           |
+| Email delivery        | The optional email address  | Needs your SMTP server to reach outsiders          |
 
 ## Main packages
 
@@ -66,6 +66,7 @@ What to know before building on it:
 | `@fhevm/solidity`, `@fhevm/forge`        | 0.14.9, 0.14.2  | Contracts, contract tests    |
 | `@openzeppelin/confidential-contracts`   | 0.5.3           | ERC-7984                     |
 | `recharts`                               | 3.11.3          | Charts                       |
+| `@anthropic-ai/sdk`                      | 1.25.0          | AI copilot, optional         |
 
 ## Hackathon submission (closes 15 January 2027)
 

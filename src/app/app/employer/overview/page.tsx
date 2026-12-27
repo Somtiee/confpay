@@ -37,6 +37,7 @@ import {
 } from "@/features/access/roles";
 import { getActivity } from "@/features/activity/activity";
 import { ActivityList } from "@/features/activity/activity-list";
+import { copilotLink, TASKS } from "@/features/copilot/tasks";
 import { progressOf } from "@/features/payments/progress";
 import { getOpenPayments, getPayments } from "@/features/payments/queries";
 import {
@@ -59,6 +60,7 @@ import { requireWorkspace } from "@/server/auth/session";
 export const metadata: Metadata = { title: employerModules.overview.label };
 
 const { workforce, payroll, schedules, copilot, transactions } = employerModules;
+const COPILOT_TASKS = ["prepare", "changes", "profiles", "payment", "report"] as const;
 
 export default async function EmployerOverviewPage() {
   const { membership } = await requireWorkspace("employer");
@@ -408,24 +410,52 @@ export default async function EmployerOverviewPage() {
           )}
         </AnimatedCard>
         <div className="lg:col-span-2 xl:col-span-1">
-          <Link href={copilot.href} className="group block h-full rounded-lg">
-            <span
-              data-theme="dark"
-              className="relative flex h-full min-h-56 flex-col stage p-6 text-foreground transition-[transform,box-shadow] duration-300 ease-out-soft group-hover:-translate-y-1 group-hover:shadow-overlay"
+          <section
+            data-theme="dark"
+            aria-labelledby="overview-copilot"
+            className="flex h-full min-h-56 flex-col stage p-6 text-foreground"
+          >
+            <Link
+              href={copilot.href}
+              className="group flex items-start justify-between gap-4 rounded-md"
             >
-              <CopilotMark working />
-              <span className="mt-auto block pt-8 font-display text-heading font-semibold">
-                Tell the copilot who to pay
+              <span className="flex items-center gap-3.5">
+                <CopilotMark working />
+                <span>
+                  <span
+                    id="overview-copilot"
+                    className="block font-display text-heading font-semibold"
+                  >
+                    Copilot
+                  </span>
+                  <span className="block text-sm text-muted-foreground">
+                    It drafts and checks. You approve.
+                  </span>
+                </span>
               </span>
-              <span className="mt-1.5 flex items-end justify-between gap-4 text-sm text-muted-foreground">
-                It drafts and compares. You approve and sign.
-                <ArrowUpRight
-                  aria-hidden
-                  className="size-5 shrink-0 text-accent-text transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
-                />
-              </span>
-            </span>
-          </Link>
+              <ArrowUpRight
+                aria-hidden
+                className="size-5 shrink-0 text-accent-text transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+              />
+            </Link>
+            <ul className="-mx-2 mt-auto pt-5 text-sm">
+              {COPILOT_TASKS.map((task) => (
+                <li key={task}>
+                  <Link
+                    href={copilotLink(task)}
+                    prefetch={false}
+                    className="group flex min-h-10 items-center justify-between gap-3 rounded-sm px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    {TASKS[task].title}
+                    <ArrowRight
+                      aria-hidden
+                      className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
 

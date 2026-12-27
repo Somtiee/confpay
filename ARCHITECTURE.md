@@ -8,7 +8,7 @@ One Next.js application and one Foundry package, in a pnpm workspace.
 Browser
   React UI ── server actions ──> Next.js server ──> Supabase (sessions, Postgres with RLS)
      │                                │
-     │                                └──> AI model (planned): returns a draft, nothing else
+     │                                └──> AI model (optional): asks for tools, gets counts and codes
      │
      ├── wallet (signs) ──> BNB Smart Chain testnet: ERC-7984 confidential token
      └── Zama SDK (encrypts, decrypts) ──> Zama relayer
@@ -175,9 +175,10 @@ rules and the interface for the execution service are in [docs/PAYROLL.md](./doc
 
 ## AI Payout Copilot
 
-`src/server/ai/payout-copilot.ts` fixes the contract before a provider is chosen. The model returns
-worker IDs and whole base units. It cannot supply a wallet address, approve a run or sign. Its output
-is parsed strictly, checked against policy and approved by a person.
+The copilot answers from an organisation's own records through fixed tools, which run the pages' own code as
+the person who asked. A model, when there is one, chooses among them and never gets names, addresses or
+amounts. All it can make is a proposal; a person confirms it and the payroll service saves the draft. The
+model provider sits behind `src/server/ai/provider.ts`. In full: [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md).
 
 ## Errors
 
@@ -197,6 +198,8 @@ Anything unexpected throws and reaches `src/app/error.tsx`, which shows a refere
 | PGlite for database tests               | Runs the real migrations and policies on Postgres without Docker                             |
 | Invitation links are copied, not sent   | Sending needs a mail service and its secret; the link works with any channel                 |
 | Supabase sessions behind wallet sign-in | Keeps row level security and refresh working as before; no session code of our own to secure |
+| The copilot's checks need no AI         | They work for organisations that want none, and cannot be wrong about what a model meant     |
+| Copilot endpoint is a route             | A server action cannot stream an answer. It checks origin, session and membership itself     |
 | No contract of our own                  | Zama's token already does confidential transfers; a vault would hold funds and add risk      |
 | Decryption keys in memory only          | The SDK's default keeps them, and opened amounts, unencrypted in the browser for a month     |
 | One transfer per person                 | The token has no batch transfer                                                              |

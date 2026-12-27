@@ -77,6 +77,36 @@ type PayrollRun = Timestamps & {
   closed_reason: string | null;
 };
 
+export type CopilotOutcome =
+  "done" | "refused" | "failed" | "proposed" | "confirming" | "confirmed" | "discarded" | "expired";
+type CopilotRequest = {
+  id: string;
+  organisation_id: string;
+  user_id: string;
+  conversation_id: string;
+  answered_by: "model" | "checks";
+  provider: string | null;
+  model: string | null;
+  status: "running" | "answered" | "failed" | "stopped";
+  failure: string | null;
+  input_tokens: number;
+  output_tokens: number;
+  started_at: string;
+  finished_at: string | null;
+};
+type CopilotAction = {
+  id: string;
+  request_id: string;
+  organisation_id: string;
+  user_id: string;
+  tool: string;
+  outcome: CopilotOutcome;
+  details: Record<string, string | number>;
+  run_id: string | null;
+  created_at: string;
+  decided_at: string | null;
+};
+
 type Organisation = {
   name: string;
   legal_name: string | null;
@@ -427,6 +457,34 @@ export type Database = {
         time_zone: string;
         working_days: number[];
       }>;
+      copilot_settings: ReadOnly<{
+        organisation_id: string;
+        ai_enabled: boolean;
+        decided_by: string | null;
+        decided_at: string;
+      }>;
+      copilot_requests: ReadOnly<
+        CopilotRequest,
+        [References<"copilot_requests_user_id_fkey", "user_id", "profiles">]
+      >;
+      copilot_messages: ReadOnly<
+        {
+          id: number;
+          request_id: string;
+          author: "you" | "copilot";
+          sealed: string;
+          created_at: string;
+        },
+        [References<"copilot_messages_request_id_fkey", "request_id", "copilot_requests">]
+      >;
+      copilot_actions: ReadOnly<
+        CopilotAction,
+        [
+          References<"copilot_actions_request_id_fkey", "request_id", "copilot_requests">,
+          References<"copilot_actions_user_id_fkey", "user_id", "profiles">,
+          References<"copilot_actions_run_id_fkey", "run_id", "payroll_runs">,
+        ]
+      >;
       payroll_holidays: ReadOnly<{ organisation_id: string; day: string; name: string }>;
       payroll_plans: ReadOnly<
         PayrollPlan,
@@ -531,6 +589,52 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      set_copilot_ai: {
+        Args: { target_organisation: string; enabled: boolean };
+        Returns: undefined;
+      };
+      start_copilot_request: {
+        Args: {
+          target_organisation: string;
+          conversation: string;
+          by_model: boolean;
+          ai_provider?: string;
+          ai_model?: string;
+        };
+        Returns: string;
+      };
+      finish_copilot_request: {
+        Args: {
+          target_request: string;
+          outcome: "answered" | "failed" | "stopped";
+          why?: string;
+          tokens_in?: number;
+          tokens_out?: number;
+          question?: string;
+          answer?: string;
+        };
+        Returns: undefined;
+      };
+      record_copilot_action: {
+        Args: {
+          target_request: string;
+          tool_name: string;
+          result: "done" | "refused" | "failed" | "proposed";
+          about?: Record<string, string | number>;
+          draft?: string;
+        };
+        Returns: string;
+      };
+      claim_copilot_proposal: { Args: { target_action: string }; Returns: string };
+      settle_copilot_proposal: {
+        Args: {
+          target_action: string;
+          result: "confirmed" | "discarded" | "proposed";
+          saved_run?: string;
+        };
+        Returns: undefined;
+      };
+      clear_copilot_messages: { Args: { target_organisation: string }; Returns: undefined };
       save_payroll_calendar: {
         Args: {
           target_organisation: string;
