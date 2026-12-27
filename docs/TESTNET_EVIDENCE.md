@@ -73,6 +73,24 @@ the treasury once, its public balance going from 2,382 to 2,387, and the app rep
 The employee opened 17.65 with their wallet. The site never sent them the figure. The colleague saw no
 payment, was kept off its page, and got nothing from the database's API.
 
+## Pay runs
+
+On 27 December 2026, on a local copy of the stack with real encryption and a scripted wallet. The first run
+was prepared by the database's own scheduler with no browser open, then reviewed, partly filled from a CSV
+file, approved and signed. The second was started by hand on a computer and finished on a phone-sized screen.
+
+| What                                             | Block     | Transaction                                                          |
+| ------------------------------------------------ | --------- | -------------------------------------------------------------------- |
+| **Weekly run**, 2.10, 1 of 3                     | 150889529 | `0xe61a07f15f9b03776706c1c92a315153dc05d17195e82d2bc8a94ef822fd3c15` |
+| **Weekly run**, 1.50, 2 of 3                     | 150889587 | `0xb03d75e7b096bc88b4747b21293a6479392580cfba8ed6a9cd74abb0098cb3f6` |
+| **Weekly run**, 2.75, 3 of 3                     | 150889651 | `0xb48e14121fcd2e7b5dc2c2e5246a1d70ae55cf6ca96d54891f4b7ce1528e07d9` |
+| **Bonus run**, 0.50, then stopped on purpose     | 150889876 | `0x8af826693f978182146a172c1eadde4d888d9d4cea6b3f6425df16d84b681163` |
+| **Bonus run**, 0.25, declined once and then paid | 150890221 | `0xcd85c295b5ca08887c9684e99ea05eff3ef0f5d718625dbf390ad6b4fd0f39c0` |
+
+The browser was closed while the third payment was being checked. Reopening the run finished the check
+without another transaction. Two of the people paid found only their own paydays, and nothing of the
+runs through the database's API.
+
 ## Not shown by this
 
 A phone or a smart-contract treasury. The project owner has since paid someone on the hosted site with a real

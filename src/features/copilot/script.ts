@@ -1,5 +1,5 @@
 import { sampleContractors, sampleLeaver, samplePeople } from "@/components/showcase/sample-data";
-import { compareCycles, type CycleChange } from "@/features/payroll/draft";
+import { compareCycles, type CycleChange } from "@/features/payroll/compare";
 
 /*
  * Scripted exchanges with the copilot, on invented people. What the copilot says is written here.
@@ -31,7 +31,7 @@ const nameOf = (id: string) =>
 
 /** Puts a change between two cycles into words. */
 export function describeChange(change: CycleChange): Finding {
-  const name = nameOf(change.payeeId);
+  const name = nameOf(change.workerId);
   switch (change.kind) {
     case "new":
       return { tone: "neutral", label: "New", name, detail: "Not paid last month" };

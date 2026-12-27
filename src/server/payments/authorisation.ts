@@ -57,6 +57,7 @@ export function paymentAuthorisation(
 }
 
 const REFUSALS: Record<string, string> = {
+  run_on_hold: "The pay run this belongs to is on hold or cancelled.",
   not_allowed: "Your wallet has not been appointed to authorise payments.",
   payment_not_approved: "This payment does not have the approvals it needs.",
   payment_expired: "This payment request has expired. Prepare it again.",

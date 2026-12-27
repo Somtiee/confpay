@@ -18,7 +18,7 @@ So: the database is not "FHE-encrypted". Only what is on chain is.
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------- |
 | A. Personal identity           | Name, country, contact email, sign-in wallets, identity and tax documents                                        | Postgres; files in Storage          | Row level security; files encrypted           |
 | B. Employment                  | Classification, job, department, dates, status, staff number, contracts                                          | Postgres; files in Storage          | Row level security; files encrypted           |
-| C. Off-chain payroll           | Agreed pay, payslips, statements                                                                                 | Postgres (ciphertext); Storage      | Encrypted by our server, then access rules    |
+| C. Off-chain payroll           | Agreed pay, amounts in schedules and pay runs, payslips, statements                                              | Postgres (ciphertext); Storage      | Encrypted by our server, then access rules    |
 |                                | Amounts entered for a payment                                                                                    | `payment_items`                     | Row level security only                       |
 | D. Encrypted blockchain amount | What was transferred, every balance                                                                              | BNB Smart Chain, as Zama ciphertext | FHE; opened only by a wallet the token allows |
 | E. Public blockchain metadata  | Payer and recipient addresses, time, token, that it was a confidential transfer, shielded and unshielded amounts | BNB Smart Chain                     | None. Anyone can read it, for good            |
@@ -27,7 +27,8 @@ So: the database is not "FHE-encrypted". Only what is on chain is.
 **Why entered amounts are not encrypted by our server.** The owner decided that they live in Postgres
 (see [ARCHITECTURE.md](../ARCHITECTURE.md#privacy-model)). Approving a payment compares and hashes them
 inside the database. They are the one place where a figure stands in plain text, and they are not copied
-to any other. Agreed pay is a separate record of what was promised, not a copy of a payment.
+to any other. Amounts in a schedule or an unsent run are encrypted. Sending a run for approval turns
+each person's total into an entered amount. Agreed pay is a separate record of what was promised, not a copy of a payment.
 
 ## Who can read what
 
@@ -36,6 +37,7 @@ to any other. Agreed pay is a separate record of what was promised, not a copy o
 | Employment record               | Own              | Yes   | Yes             | Yes            | Yes            | No                              |
 | Edit employment records         | No               | Yes   | Yes             | Yes            | No             | No                              |
 | Agreed pay                      | No               | Yes   | Yes             | If switched on | If switched on | No                              |
+| Schedules and unsent pay runs   | Own dates only   | Yes   | Yes             | If switched on | If switched on | No                              |
 | Payslips, statements            | Own, when shared | Yes   | Yes             | If switched on | If switched on | No                              |
 | Contracts, identity, tax, other | Own, when shared | Yes   | Yes             | Yes            | No             | No                              |
 | Amounts entered for payments    | No; they decrypt | Yes   | Yes             | Yes            | Yes            | No                              |

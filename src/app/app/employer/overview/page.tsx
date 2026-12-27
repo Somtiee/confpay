@@ -3,22 +3,25 @@ import {
   ArrowUpRight,
   CalendarClock,
   Check,
-  FileSignature,
+  CircleCheck,
   Landmark,
   Network,
+  SearchCheck,
+  TriangleAlert,
   UserCheck,
-  UserRoundCheck,
   Users,
   WalletCards,
 } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { payrollToken } from "@/blockchain/network";
 import { AnimatedCard } from "@/components/motion/animated-card";
 import { ApprovalPanel } from "@/components/product/approval-panel";
 import { CopilotMark } from "@/components/product/copilot-mark";
 import { DashboardHeader } from "@/components/product/dashboard-header";
 import { FinancialMetricCard } from "@/components/product/financial-metric-card";
+import { PayrollActivityChart } from "@/components/product/payroll-activity-chart";
 import { PaymentStatusBadge } from "@/components/product/payment-status";
 import { Avatar, Person } from "@/components/product/person";
 import { Button } from "@/components/ui/button";
@@ -36,8 +39,11 @@ import { getActivity } from "@/features/activity/activity";
 import { ActivityList } from "@/features/activity/activity-list";
 import { progressOf } from "@/features/payments/progress";
 import { getOpenPayments, getPayments } from "@/features/payments/queries";
+import { countRuns, getPaidRuns, getPlans, getRuns, getUpcoming } from "@/features/payroll/queries";
 import { getPayrollReadiness } from "@/features/payroll/readiness";
-import { getMembers, getOpenInvitations } from "@/features/people/queries";
+import { byMonth, forChart } from "@/features/payroll/report";
+import { RunList, RunStatusBadge } from "@/features/payroll/run-list";
+import { getOpenInvitations } from "@/features/people/queries";
 import { PAY_STATES } from "@/features/workforce/pay-state";
 import { shortAddress } from "@/lib/address";
 import { formatDate } from "@/lib/format-date";
@@ -50,15 +56,29 @@ const { workforce, payroll, schedules, copilot, transactions } = employerModules
 export default async function EmployerOverviewPage() {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, organisationName, role } = membership;
-  const [{ organisation, workers, frequency }, team, invitations, open, activity, payments] =
-    await Promise.all([
-      getPayrollReadiness(organisationId),
-      getMembers(organisationId, "employer"),
-      getOpenInvitations(organisationId),
-      getOpenPayments(organisationId),
-      readsAuditLog(role) ? getActivity(organisationId, 6) : null,
-      getPayments(organisationId, 5),
-    ]);
+  const [
+    { organisation, workers, frequency },
+    invitations,
+    open,
+    activity,
+    payments,
+    counts,
+    runs,
+    plans,
+    planned,
+    paidRuns,
+  ] = await Promise.all([
+    getPayrollReadiness(organisationId),
+    getOpenInvitations(organisationId),
+    getOpenPayments(organisationId),
+    readsAuditLog(role) ? getActivity(organisationId, 6) : null,
+    getPayments(organisationId, 30),
+    countRuns(organisationId),
+    getRuns(organisationId, { limit: 100 }),
+    getPlans(organisationId),
+    getUpcoming(organisationId, 3),
+    getPaidRuns(organisationId, 12),
+  ]);
   const manages = managesOrganisation(role);
   const treasury = organisation.treasury?.verifiedAt ? organisation.treasury.address : null;
   const contractors = workers.filter(
@@ -67,6 +87,37 @@ export default async function EmployerOverviewPage() {
   const ready = workers.filter(({ payState }) => payState === "ready").length;
   const invited = invitations.filter(({ role: as }) => workspaceOf(as) === "employee").length;
   const pending = open.filter(({ status }) => status === "pending");
+
+  const stuck = payments.flatMap((payment) =>
+    payment.items.filter(({ transfer }) =>
+      ["failed", "underfunded", "unchecked"].includes(progressOf(payment, transfer).status),
+    ),
+  ).length;
+  const sent = payments
+    .flatMap((payment) => payment.items.map((item) => ({ payment, item })))
+    .slice(0, 5);
+  const planNames = new Map(plans.map(({ id, name }) => [id, name]));
+  const active = plans.filter(({ status }) => status === "active").length;
+  const upcoming = [
+    ...runs
+      .filter(({ status }) => status !== "completed" && status !== "cancelled")
+      .map((run) => ({
+        id: run.id,
+        name: run.name,
+        payDate: run.payDate,
+        href: `${payroll.href}/${run.id}` as Route,
+        badge: <RunStatusBadge run={run} />,
+      })),
+    ...planned.map(({ planId, payDate, runAt }) => ({
+      id: `${planId}${payDate}`,
+      name: planNames.get(planId) ?? "Schedule",
+      payDate,
+      href: `${schedules.href}/${planId}` as Route,
+      badge: <span className="text-xs text-muted-foreground">Prepared {formatDate(runAt)}</span>,
+    })),
+  ]
+    .sort((a, b) => a.payDate.localeCompare(b.payDate))
+    .slice(0, 4);
 
   const tasks: { label: string; done: boolean; href: Route }[] = [
     {
@@ -83,6 +134,11 @@ export default async function EmployerOverviewPage() {
       label: "Invite the people you pay",
       done: workers.length + invited > 0,
       href: workforce.href,
+    },
+    {
+      label: "Set up a recurring schedule",
+      done: plans.length > 0,
+      href: "/app/employer/schedules/new",
     },
   ];
   const done = tasks.filter((task) => task.done).length;
@@ -110,7 +166,7 @@ export default async function EmployerOverviewPage() {
             </Button>
             <Button asChild variant="accent" className="max-sm:flex-1">
               <Link href={payroll.href}>
-                <WalletCards aria-hidden /> Draft a run
+                <WalletCards aria-hidden /> Payroll
               </Link>
             </Button>
           </>
@@ -125,17 +181,26 @@ export default async function EmployerOverviewPage() {
           icon={Users}
           label="Workforce"
           value={workers.length}
-          note={`${workers.length - contractors} employed, ${contractors} contracted`}
+          note={
+            workers.length === 0
+              ? "Nobody to pay yet"
+              : `${ready} can be paid now, ${contractors} contracted`
+          }
+          share={workers.length === 0 ? 0 : ready / workers.length}
           href={workforce.href}
         />
         <FinancialMetricCard
           index={1}
-          icon={UserRoundCheck}
-          label="Ready to pay"
-          value={ready}
-          note={workers.length === 0 ? "Nobody to pay yet" : `of ${workers.length} can be paid now`}
-          share={workers.length === 0 ? 0 : ready / workers.length}
-          href={workforce.href}
+          icon={SearchCheck}
+          label="Runs to review"
+          value={counts.toReview}
+          note={
+            active === 0
+              ? "No schedule is running"
+              : `${active} ${active === 1 ? "schedule" : "schedules"} running`
+          }
+          attention={counts.toReview > 0}
+          href={payroll.href}
         />
         <FinancialMetricCard
           index={2}
@@ -147,11 +212,16 @@ export default async function EmployerOverviewPage() {
         />
         <FinancialMetricCard
           index={3}
-          icon={FileSignature}
-          label="Payroll team"
-          value={team.length}
-          note="Can open this workspace"
-          href="/app/employer/settings/team"
+          icon={stuck > 0 ? TriangleAlert : CircleCheck}
+          label="Open issues"
+          value={stuck}
+          note={
+            stuck > 0
+              ? "Failed, short or not checked"
+              : `${counts.completed} ${counts.completed === 1 ? "run" : "runs"} completed`
+          }
+          attention={stuck > 0}
+          href={transactions.href}
         />
       </div>
 
@@ -160,7 +230,7 @@ export default async function EmployerOverviewPage() {
           <div className="p-5 sm:p-7">
             <h2 className="text-heading">Get ready to pay</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              {done} of {tasks.length} done. These can all be in place before pay runs open.
+              {done} of {tasks.length} done. After that, runs prepare themselves.
             </p>
             <ProgressBar label="Set-up" value={done} max={tasks.length} className="mt-5" />
           </div>
@@ -194,46 +264,85 @@ export default async function EmployerOverviewPage() {
         </AnimatedCard>
       ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-[1.65fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.65fr_1fr]">
         <AnimatedCard index={0} className="flex flex-col">
           <CardHeader
             title="Payroll activity"
-            hint="Cost of each cycle, employees and contractors"
+            hint="What runs have cost, by month of the pay date"
           />
-          <QuietChart>
-            <p className="font-semibold">Your first pay run starts this chart</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              No runs yet. You can already pay one person at a time.
-            </p>
-            <Button asChild variant="outline" size="sm" className="mt-4">
-              <Link href={employerModules.reports.href}>See it with sample data</Link>
-            </Button>
-          </QuietChart>
+          {paidRuns.length > 0 ? (
+            <div className="flex-1 p-5">
+              <PayrollActivityChart
+                {...forChart(byMonth(paidRuns), payrollToken.decimals)}
+                symbol={payrollToken.symbol}
+              />
+            </div>
+          ) : (
+            <QuietChart>
+              <p className="font-semibold">Your first pay run starts this chart</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                It is drawn from runs that have been paid, and there are none yet.
+              </p>
+              <Button asChild variant="outline" size="sm" className="mt-4">
+                <Link href={employerModules.reports.href}>See it with sample data</Link>
+              </Button>
+            </QuietChart>
+          )}
         </AnimatedCard>
         <AnimatedCard index={1} className="flex flex-col">
-          <CardHeader title="Upcoming pay runs" />
-          <div className="flex flex-1 flex-col items-start px-5 pt-3 pb-5">
-            <p className="font-display text-2xl font-semibold">
-              {frequency ?? "No pay cycle chosen"}
-            </p>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              {frequency
-                ? "Your cycle is set. No run is scheduled, because schedules cannot be saved yet."
-                : "Choose how often people are paid to start planning."}
-            </p>
-            <div className="mt-auto w-full pt-6">
-              <Button asChild variant="outline" className="w-full">
-                <Link href={frequency ? schedules.href : "/app/employer/settings"}>
-                  <CalendarClock aria-hidden />
-                  {frequency ? "Plan your pay dates" : "Choose a pay cycle"}
-                </Link>
-              </Button>
+          <CardHeader
+            title="Coming up"
+            action={<MoreLink href={schedules.href}>Calendar</MoreLink>}
+          />
+          {upcoming.length > 0 ? (
+            <ul className="mt-1 divide-y">
+              {upcoming.map(({ id, name, payDate, href, badge }) => (
+                <li key={id}>
+                  <Link
+                    href={href}
+                    className="flex min-h-16 items-center gap-4 px-5 py-3 text-sm transition-colors hover:bg-muted/60"
+                  >
+                    <DateTile date={payDate} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{name}</span>
+                      <span className="mt-1 block">{badge}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex flex-1 flex-col items-start px-5 pt-3 pb-5">
+              <p className="font-display text-2xl font-semibold">No payday planned</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                A schedule prepares a run for every payday, and waits for your approval.
+              </p>
+              <div className="mt-auto w-full pt-6">
+                <Button asChild variant="outline" className="w-full">
+                  <Link href={plans.length > 0 ? schedules.href : "/app/employer/schedules/new"}>
+                    <CalendarClock aria-hidden />
+                    {plans.length > 0 ? "Open your schedules" : "Set up a schedule"}
+                  </Link>
+                </Button>
+              </div>
             </div>
-          </div>
+          )}
         </AnimatedCard>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      {runs.length > 0 ? (
+        <AnimatedCard index={0} className="overflow-hidden">
+          <CardHeader
+            title="Recent pay runs"
+            action={<MoreLink href={payroll.href}>See all</MoreLink>}
+          />
+          <div className="mt-1 border-t">
+            <RunList runs={runs.slice(0, 5)} caption="Recent pay runs" />
+          </div>
+        </AnimatedCard>
+      ) : null}
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <AnimatedCard index={0}>
           <CardHeader title="Pending approvals" />
           <ApprovalPanel
@@ -243,7 +352,7 @@ export default async function EmployerOverviewPage() {
             }))}
             action={({ id }) => (
               <Button asChild size="sm" variant="outline">
-                <Link href={`${employerModules.payments.href}/${id}` as Route}>Open</Link>
+                <Link href={pending.find((request) => request.id === id)!.href}>Open</Link>
               </Button>
             )}
             empty={
@@ -307,7 +416,7 @@ export default async function EmployerOverviewPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_1.65fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1.65fr]">
         <AnimatedCard index={0}>
           <CardHeader
             title="Recent transactions"
@@ -315,19 +424,17 @@ export default async function EmployerOverviewPage() {
           />
           {payments.length > 0 ? (
             <ul className="divide-y">
-              {payments.flatMap((payment) =>
-                payment.items.map((item) => (
-                  <li key={item.id}>
-                    <Link
-                      href={`${employerModules.payments.href}/${payment.id}` as Route}
-                      className="flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-muted/60"
-                    >
-                      <Person name={item.name} detail={payment.reference} />
-                      <PaymentStatusBadge status={progressOf(payment, item.transfer).status} />
-                    </Link>
-                  </li>
-                )),
-              )}
+              {sent.map(({ payment, item }) => (
+                <li key={item.id}>
+                  <Link
+                    href={`${employerModules.payments.href}/${payment.id}` as Route}
+                    className="flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-muted/60"
+                  >
+                    <Person name={item.name} detail={payment.reference} />
+                    <PaymentStatusBadge status={progressOf(payment, item.transfer).status} />
+                  </Link>
+                </li>
+              ))}
             </ul>
           ) : (
             <Quiet icon={<WalletCards aria-hidden className="size-4" />}>
@@ -353,6 +460,21 @@ export default async function EmployerOverviewPage() {
     </div>
   );
 }
+
+const tileMonth = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+
+/** A date as a leaf of a calendar. */
+const DateTile = ({ date }: { date: string }) => (
+  <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-md border bg-subtle leading-none">
+    <span className="sr-only">{formatDate(date)}</span>
+    <span aria-hidden className="text-[0.65rem] font-medium text-accent-text uppercase">
+      {tileMonth.format(new Date(date))}
+    </span>
+    <span aria-hidden className="mt-1 font-display text-base font-semibold tabular-nums">
+      {Number(date.slice(8))}
+    </span>
+  </span>
+);
 
 function MoreLink({ href, children }: { href: Route; children: string }) {
   return (

@@ -11,8 +11,9 @@ export function formatTokenAmount(amount: bigint, decimals: number): string {
 
 /** Parses what a person typed into base units. Returns null when it is not a payable amount. */
 export function parseTokenAmount(input: string, decimals: number): bigint | null {
+  // Commas only between thousands. "1,5" is one and a half to many people, and must not become 15.
+  if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(input.trim())) return null;
   const value = input.trim().replaceAll(",", "");
-  if (!/^\d+(\.\d+)?$/.test(value)) return null;
   // parseUnits rounds extra digits; a payroll amount must be exact.
   if ((value.split(".")[1]?.length ?? 0) > decimals) return null;
 

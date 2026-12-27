@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 export type Column<Row> = {
   id: string;
   header: string;
+  /** For a column of buttons: its header is read out, not shown. */
+  quietHeader?: true;
   cell: (row: Row) => ReactNode;
   align?: "end";
   /**
@@ -46,7 +48,11 @@ export function DataTable<Row>({
                 scope="col"
                 className={cn("px-4 py-3 font-medium", column.align === "end" && "text-right")}
               >
-                {column.header}
+                {column.quietHeader ? (
+                  <span className="sr-only">{column.header}</span>
+                ) : (
+                  column.header
+                )}
               </th>
             ))}
           </tr>

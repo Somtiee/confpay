@@ -34,10 +34,7 @@ const WorkforceScene = scene("WorkforceScene");
 const StudioScene = scene("StudioScene");
 const TransactionsScene = scene("TransactionsScene");
 const PortalScene = scene("PortalScene");
-const SchedulePlanner = dynamic(
-  () => import("@/features/payroll/schedule-planner").then((module) => module.SchedulePlanner),
-  { loading },
-);
+const ScheduleScene = scene("ScheduleScene");
 const CopilotWorkspace = dynamic(
   () => import("@/features/copilot/copilot-workspace").then((module) => module.CopilotWorkspace),
   { loading },
@@ -76,12 +73,7 @@ const SCENES: readonly {
     label: "Schedules",
     icon: CalendarClock,
     caption: "Pick a cycle and watch the pay dates fall into place.",
-    render: () => (
-      <SchedulePlanner
-        today="2026-12-28"
-        initial={{ cadence: "monthly", first: "2026-12-31", everyDays: 10, avoidWeekends: true }}
-      />
-    ),
+    render: () => <ScheduleScene />,
   },
   {
     value: "copilot",

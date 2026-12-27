@@ -2,6 +2,8 @@
 
 import { BarChart } from "@/components/ui/bar-chart";
 
+const axis = new Intl.NumberFormat("en-US", { notation: "compact" });
+
 /** Payroll cost by month, employees and contractors stacked. `sealed` is how outsiders see it. */
 export function PayrollActivityChart({
   series,
@@ -20,8 +22,8 @@ export function PayrollActivityChart({
       series={series}
       data={data}
       sealed={sealed}
-      format={(value) => value.toLocaleString("en-US")}
-      formatAxis={(value) => (value === 0 ? "0" : `${value / 1000}k`)}
+      format={(value) => value.toLocaleString("en-US", { maximumFractionDigits: 6 })}
+      formatAxis={(value) => axis.format(value)}
     />
   );
 }

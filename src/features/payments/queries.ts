@@ -1,4 +1,5 @@
 import "server-only";
+import type { Route } from "next";
 import { memberName } from "@/features/people/queries";
 import { latestTransfer, type PaymentState, type TransferState } from "./progress";
 import { requireSupabase } from "@/server/supabase/client";
@@ -25,7 +26,9 @@ export async function getOpenPayments(organisationId: string) {
   const supabase = await requireSupabase();
   const requests = await supabase
     .from("payment_requests")
-    .select("id, reference, payee_count, required_approvals, status, created_at")
+    .select(
+      "id, reference, payee_count, required_approvals, status, created_at, payroll_batches(run_id)",
+    )
     .eq("organisation_id", organisationId)
     .in("status", ["pending", "approved"])
     .gt("expires_at", new Date().toISOString())
@@ -51,11 +54,15 @@ export async function getOpenPayments(organisationId: string) {
     required: request.required_approvals,
     status: request.status,
     createdAt: request.created_at,
+    /** Where to deal with it: a pay run is approved on its own page. */
+    href: (request.payroll_batches
+      ? `/app/employer/payroll/${request.payroll_batches.run_id}`
+      : `/app/employer/payments/${request.id}`) as Route,
   }));
 }
 
 const PAYMENT_COLUMNS =
-  "id, reference, status, payee_count, required_approvals, treasury_address, requested_by, created_at, expires_at, payment_decisions(user_id, approved, decided_at), payment_items(id, recipient_id, recipient_address, amount, profiles(full_name, email), payment_transfers(id, status, tx_hash, encrypted_amount, block_number, started_by, started_at, confirmed_at, amount_checked_at))";
+  "id, reference, status, payee_count, required_approvals, separate_approver, treasury_address, requested_by, created_at, expires_at, payroll_batches(run_id), payment_decisions(user_id, approved, decided_at), payment_items(id, recipient_id, recipient_address, amount, profiles(full_name, email), payment_transfers(id, status, tx_hash, encrypted_amount, block_number, started_by, started_at, confirmed_at, amount_checked_at))";
 
 export type PaymentItem = {
   id: string;
@@ -75,6 +82,10 @@ export type Payment = PaymentState & {
   createdAt: string;
   required: number;
   approvals: number;
+  /** Whoever prepared it may not approve it, whatever the organisation's policy says. */
+  separateApprover: boolean;
+  /** The pay run it belongs to. */
+  runId: string | null;
   decidedBy: string[];
   items: PaymentItem[];
 };
@@ -103,6 +114,8 @@ async function loadPayments(
       createdAt: row.created_at,
       required: row.required_approvals,
       approvals: row.payment_decisions.filter(({ approved }) => approved).length,
+      separateApprover: row.separate_approver,
+      runId: row.payroll_batches?.run_id ?? null,
       decidedBy: row.payment_decisions.map(({ user_id }) => user_id),
       items: row.payment_items.map((item) => ({
         id: item.id,

@@ -23,6 +23,16 @@ describe("agreed pay", () => {
   });
 });
 
+it("keeps the three parts of an allocation apart, and to one person", () => {
+  const allocation = { base: 5_000_000n, bonus: 250_000n, adjustment: -1_000_000n };
+  const text = sealed.sealAllocation("ada", allocation);
+  expect(sealed.openAllocation("ada", text)).toEqual(allocation);
+  expect(() => sealed.openAllocation("ben", text)).toThrow();
+  expect(() => sealed.openPay("ada", "month", text)).toThrow();
+  const nothing = sealed.sealAllocation("ada", { base: 1n, bonus: 0n, adjustment: 0n });
+  expect(nothing).toHaveLength(text.length);
+});
+
 it("refuses a file that was changed or swapped", () => {
   const file = Buffer.from("%PDF-1.7 a contract");
   const data = sealed.sealBytes("document", "version-1", file);

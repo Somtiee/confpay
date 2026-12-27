@@ -12,6 +12,8 @@ export function tell(kind: string, details: Record<string, string>, workspace: W
   const worker = {
     href: `${at}/workforce${details.worker ? `/${details.worker}` : ""}` as Route,
   };
+  const { run = "A pay run" } = details;
+  const payroll = { href: `${at}/payroll/${details.id}` as Route };
   const wallet = details.wallet ? shortAddress(details.wallet) : "A wallet";
   switch (kind) {
     case "payment.requested":
@@ -28,6 +30,30 @@ export function tell(kind: string, details: Record<string, string>, workspace: W
         body: "Open it with your wallet to read the amount.",
         href: `${at}/payments` as Route,
       };
+    case "payroll.prepared":
+      return {
+        title: `${run} is ready for you to review`,
+        body: details.late
+          ? "It was prepared after its cut-off, so check the pay date."
+          : "Its schedule prepared it. Nobody is paid until it is approved and signed.",
+        ...payroll,
+      };
+    case "payroll.due":
+      return {
+        title: `${run} is due and not finished`,
+        body: "People expect to be paid today.",
+        ...payroll,
+      };
+    case "payroll.completed":
+      return { title: `Everyone in ${run} has been paid`, ...payroll };
+    case "payroll.partially_completed":
+      return {
+        title: `${run} was paid in part`,
+        body: "Open it to see who is still to be paid. Nobody is paid twice.",
+        ...payroll,
+      };
+    case "payroll.failed":
+      return { title: `Nobody in ${run} was paid`, body: "Open it to see why.", ...payroll };
     case "people.joined":
       return { title: `${person} accepted your invitation`, ...(details.worker ? worker : {}) };
     case "people.payout_wallet":

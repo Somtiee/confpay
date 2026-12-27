@@ -5,6 +5,8 @@
 import type { MemberRole, Workspace } from "@/features/access/roles";
 import type { Classification, EmploymentBasis, PayUnit } from "@/features/workforce/fields";
 import type { OnboardingStep } from "@/features/organisation/steps";
+import type { Frequency, Rule } from "@/features/payroll/recurrence";
+import type { RunKind, RunStatus } from "@/features/payroll/runs";
 
 export type PayFrequency = "weekly" | "fortnightly" | "twice_monthly" | "monthly";
 
@@ -15,6 +17,64 @@ type References<Name extends string, Column extends string, Table extends string
   isOneToOne: false;
   referencedRelation: Table;
   referencedColumns: ["id"];
+};
+
+type OneToOne<Name extends string, Column extends string, Table extends string> = Omit<
+  References<Name, Column, Table>,
+  "isOneToOne"
+> & { isOneToOne: true };
+
+export type PlanStatus = "active" | "paused" | "archived";
+/** The columns that say when a plan pays. */
+export type RuleColumns = {
+  frequency: Frequency;
+  starts_on: string;
+  every: number | null;
+  every_unit: Rule["everyUnit"] | null;
+  first_day: number | null;
+  second_day: number | null;
+  month_rule: Rule["monthRule"] | null;
+  month_day: number | null;
+  month_week: number | null;
+  month_weekday: number | null;
+  rolls: Rule["rolls"];
+  cutoff_days: number;
+};
+type PayrollPlan = Timestamps &
+  RuleColumns & {
+    id: string;
+    organisation_id: string;
+    name: string;
+    owner_id: string | null;
+    asset: "cUSDCMock";
+    status: PlanStatus;
+    required_approvals: number;
+    separate_approver: boolean;
+    last_cycle: string | null;
+    next_cycle: string | null;
+    next_pay_date: string | null;
+    next_run_at: string | null;
+  };
+type PayrollRun = Timestamps & {
+  id: string;
+  organisation_id: string;
+  plan_id: string | null;
+  cycle_date: string | null;
+  kind: RunKind;
+  corrects_id: string | null;
+  name: string;
+  asset: "cUSDCMock";
+  cutoff_date: string | null;
+  pay_date: string;
+  status: RunStatus;
+  held_status: RunStatus | null;
+  submitted_at: string | null;
+  late: boolean;
+  required_approvals: number;
+  separate_approver: boolean;
+  version: number;
+  created_by: string | null;
+  closed_reason: string | null;
 };
 
 type Organisation = {
@@ -197,6 +257,8 @@ export type Database = {
         payee_count: number;
         treasury_address: string;
         required_approvals: number;
+        /** Someone other than the person who asked has to approve. */
+        separate_approver: boolean;
         status: PaymentRequestStatus;
         requested_by: string | null;
         created_at: string;
@@ -210,6 +272,18 @@ export type Database = {
           decided_at: string;
         },
         [References<"payment_decisions_request_id_fkey", "request_id", "payment_requests">]
+      >;
+      payment_authorisations: ReadOnly<
+        { request_id: string; user_id: string | null; address: string; authorised_at: string },
+        [
+          {
+            foreignKeyName: "payment_authorisations_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: true;
+            referencedRelation: "payment_requests";
+            referencedColumns: ["id"];
+          },
+        ]
       >;
       payment_items: ReadOnly<
         {
@@ -348,6 +422,94 @@ export type Database = {
         Relationships: [];
       };
       organisation_settings: ReadOnly<{ organisation_id: string } & OrganisationSettings>;
+      payroll_calendars: ReadOnly<{
+        organisation_id: string;
+        time_zone: string;
+        working_days: number[];
+      }>;
+      payroll_holidays: ReadOnly<{ organisation_id: string; day: string; name: string }>;
+      payroll_plans: ReadOnly<
+        PayrollPlan,
+        [References<"payroll_plans_owner_id_fkey", "owner_id", "profiles">]
+      >;
+      payroll_plan_members: ReadOnly<
+        { plan_id: string; worker_id: string; set_at: string },
+        [
+          References<"payroll_plan_members_plan_id_fkey", "plan_id", "payroll_plans">,
+          References<"payroll_plan_members_worker_id_fkey", "worker_id", "workers">,
+        ]
+      >;
+      payroll_runs: ReadOnly<
+        PayrollRun,
+        [References<"payroll_runs_plan_id_fkey", "plan_id", "payroll_plans">]
+      >;
+      payroll_run_items: ReadOnly<
+        {
+          id: string;
+          run_id: string;
+          worker_id: string | null;
+          person: string;
+          set_at: string;
+          note: string | null;
+          excluded_reason: string | null;
+          excluded_by: string | null;
+          import_id: string | null;
+        },
+        [
+          References<"payroll_run_items_run_id_fkey", "run_id", "payroll_runs">,
+          References<"payroll_run_items_worker_id_fkey", "worker_id", "workers">,
+        ]
+      >;
+      payroll_imports: ReadOnly<
+        {
+          id: string;
+          run_id: string;
+          file_name: string;
+          file_hash: string;
+          rows_read: number;
+          rows_used: number;
+          imported_by: string | null;
+          created_at: string;
+        },
+        [References<"payroll_imports_run_id_fkey", "run_id", "payroll_runs">]
+      >;
+      payroll_batches: ReadOnly<
+        {
+          id: string;
+          run_id: string;
+          number: number;
+          request_id: string;
+          created_by: string | null;
+          created_at: string;
+        },
+        [
+          References<"payroll_batches_run_id_fkey", "run_id", "payroll_runs">,
+          OneToOne<"payroll_batches_request_id_fkey", "request_id", "payment_requests">,
+        ]
+      >;
+      payroll_batch_items: ReadOnly<
+        { payment_item_id: string; batch_id: string; run_item_id: string },
+        [
+          OneToOne<"payroll_batch_items_payment_item_id_fkey", "payment_item_id", "payment_items">,
+          References<"payroll_batch_items_batch_id_fkey", "batch_id", "payroll_batches">,
+          References<"payroll_batch_items_run_item_id_fkey", "run_item_id", "payroll_run_items">,
+        ]
+      >;
+      payroll_run_events: ReadOnly<
+        {
+          id: number;
+          run_id: string;
+          from_status: RunStatus | null;
+          to_status: RunStatus;
+          submitted: boolean;
+          actor_id: string | null;
+          created_at: string;
+        },
+        [
+          References<"payroll_run_events_run_id_fkey", "run_id", "payroll_runs">,
+          References<"payroll_run_events_actor_id_fkey", "actor_id", "profiles">,
+        ]
+      >;
       audit_log: {
         Row: {
           id: number;
@@ -369,6 +531,110 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      save_payroll_calendar: {
+        Args: {
+          target_organisation: string;
+          zone: string;
+          days: number[];
+          holidays: { day: string; name: string }[];
+        };
+        Returns: undefined;
+      };
+      save_payroll_plan: {
+        Args: {
+          target_organisation: string;
+          target_plan: string | null;
+          plan_name: string;
+          plan_owner: string;
+          rule: RuleColumns;
+          approvals: number;
+          someone_else_approves: boolean;
+          members: { worker: string; sealed: string | null }[];
+        };
+        Returns: string;
+      };
+      set_payroll_plan_status: {
+        Args: { target_plan: string; new_status: PlanStatus };
+        Returns: undefined;
+      };
+      prepare_next_cycle: { Args: { target_plan: string }; Returns: string };
+      create_payroll_run: {
+        Args: {
+          target_organisation: string;
+          key: string;
+          run_kind: RunKind;
+          run_name: string;
+          due: string;
+          corrected?: string;
+        };
+        Returns: string;
+      };
+      save_payroll_run: {
+        Args: {
+          target_run: string;
+          seen_version: number;
+          run_name: string;
+          due: string;
+          items: {
+            worker: string;
+            sealed: string | null;
+            note: string | null;
+            excluded: string | null;
+            imported?: boolean;
+          }[];
+          source?: { file_name: string; file_hash: string; rows_read: number; rows_used: number };
+        };
+        Returns: number;
+      };
+      submit_payroll_run: {
+        Args: {
+          target_run: string;
+          seen_version: number;
+          payment_hash: string;
+          payment_salt: string;
+          items: { item: string; recipient: string; address: string; amount: string }[];
+        };
+        Returns: string;
+      };
+      withdraw_payroll_run: { Args: { target_run: string }; Returns: undefined };
+      cancel_payroll_run: { Args: { target_run: string; reason: string }; Returns: undefined };
+      hold_payroll_run: { Args: { target_run: string; held: boolean }; Returns: undefined };
+      leave_out_unpaid: { Args: { target_item: string; reason: string }; Returns: undefined };
+      open_payroll_run: {
+        Args: { target_run: string };
+        Returns: { item_id: string; sealed: string }[];
+      };
+      open_payroll_plan: {
+        Args: { target_plan: string };
+        Returns: { worker_id: string; sealed: string }[];
+      };
+      payroll_run_flags: {
+        Args: { target_run: string };
+        Returns: { item_id: string; flag: "pay_changed" | "paid_twice" }[];
+      };
+      upcoming_pay_dates: {
+        Args: { target_organisation: string; how_many?: number };
+        Returns: {
+          plan_id: string;
+          cycle_date: string;
+          pay_date: string;
+          cutoff_date: string;
+          run_at: string;
+        }[];
+      };
+      payroll_scheduler_last_ran: { Args: Record<never, never>; Returns: string | null };
+      my_paydays: {
+        Args: Record<never, never>;
+        Returns: {
+          organisation_id: string;
+          id: string | null;
+          name: string;
+          kind: RunKind;
+          pay_date: string;
+          stage: "planned" | "preparing" | "approved" | "sending" | "delayed" | "paid";
+          frequency: Frequency | null;
+        }[];
+      };
       create_organisation: {
         Args: { organisation_name: string; accepted_terms: string };
         Returns: string;

@@ -4,7 +4,9 @@ import {
   Landmark,
   type LucideIcon,
   MailWarning,
+  PauseCircle,
   PenLine,
+  SearchCheck,
   Send,
   ShieldCheck,
   ShieldQuestion,
@@ -26,9 +28,11 @@ import { toEntries } from "@/features/notifications/entries";
 import { getNotifications } from "@/features/notifications/queries";
 import { progressOf } from "@/features/payments/progress";
 import { getOpenPayments, getPayments } from "@/features/payments/queries";
+import { getRuns } from "@/features/payroll/queries";
 import { getPayrollReadiness } from "@/features/payroll/readiness";
+import { runDisplay, type RunStatus } from "@/features/payroll/runs";
 import { getOpenInvitations } from "@/features/people/queries";
-import { formatDateTime } from "@/lib/format-date";
+import { formatDate, formatDateTime } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
 import type { PayState } from "@/server/supabase/database.types";
 
@@ -66,10 +70,31 @@ const UNFINISHED: Partial<
   },
 };
 
+const RUNS_TO_DO: Partial<Record<RunStatus, { icon: LucideIcon; title: string; body: string }>> = {
+  review_required: {
+    icon: SearchCheck,
+    title: "is ready to review",
+    body: "Check people and amounts, then send it for approval.",
+  },
+  rejected: {
+    icon: TriangleAlert,
+    title: "was rejected",
+    body: "Change what was wrong, and send it again.",
+  },
+  paused: { icon: PauseCircle, title: "is on hold", body: "Resume it, or cancel it." },
+};
+const RUNS_TO_PAY: readonly RunStatus[] = [
+  "approved",
+  "execution_queued",
+  "processing",
+  "partially_completed",
+  "failed",
+];
+
 export default async function NotificationsPage() {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
-  const [{ organisation, workers, frequency }, open, invitations, activity, payments, told] =
+  const [{ organisation, workers, frequency }, open, invitations, activity, payments, told, runs] =
     await Promise.all([
       getPayrollReadiness(organisationId),
       getOpenPayments(organisationId),
@@ -77,6 +102,7 @@ export default async function NotificationsPage() {
       readsAuditLog(role) ? getActivity(organisationId, 15) : [],
       getPayments(organisationId, 30),
       getNotifications(organisationId),
+      getRuns(organisationId, { limit: 100 }),
     ]);
   const now = new Date();
   const expired = invitations.filter(({ expiresAt }) => new Date(expiresAt) <= now);
@@ -90,27 +116,50 @@ export default async function NotificationsPage() {
   const todo: (Notification | false)[] = [
     ...open
       .filter(({ status }) => status === "pending")
-      .map(({ id, reference, given, required }) => ({
+      .map(({ id, reference, given, required, href }) => ({
         id,
         icon: UserCheck,
         title: `${reference} is waiting for approval`,
         body: `${given} of ${required} approvals`,
-        href: `${employerModules.payments.href}/${id}` as Route,
+        href,
       })),
-    ...payments.flatMap((payment) =>
-      payment.items.flatMap((item) => {
-        const copy = UNFINISHED[progressOf(payment, item.transfer).status];
-        return copy
-          ? {
-              id: item.id,
-              icon: copy.icon,
-              title: `${payment.reference} to ${item.name} ${copy.title}`,
-              body: copy.body,
-              href: `${employerModules.payments.href}/${payment.id}` as Route,
-            }
-          : [];
-      }),
-    ),
+    ...runs.flatMap(({ id, name, status, submittedAt }) => {
+      const copy = submittedAt === null ? RUNS_TO_DO[status] : undefined;
+      return copy
+        ? {
+            id,
+            icon: copy.icon,
+            title: `${name} ${copy.title}`,
+            body: copy.body,
+            href: `${employerModules.payroll.href}/${id}` as Route,
+          }
+        : [];
+    }),
+    ...runs
+      .filter(({ status }) => RUNS_TO_PAY.includes(status))
+      .map((run) => ({
+        id: `${run.id}-pay`,
+        icon: Send,
+        title: `${run.name} is not paid in full`,
+        body: `${runDisplay(run).label}. ${run.people} ${run.people === 1 ? "person" : "people"}, for ${formatDate(run.payDate)}.`,
+        href: `${employerModules.payroll.href}/${run.id}` as Route,
+      })),
+    ...payments
+      .filter(({ runId }) => runId === null)
+      .flatMap((payment) =>
+        payment.items.flatMap((item) => {
+          const copy = UNFINISHED[progressOf(payment, item.transfer).status];
+          return copy
+            ? {
+                id: item.id,
+                icon: copy.icon,
+                title: `${payment.reference} to ${item.name} ${copy.title}`,
+                body: copy.body,
+                href: `${employerModules.payments.href}/${payment.id}` as Route,
+              }
+            : [];
+        }),
+      ),
     manages &&
       !organisation.treasury?.verifiedAt && {
         id: "treasury",

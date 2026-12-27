@@ -19,6 +19,8 @@ import { chainBefore, nothingWasSent, readPayment } from "./chain-record";
  */
 
 const REFUSALS: Record<string, string> = {
+  run_on_hold: "The pay run this belongs to is on hold or cancelled.",
+  run_left_out: "They have been left out of the pay run this belongs to.",
   not_allowed: "Your wallet has not been appointed to send payments.",
   payment_not_authorised: "This payment has not been authorised.",
   payment_not_approved: "This payment no longer has the approvals it needs. Prepare it again.",

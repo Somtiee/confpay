@@ -314,7 +314,8 @@ function CheckList({
     },
     {
       id: "remove",
-      header: "",
+      header: "Leave out",
+      quietHeader: true,
       align: "end",
       compact: "trail",
       cell: ({ person, row }) => (

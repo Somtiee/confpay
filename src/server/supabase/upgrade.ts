@@ -13,7 +13,7 @@ export async function databaseIsCurrent(): Promise<boolean> {
   const { error } = await (
     await requireSupabase()
   )
-    .from("organisation_settings")
+    .from("payroll_calendars")
     .select("organisation_id")
     .limit(1);
   // PostgREST's code for a table it does not know. Anything else is another problem.

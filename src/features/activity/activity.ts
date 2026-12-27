@@ -95,6 +95,41 @@ export function describe({ action, actor_id, subject_id, details, ...entry }: En
     case "payment.cancelled":
     case "payment.authorised":
       return `${actor} ${action.slice("payment.".length)} ${details.reference}`;
+    case "plan.created":
+      return `${actor} set up the schedule “${details.plan}”`;
+    case "plan.changed":
+    case "plan.paused":
+    case "plan.resumed":
+    case "plan.archived":
+      return `${actor} ${action.slice("plan.".length)} the schedule “${details.plan}”`;
+    case "payroll_calendar.changed":
+      return `${actor} changed the pay calendar`;
+    case "payroll.prepared":
+      return actor_id
+        ? `${actor} prepared the run ${details.run}`
+        : `The schedule prepared the run ${details.run}`;
+    case "payroll.imported":
+      return `${actor} imported amounts into ${details.run} from ${details.file}`;
+    case "payroll.submitted":
+      return `${actor} sent the run ${details.run} for approval`;
+    case "payroll.withdrawn":
+      return `${actor} took back the run ${details.run} to change it`;
+    case "payroll.created":
+      return `${actor} started the run ${details.run}`;
+    case "payroll.cancelled":
+      return `${actor} cancelled the run ${details.run}: ${details.reason}`;
+    case "payroll.held":
+      return `${actor} put the run ${details.run} on hold`;
+    case "payroll.resumed":
+      return `${actor} resumed the run ${details.run}`;
+    case "payroll.left_out":
+      return `${actor} left ${details.person} out of the run ${details.run}`;
+    case "payroll.completed":
+      return `Everyone in the run ${details.run} has been paid`;
+    case "payroll.partially_completed":
+      return `The run ${details.run} was paid in part`;
+    case "payroll.failed":
+      return `Nobody in the run ${details.run} was paid`;
     case "worker.updated":
       return `${actor} edited ${details.person}: ${details.fields
         ?.split(/,\s*/)

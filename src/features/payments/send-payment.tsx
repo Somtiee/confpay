@@ -4,12 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { LoaderCircle, Send, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
-import type { Hex } from "viem";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { payrollToken } from "@/blockchain/network";
-import { moneyProblem, type Problem, wasCancelled, wasNotSent } from "@/blockchain/payment-problem";
-import { useConfidentialWallet } from "@/blockchain/use-confidential-money";
-import { type PaymentStatus, PaymentStatusBadge } from "@/components/product/payment-status";
+import { PaymentStatusBadge } from "@/components/product/payment-status";
 import { TransactionTimeline } from "@/components/product/transaction-timeline";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
@@ -17,37 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { TransactionLink } from "@/features/money/transaction-link";
 import { WalletRequired } from "@/features/money/wallet-required";
-import { sameAddress } from "@/lib/address";
 import { formatDateTime } from "@/lib/format-date";
-import { submitAction } from "@/lib/submit-action";
 import { formatTokenAmount } from "@/lib/token-amount";
-import {
-  checkTransfer,
-  recordTransfer,
-  releaseTransfer,
-  settleTransfer,
-  startTransfer,
-} from "./actions";
-import { maySend, type Progress, type TransferState } from "./progress";
-
-/** What this tab is doing right now. Everything else on the page comes from the database. */
-type Live = "unlocking" | "starting" | "encrypting" | "signing" | "confirming" | "checking";
-
-const LIVE: Record<Live, { stage: number; status?: PaymentStatus; label: string }> = {
-  unlocking: { stage: 0, label: "Sign in your wallet to open the treasury balance" },
-  starting: { stage: 0, label: "Checking the approval and the recipient's wallet" },
-  encrypting: { stage: 1, status: "encrypting", label: "Encrypting the amount on this device" },
-  signing: { stage: 2, status: "sending", label: "Confirm the payment in your wallet" },
-  confirming: { stage: 4, status: "confirming", label: "Waiting for the network to record it" },
-  checking: {
-    stage: 4,
-    status: "confirming",
-    label: "Decrypting what arrived, to compare it with what is owed",
-  },
-};
-const PAUSE_MS = 2_000;
-const PATIENCE = 30;
-const pause = () => new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
+import { maySend, type Progress } from "./progress";
+import { LIVE, lookForTransfer, type Sendable, usePaymentSender } from "./use-payment-sender";
 
 /**
  * One person's part of an authorised payment, from the treasury's wallet to their own. The steps
@@ -60,13 +30,7 @@ export function SendPayment({
   sendable,
   maySign,
 }: {
-  item: {
-    id: string;
-    name: string;
-    address: string;
-    amount: bigint;
-    transfer: TransferState | null;
-  };
+  item: Sendable;
   /** From the database, for when nothing is going on in this tab. */
   progress: Progress;
   treasury: string;
@@ -75,108 +39,26 @@ export function SendPayment({
   /** Whether this person has been appointed to send payments. */
   maySign: boolean;
 }) {
-  const wallet = useConfidentialWallet();
+  const { live: busy, problem, send, check, lookUp, release } = usePaymentSender();
+  const live = busy?.step ?? null;
   const router = useRouter();
-  const [live, setLive] = useState<Live | null>(null);
-  const [problem, setProblem] = useState<Problem | null>(null);
   const { transfer } = item;
   const status = transfer?.status;
-
-  useEffect(() => {
-    if (!live) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [live]);
 
   // Closing the tab halfway is fine: whoever opens the page next picks the transaction up here.
   useQuery({
     queryKey: ["settle", transfer?.id],
-    queryFn: async () => {
-      const result = await settleTransfer(transfer!.id);
-      if (result.ok && result.data !== "waiting") router.refresh();
-      return result.ok ? result.data : "waiting";
-    },
+    queryFn: () => lookForTransfer(transfer!.id, router.refresh),
     enabled: maySign && status === "submitted" && live === null,
     refetchInterval: ({ state }) => (state.data === "waiting" ? 5_000 : false),
   });
-
-  const say = (title: string, description: string) => setProblem({ title, description });
-
-  /** Asks the server until it has found the transaction on chain. It decides, not this browser. */
-  const settle = async (id: string, hash?: string) => {
-    for (let attempt = 0; attempt < PATIENCE; attempt++) {
-      const result = await submitAction(settleTransfer(id, hash));
-      if (result && !result.ok) return say("We could not check the transaction", result.message);
-      if (result?.data === "confirmed" || result?.data === "reverted") return result.data;
-      await pause();
-    }
-    say("Still waiting", "The network has not recorded it yet. This page keeps looking.");
-  };
-
-  /** Compares what moved with what was owed: a transfer the balance cannot cover moves zero. */
-  const check = async (id: string, encryptedAmount: Hex) => {
-    setLive("checking");
-    const moved = await wallet.transferredAmount(encryptedAmount);
-    const checked = await submitAction(checkTransfer(id, moved === item.amount));
-    if (checked && !checked.ok) say("We could not save the check", checked.message);
-  };
-
-  const attempt = async (task: () => Promise<void>) => {
-    setProblem(null);
-    try {
-      if (!(await wallet.isUnlocked())) {
-        setLive("unlocking");
-        await wallet.unlock();
-      }
-      await task();
-    } catch (error) {
-      setProblem(moneyProblem(error));
-    }
-    router.refresh();
-    setLive(null);
-  };
-
-  const send = () =>
-    attempt(async () => {
-      setLive("starting");
-      const started = await submitAction(startTransfer(item.id));
-      if (!started) return;
-      if (!started.ok) return say("This payment cannot be sent", started.message);
-      const { id, from, to } = started.data;
-      const amount = BigInt(started.data.amount);
-      // The server says what to send, and the person agreed to what is on this page.
-      if (amount !== item.amount || !sameAddress(to, item.address)) {
-        await submitAction(releaseTransfer(id, true));
-        return say("This payment changed", "Reload the page and check it again.");
-      }
-
-      let asked = false;
-      let hash: Hex | undefined;
-      try {
-        const paid = await wallet.pay({ from, to, amount }, (at) => {
-          setLive(at.step);
-          if (at.step === "signing") asked = true;
-          if (at.step === "confirming") {
-            hash = at.hash;
-            void submitAction(recordTransfer(id, at.hash));
-          }
-        });
-        if ((await settle(id, paid.hash)) === "confirmed") await check(id, paid.encryptedAmount);
-      } catch (error) {
-        const nothingSent = !hash && (!asked || wasNotSent(error));
-        if (nothingSent || wasCancelled(error)) await submitAction(releaseTransfer(id, true));
-        else if (hash) await settle(id, hash);
-        throw error;
-      }
-    });
 
   const { stage, status: shown = progress.status } = live
     ? LIVE[live]
     : { ...progress, status: progress.status };
   const broken = !live && (status === "failed" || status === "short");
   return (
-    <Card>
+    <Card id={item.id} className="scroll-mt-24">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 sm:px-7">
         <div className="min-w-0">
           <h2 className="truncate font-sans font-semibold">{item.name}</h2>
@@ -245,7 +127,7 @@ export function SendPayment({
                     size="lg"
                     className="mt-4 w-full"
                     disabled={live !== null}
-                    onClick={send}
+                    onClick={() => send(item)}
                   >
                     <Send aria-hidden /> {transfer ? "Send again" : "Send payment"}
                   </Button>
@@ -253,31 +135,12 @@ export function SendPayment({
               ) : null}
               {status === "sending" && !live ? (
                 <Unresolved
-                  onFound={async (hash) => {
-                    setProblem(null);
-                    setLive("confirming");
-                    await settle(transfer!.id, hash);
-                    router.refresh();
-                    setLive(null);
-                  }}
-                  onNothing={async () => {
-                    setProblem(null);
-                    const result = await submitAction(releaseTransfer(transfer!.id, false));
-                    if (result && !result.ok) say("Not yet", result.message);
-                    router.refresh();
-                  }}
+                  onFound={(hash) => lookUp(item, hash)}
+                  onNothing={() => release(item)}
                 />
               ) : null}
               {status === "submitted" && !live ? (
-                <Button
-                  variant="outline"
-                  onClick={async () => {
-                    setProblem(null);
-                    const result = await submitAction(releaseTransfer(transfer!.id, false));
-                    if (result && !result.ok) say("Not yet", result.message);
-                    router.refresh();
-                  }}
-                >
+                <Button variant="outline" onClick={() => release(item)}>
                   It never arrived
                 </Button>
               ) : null}
@@ -287,12 +150,7 @@ export function SendPayment({
                   name="the treasury wallet"
                   reason="check the amount that arrived"
                 >
-                  <Button
-                    variant="accent"
-                    onClick={() =>
-                      attempt(() => check(transfer!.id, transfer!.encryptedAmount as Hex))
-                    }
-                  >
+                  <Button variant="accent" onClick={() => check(item)}>
                     <ShieldCheck aria-hidden /> Check the amount
                   </Button>
                 </WalletRequired>
@@ -306,11 +164,7 @@ export function SendPayment({
 }
 
 /** The last thing someone reads before their wallet opens. The full address, never a short one. */
-function Consent({
-  item: { name, address, amount },
-}: {
-  item: Parameters<typeof SendPayment>[0]["item"];
-}) {
+function Consent({ item: { name, address, amount } }: { item: Sendable }) {
   const { symbol, decimals } = payrollToken;
   return (
     <dl className="divide-y rounded-md border bg-subtle px-4">
@@ -332,11 +186,7 @@ const Line = ({ term, children }: { term: string; children: ReactNode }) => (
 );
 
 /** What the state means, in words, and what to do about it. */
-function Situation({
-  item: { transfer, name },
-}: {
-  item: Parameters<typeof SendPayment>[0]["item"];
-}) {
+function Situation({ item: { transfer, name } }: { item: Sendable }) {
   switch (transfer?.status) {
     case "confirmed":
       return transfer.checked ? (

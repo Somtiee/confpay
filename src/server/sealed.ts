@@ -60,3 +60,34 @@ export function openPay(workerId: string, unit: string, sealed: string): bigint 
   const data = Buffer.from(sealed.slice(VERSION.length), "base64url");
   return BigInt(openBytes("pay", payContext(workerId, unit), data).toString());
 }
+
+/** Regular pay, bonus and adjustment, in the token's smallest unit. An adjustment may be negative. */
+type SealedParts = { base: bigint; bonus: bigint; adjustment: bigint };
+const allocationContext = (workerId: string) => `${workerId}/allocation`;
+const fixed = (amount: bigint) =>
+  (amount < 0n ? "-" : "+") + String(amount < 0n ? -amount : amount).padStart(20, "0");
+
+/**
+ * What someone gets in one pay run. It is bound to the person, not to the run, so that the database
+ * can copy it from a plan to the run it prepares without being able to read it.
+ */
+export const sealAllocation = (workerId: string, { base, bonus, adjustment }: SealedParts) =>
+  VERSION +
+  sealBytes(
+    "pay",
+    allocationContext(workerId),
+    Buffer.from([base, bonus, adjustment].map(fixed).join("")),
+  ).toString("base64url");
+
+export function openAllocation(workerId: string, sealed: string): SealedParts {
+  if (!sealed.startsWith(VERSION)) throw new Error("Unknown format of a sealed amount");
+  const data = Buffer.from(sealed.slice(VERSION.length), "base64url");
+  const parts = openBytes("pay", allocationContext(workerId), data)
+    .toString()
+    .match(/[+-]\d{20}/g);
+  if (parts?.length !== 3) throw new Error("Unknown format of a sealed amount");
+  const [base, bonus, adjustment] = parts.map((part) =>
+    part.startsWith("-") ? -BigInt(part.slice(1)) : BigInt(part.slice(1)),
+  ) as [bigint, bigint, bigint];
+  return { base, bonus, adjustment };
+}

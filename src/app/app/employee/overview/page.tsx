@@ -11,6 +11,8 @@ import { CardHeader } from "@/components/ui/card";
 import { type AppModule, employeeModules } from "@/config/modules";
 import { ROLE_DETAILS } from "@/features/access/roles";
 import { getReceivedPayments } from "@/features/payments/queries";
+import { PaydayList, splitPaydays } from "@/features/payroll/paydays";
+import { getPaydays } from "@/features/payroll/queries";
 import { getPayoutWallet } from "@/features/wallets/queries";
 import { shortAddress } from "@/lib/address";
 import { formatDate } from "@/lib/format-date";
@@ -29,10 +31,13 @@ const places: { module: AppModule; empty: string }[] = [
 
 export default async function EmployeeOverviewPage() {
   const { session, membership } = await requireWorkspace("employee");
-  const [wallet, received] = await Promise.all([
+  const [wallet, received, paydays] = await Promise.all([
     getPayoutWallet(session.userId),
     getReceivedPayments(membership.organisationId),
+    getPaydays(membership.organisationId),
   ]);
+  const { ahead } = splitPaydays(paydays);
+  const next = ahead[0];
   const latest = received[0];
   const { preferredName, fullName } = session.profile;
   const employer = membership.organisationName;
@@ -59,7 +64,7 @@ export default async function EmployeeOverviewPage() {
               />
             </h2>
           ) : (
-            <h2>Nothing scheduled yet</h2>
+            <h2>{next ? formatDate(next.payDate) : "Nothing scheduled yet"}</h2>
           )
         }
         detail={
@@ -70,6 +75,8 @@ export default async function EmployeeOverviewPage() {
                 Open the amount
               </Link>
             </>
+          ) : next ? (
+            `${next.name}, from ${employer}. The amount stays sealed until you open it.`
           ) : (
             `When ${employer} pays you, it appears here. The amount stays sealed until you open it.`
           )
@@ -124,16 +131,33 @@ export default async function EmployeeOverviewPage() {
       </ul>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <AnimatedCard index={0}>
-          <CardHeader title="Your road to payday" />
-          <PayTimeline
-            steps={firstPaymentSteps(
-              employer,
-              wallet !== null,
-              received.some(({ confirmed }) => confirmed),
-            )}
-          />
-        </AnimatedCard>
+        {ahead.length > 0 ? (
+          <AnimatedCard index={0}>
+            <CardHeader
+              title="Your next paydays"
+              action={
+                <Link
+                  href={employeeModules.upcoming.href}
+                  className="-mr-3 flex h-10 items-center rounded-sm px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  See all
+                </Link>
+              }
+            />
+            <PaydayList paydays={ahead.slice(0, 5)} />
+          </AnimatedCard>
+        ) : (
+          <AnimatedCard index={0}>
+            <CardHeader title="Your road to payday" />
+            <PayTimeline
+              steps={firstPaymentSteps(
+                employer,
+                wallet !== null,
+                received.some(({ confirmed }) => confirmed),
+              )}
+            />
+          </AnimatedCard>
+        )}
         <div className="grid gap-4">
           <AnimatedCard index={1}>
             <CardHeader title="Your wallet" />

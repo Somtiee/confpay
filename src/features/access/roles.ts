@@ -64,3 +64,9 @@ export function readsPay(
     (role === "auditor" && settings.auditors_read_pay)
   );
 }
+
+/** Preparing payroll means seeing what people are paid, so it takes both. */
+export const preparesPayroll = (
+  role: MemberRole,
+  settings: { admins_read_pay: boolean; auditors_read_pay: boolean },
+) => runsWorkforce(role) && readsPay(role, settings);

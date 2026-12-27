@@ -62,7 +62,7 @@ Every kind of data, how it is protected and which role reads it:
 | Other sign-in wallets                          | Postgres, protected by RLS | The person, operators                          |
 | Amounts entered for payments                   | Postgres, protected by RLS | The employer side, operators                   |
 | Employment records                             | Postgres, protected by RLS | The person, the employer side, operators       |
-| Agreed pay, payslips, statements               | Encrypted by our server    | Owner, payroll manager, server operator        |
+| Agreed pay, unsent pay runs, payslips          | Encrypted by our server    | Owner, payroll manager, server operator        |
 | Other documents                                | Encrypted by our server    | The person, the employer side, server operator |
 
 Two consequences for anything that pays:
@@ -92,7 +92,7 @@ Signing in creates a person and nothing else. Access comes only from rows in `me
 | --------------- | --------- | ---------------------------------------------- | --------------------------------------- |
 | Owner           | Employer  | Every role                                     | Payment policy, treasury, who reads pay |
 | Administrator   | Employer  | Payroll manager, auditor, employee, contractor | Treasury, approvals, activity log       |
-| Payroll manager | Employer  | Employee, contractor                           | Runs the workforce, prepares payments   |
+| Payroll manager | Employer  | Employee, contractor                           | Runs the workforce, prepares payroll    |
 | Auditor         | Employer  | Nothing                                        | Reads settings and the activity log     |
 | Employee        | Employee  | Nothing                                        | Reads only their own data               |
 | Contractor      | Employee  | Nothing                                        | Reads only their own data               |
@@ -165,6 +165,14 @@ states, files and the interface for payroll are in [docs/PAYMENTS.md](./docs/PAY
 `payment_requests` hold what was approved, `payment_items` who gets what, and `payment_transfers` each
 attempt to send it. A request's hash covers its items, and is checked again before anyone signs.
 
+## Payroll
+
+`payroll_plans` say who is paid, how much and when. `pg_cron` inside the database turns each due cycle into
+a `payroll_runs` row for people to review, whether or not anyone has the site open. Submitting a run makes
+one payment request, linked through `payroll_batches`, and everything after that is the payment service
+above. Preparing, approving, authorising and holding the treasury wallet are four separate rights. States,
+rules and the interface for the execution service are in [docs/PAYROLL.md](./docs/PAYROLL.md).
+
 ## AI Payout Copilot
 
 `src/server/ai/payout-copilot.ts` fixes the contract before a provider is chosen. The model returns
@@ -195,5 +203,6 @@ Anything unexpected throws and reaches `src/app/error.tsx`, which shows a refere
 | No wallet kit                           | wagmi finds installed wallets by itself; the list and its states are ours to design          |
 | `es-toolkit`, `semver` overridden       | WalletConnect pins versions with known advisories                                            |
 | Server-side encryption for agreed pay   | The payroll team needs it without a wallet; a database leak must not reveal it               |
+| `pg_cron` for schedules                 | Included in Supabase; needs no browser, web server or paid job service                       |
 | Documents pass through our server       | The host limits a request to about 4.5 MB, hence 4 MB a file; no storage link can leak       |
 | Fonts from npm, bundled                 | No request to a font host at build or run time                                               |

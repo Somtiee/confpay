@@ -76,7 +76,8 @@ fingers use them. The bar and the drawer respect the safe area.
 | NetworkStatus, NetworkIndicator                 | `blockchain/network-status.tsx`                     |
 | Animated modal and drawer                       | `Dialog` and `Sheet` in `components/ui/`            |
 | EmptyState, SkeletonLoader                      | `components/ui/`                                    |
-| PayrollStudio, SchedulePlanner                  | `features/payroll/`                                 |
+| PayrollStudio, SchedulePlanner, MonthCalendar   | `features/payroll/`                                 |
+| RunProgress, RunPayments, ImportPanel           | `features/payroll/`                                 |
 | WorkforceDirectory                              | `features/workforce/directory.tsx`                  |
 | CopilotWorkspace                                | `features/copilot/copilot-workspace.tsx`            |
 

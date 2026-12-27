@@ -25,8 +25,10 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { SearchField } from "@/components/ui/search-field";
 import { Tabs } from "@/components/ui/tabs";
-import type { DraftReview } from "@/features/payroll/draft";
+import { type Line, reviewRun } from "@/features/payroll/allocation";
 import { PayrollStudio } from "@/features/payroll/payroll-studio";
+import type { Rule } from "@/features/payroll/recurrence";
+import { SchedulePlanner } from "@/features/payroll/schedule-planner";
 import { WorkforceDirectory } from "@/features/workforce/directory";
 import { formatTokenAmount } from "@/lib/token-amount";
 import {
@@ -190,31 +192,83 @@ export function WorkforceScene() {
 const plain = (amount: bigint) =>
   formatTokenAmount(amount, SAMPLE_TOKEN.decimals).replaceAll(",", "");
 
+const sampleLines: readonly Line[] = samplePeople.map(({ id, name, detail, kind, amount }) => ({
+  workerId: id,
+  name,
+  detail,
+  classification: kind,
+  payState: "ready",
+  base: plain(amount),
+  bonus: "",
+  adjustment: "",
+  note: "",
+  excluded: null,
+}));
+const lastTime = new Map(
+  samplePeople.flatMap(({ id, previous }) => (previous === null ? [] : [[id, previous]])),
+);
+
 export function StudioScene() {
+  const [round, setRound] = useState(0);
+  return <Studio key={round} onRestart={() => setRound(round + 1)} />;
+}
+
+function Studio({ onRestart }: { onRestart: () => void }) {
+  const [lines, setLines] = useState<readonly Line[]>(sampleLines);
+  const review = reviewRun(lines, { decimals: SAMPLE_TOKEN.decimals, previous: lastTime });
   return (
     <PayrollStudio
-      payees={samplePeople}
-      initialAmounts={Object.fromEntries(samplePeople.map(({ id, amount }) => [id, plain(amount)]))}
+      people={sampleLines}
+      lines={lines}
+      onChange={setLines}
+      review={review}
       {...SAMPLE_TOKEN}
       readiness={[
         { label: "Treasury", ok: true, detail: "Registered and signed" },
         { label: "Approvals", ok: true, detail: "1 needed: yours" },
       ]}
-      finish={(review, restart) => <SimulatedRun review={review} onRestart={restart} />}
+      finish={
+        review.ready ? (
+          <SimulatedRun
+            lines={lines.filter(({ excluded }) => excluded === null)}
+            onRestart={onRestart}
+          />
+        ) : null
+      }
     />
+  );
+}
+
+const sampleRule: Rule = {
+  frequency: "monthly",
+  startsOn: "2026-12-01",
+  every: 10,
+  everyUnit: "day",
+  firstDay: 15,
+  secondDay: 31,
+  monthRule: "last_working_day",
+  monthDay: 28,
+  monthWeek: 5,
+  monthWeekday: 5,
+  rolls: "before",
+  cutoffDays: 3,
+};
+const sampleCalendar = {
+  workingDays: [1, 2, 3, 4, 5],
+  holidays: new Set(["2026-12-25", "2027-01-01"]),
+};
+
+export function ScheduleScene() {
+  const [rule, setRule] = useState(sampleRule);
+  return (
+    <SchedulePlanner today="2026-12-14" calendar={sampleCalendar} rule={rule} onChange={setRule} />
   );
 }
 
 const RUN_STATES = ["encrypting", "confirming", "paid"] as const;
 
 /** Plays the states a real run goes through. Payments start one after another down the list. */
-function SimulatedRun({
-  review: { lines },
-  onRestart,
-}: {
-  review: DraftReview;
-  onRestart: () => void;
-}) {
+function SimulatedRun({ lines, onRestart }: { lines: readonly Line[]; onRestart: () => void }) {
   const [tick, setTick] = useState(0);
   const last = lines.length + RUN_STATES.length - 1;
   const finished = tick >= last;
@@ -263,11 +317,11 @@ function SimulatedRun({
         )}
       </div>
       <ul className="mt-4 divide-y rounded-md border text-sm">
-        {lines.map(({ payee }, index) => {
+        {lines.map(({ workerId, name }, index) => {
           const state = RUN_STATES[Math.min(tick - 1 - index, RUN_STATES.length - 1)];
           return (
-            <li key={payee.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-              <span className="truncate">{payee.name}</span>
+            <li key={workerId} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+              <span className="truncate">{name}</span>
               {state ? (
                 <PaymentStatusBadge status={state} />
               ) : (

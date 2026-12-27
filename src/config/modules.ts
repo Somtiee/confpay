@@ -52,14 +52,14 @@ export const employerModules = {
     label: "Payroll",
     summary: "Prepare a pay run, have it approved and follow each payment to the end.",
     icon: WalletCards,
-    status: "planned",
+    status: "ready",
   },
   schedules: {
     href: "/app/employer/schedules",
     label: "Recurring schedules",
     summary: "Pay runs that prepare themselves on a cycle and wait for your approval.",
     icon: CalendarClock,
-    status: "planned",
+    status: "ready",
   },
   copilot: {
     href: "/app/employer/copilot",
@@ -88,7 +88,7 @@ export const employerModules = {
     label: "Reports",
     summary: "Payroll cost over time, by team and by worker type.",
     icon: ChartColumn,
-    status: "planned",
+    status: "ready",
   },
   notifications: {
     href: "/app/employer/notifications",
@@ -136,7 +136,7 @@ export const employeeModules = {
     shortLabel: "Upcoming",
     summary: "When you will next be paid, and for what.",
     icon: CalendarDays,
-    status: "planned",
+    status: "ready",
   },
   payslips: {
     href: "/app/employee/payslips",

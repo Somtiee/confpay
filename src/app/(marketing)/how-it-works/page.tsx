@@ -18,8 +18,8 @@ export default function HowItWorksPage() {
   return (
     <>
       <PageIntro title="A pay run, from funding to payslip">
-        You can pay one person at a time today, with test money. Whole pay runs are still being
-        built. Here is each step.
+        It works today, with test money. The copilot is a preview, and payslips are files you share.
+        Here is each step.
       </PageIntro>
 
       <div className="container-page pb-section">
@@ -51,8 +51,8 @@ export default function HowItWorksPage() {
       </section>
 
       <ClosingCall title="Start with an organisation">
-        All you need is a browser wallet. Invite your team, set the approval rules, and be ready
-        when pay runs open.
+        All you need is a browser wallet. Invite your team, set the approval rules, and prepare your
+        first run.
       </ClosingCall>
     </>
   );

@@ -73,8 +73,9 @@ const result = await preparePayment({
 ```
 
 It takes any number of people, looks their wallets up itself and moves nothing. Approval, authorisation
-and one transfer per person follow as above; `/app/employer/payments/[id]` already shows them all. The
-copilot may produce such a list for a person to submit. It must not call anything after it.
+and one transfer per person follow as above. Pay runs use it through `src/server/payroll/execution.ts`:
+[PAYROLL.md](./PAYROLL.md). The copilot may produce a list for a person to submit. It must not call
+anything after it.
 
 Sending without someone at the wallet, for schedules, is deliberately impossible today. It would need
 a limited delegation the organisation signs for: ERC-7984 operators have an expiry but no limit on
@@ -93,10 +94,10 @@ the amount, so that alone is not enough.
 
 ## Limits
 
-- One transaction per person. The token has no batch transfer.
+- One transaction per person. The token has no batch transfer, so a pay run is not atomic.
 - A smart-contract treasury is checked by balance alone, since it has no transaction count of its own.
   This has not been run with a real one.
-- Not tried on a phone. Automated live runs used a scripted browser wallet that signs and sends for real;
+- Not tried on a real phone. Automated live runs used a scripted browser wallet that signs and sends for real;
   the project owner has also paid someone with a real wallet extension.
 - If the public RPC is down, nothing can start or be confirmed. Records stay as they are.
 

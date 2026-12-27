@@ -1,18 +1,17 @@
-import { ArrowLeft, Check, X } from "lucide-react";
-import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
+import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { z } from "zod";
-import { chain, payrollToken } from "@/blockchain/network";
+import { payrollToken } from "@/blockchain/network";
 import { ConfidentialProvider } from "@/blockchain/providers";
 import { PageHeading } from "@/components/page-heading";
 import { Alert } from "@/components/ui/alert";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { employerModules } from "@/config/modules";
 import { managesOrganisation } from "@/features/access/roles";
 import { PrivacyFacts } from "@/features/money/privacy-facts";
-import { AuthorisePayment, DecisionButtons } from "@/features/payments/payment-decision";
+import { ApprovalCard } from "@/features/payments/approval-card";
 import { maySend, progressOf } from "@/features/payments/progress";
 import { getPayment, getPaymentControls } from "@/features/payments/queries";
 import { mayPrepare } from "@/features/payments/roles";
@@ -29,30 +28,21 @@ export default async function PaymentPage({
   const { session, membership } = await requireWorkspace("employer");
   const id = z.uuid().safeParse((await params).paymentId);
   if (!id.success) notFound();
-  const [payment, { executors, policy }] = await Promise.all([
+  const [payment, controls] = await Promise.all([
     getPayment(membership.organisationId, id.data),
     getPaymentControls(membership.organisationId),
   ]);
   if (!payment) notFound();
 
-  const { status, items, approvals, required } = payment;
-  const expired = new Date(payment.expiresAt) <= new Date();
-  const mine = payment.requestedBy === session.userId;
+  const { status, items } = payment;
   const manages = managesOrganisation(membership.role);
-  const maySign = executors.has(session.userId);
-  const ownPayment = mine && policy.requesterMayApprove === "no";
-  const mayDecide =
-    status === "pending" &&
-    !expired &&
-    manages &&
-    !payment.decidedBy.includes(session.userId) &&
-    !ownPayment;
   const mayCancel =
     status !== "rejected" &&
     status !== "cancelled" &&
+    // A pay run is taken back or cancelled as a whole, on its own page.
+    payment.runId === null &&
     items.every(({ transfer }) => maySend(transfer)) &&
-    (manages || (mine && mayPrepare(membership.role)));
-  const unsent = items.some(({ transfer }) => maySend(transfer));
+    (manages || (payment.requestedBy === session.userId && mayPrepare(membership.role)));
   const total = items.reduce((sum, { amount }) => sum + amount, 0n);
   const { symbol, decimals } = payrollToken;
 
@@ -68,6 +58,18 @@ export default async function PaymentPage({
         Prepared {formatDateTime(payment.createdAt)}. Paid from the treasury,{" "}
         <span className="font-mono text-xs break-all">{payment.treasury}</span>
       </PageHeading>
+      {payment.runId ? (
+        <Alert className="mb-4">
+          This is part of a pay run.{" "}
+          <Link
+            href={`/app/employer/payroll/${payment.runId}` as Route}
+            className="font-medium underline"
+          >
+            Open the run
+          </Link>{" "}
+          to pay everyone in it, one after another.
+        </Alert>
+      ) : null}
 
       <div className="grid items-start gap-4 xl:grid-cols-[1.7fr_1fr]">
         <ConfidentialProvider>
@@ -78,8 +80,8 @@ export default async function PaymentPage({
                 item={item}
                 progress={progressOf(payment, item.transfer)}
                 treasury={payment.treasury}
-                sendable={status === "authorised" && !expired}
-                maySign={maySign}
+                sendable={status === "authorised" && new Date(payment.expiresAt) > new Date()}
+                maySign={controls.executors.has(session.userId)}
               />
             ))}
           </div>
@@ -100,98 +102,14 @@ export default async function PaymentPage({
             <PrivacyFacts className="border-t px-5 py-4 sm:px-6" />
           </Card>
 
-          <Card>
-            <CardHeader title="Who has agreed" />
-            <ul className="space-y-3 px-5 pt-2 pb-5 text-sm">
-              <Gate
-                passed={approvals >= required && status !== "rejected"}
-                refused={status === "rejected"}
-              >
-                {status === "rejected"
-                  ? "Rejected"
-                  : `${approvals} of ${required} ${required === 1 ? "approval" : "approvals"}`}
-              </Gate>
-              <Gate passed={status === "authorised"}>
-                {status === "authorised"
-                  ? "Authorised by an appointed wallet"
-                  : "A signature from someone an owner appointed"}
-              </Gate>
-            </ul>
-            <div className="space-y-4 border-t p-5 empty:hidden">
-              {status === "cancelled" ? <Alert>This payment was cancelled.</Alert> : null}
-              {expired && unsent && status !== "cancelled" && status !== "rejected" ? (
-                <Alert>
-                  This request expired {formatDateTime(payment.expiresAt)}. Prepare it again to send
-                  anything more.
-                </Alert>
-              ) : null}
-              {status === "pending" && !expired && !mayDecide ? (
-                <p className="text-sm text-muted-foreground">
-                  {payment.decidedBy.includes(session.userId)
-                    ? "You have approved this. It is waiting for someone else."
-                    : ownPayment && manages
-                      ? "Your policy asks someone else to approve a payment you prepared."
-                      : "Waiting for an owner or administrator to approve it."}
-                </p>
-              ) : null}
-              {status === "approved" && !expired ? (
-                maySign ? (
-                  <AuthorisePayment id={payment.id} wallet={session.wallet} />
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    Waiting for someone appointed in{" "}
-                    <Link href="/app/employer/settings/payments" className="underline">
-                      payment settings
-                    </Link>{" "}
-                    to authorise it.
-                  </p>
-                )
-              ) : null}
-              {status === "authorised" && !expired && unsent ? (
-                <p className="text-sm text-muted-foreground">
-                  Can be sent until {formatDateTime(payment.expiresAt)}. The treasury wallet asks
-                  you once more before anything leaves it, on {chain.name}.
-                </p>
-              ) : null}
-              {mayDecide || mayCancel ? (
-                <DecisionButtons id={payment.id} mayDecide={mayDecide} mayCancel={mayCancel} />
-              ) : null}
-            </div>
-          </Card>
+          <ApprovalCard
+            payment={payment}
+            viewer={{ ...session, role: membership.role }}
+            controls={controls}
+            mayCancel={mayCancel}
+          />
         </div>
       </div>
     </>
-  );
-}
-
-function Gate({
-  passed,
-  refused = false,
-  children,
-}: {
-  passed: boolean;
-  refused?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <li className="flex items-center gap-3">
-      <span
-        aria-hidden
-        className={
-          passed
-            ? "flex size-6 shrink-0 items-center justify-center rounded-full bg-success-soft text-success"
-            : refused
-              ? "flex size-6 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger"
-              : "size-6 shrink-0 rounded-full border border-dashed border-input"
-        }
-      >
-        {passed ? (
-          <Check className="size-3.5" strokeWidth={2.5} />
-        ) : refused ? (
-          <X className="size-3.5" strokeWidth={2.5} />
-        ) : null}
-      </span>
-      <span className={passed ? "font-medium" : "text-muted-foreground"}>{children}</span>
-    </li>
   );
 }

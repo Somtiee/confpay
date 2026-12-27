@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { tell } from "./describe";
 
-const migration = readFileSync("supabase/migrations/20261229000000_workforce.sql", "utf8");
+const read = (name: string) => readFileSync(`supabase/migrations/${name}.sql`, "utf8");
+const migration = read("20261229000000_workforce");
 
 it("has words for everything the database tells someone", () => {
   const kinds = new Set(
@@ -18,6 +19,15 @@ it("has words for everything the database tells someone", () => {
   expect(told.length).toBeGreaterThan(10);
   for (const kind of told) {
     expect(tell(kind, {}, "employer").title, kind).not.toBe("Something changed in your account");
+  }
+});
+
+it("has words for everything that happens to a pay run", () => {
+  const told = ["prepared", "due", "completed", "partially_completed", "failed"];
+  for (const kind of told) {
+    const { title, href } = tell(`payroll.${kind}`, { run: "June", id: "7" }, "employer");
+    expect(title, kind).toContain("June");
+    expect(href).toBe("/app/employer/payroll/7");
   }
 });
 

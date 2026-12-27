@@ -1,5 +1,4 @@
 import type { TransactionRecord } from "@/components/product/transaction-centre";
-import type { Payee } from "@/features/payroll/draft";
 
 /**
  * One invented company, used by every demonstration. Nothing here is a real person, wallet or
@@ -10,7 +9,11 @@ export const SAMPLE_COMPANY = { name: "Sample Studio", address: "0xc4d8…5b70" 
 
 const units = (whole: number) => BigInt(whole) * 1_000_000n;
 
-export type SamplePerson = Payee & {
+export type SamplePerson = {
+  id: string;
+  name: string;
+  detail: string;
+  kind: "employee" | "contractor";
   address: string;
   /** This month, in base units. */
   amount: bigint;
@@ -22,7 +25,7 @@ const person = (
   id: string,
   name: string,
   detail: string,
-  kind: Payee["kind"],
+  kind: SamplePerson["kind"],
   address: string,
   amount: number,
   previous: number | null,
@@ -32,7 +35,6 @@ const person = (
   detail,
   kind,
   address,
-  blocker: null,
   amount: units(amount),
   previous: previous === null ? null : units(previous),
 });

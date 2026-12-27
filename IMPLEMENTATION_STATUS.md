@@ -1,45 +1,50 @@
 # Implementation status
 
-Updated 26 December 2026, after Prompt 05 (workforce and organisation data).
+Updated 27 December 2026, after Prompt 06 (payroll engine).
 
 ## Built
 
-| Area                                                      | State                                                                 |
-| --------------------------------------------------------- | --------------------------------------------------------------------- |
-| Design system, light and dark                             | Redesigned in 03B. See docs/DESIGN.md                                 |
-| Theme choice: light, dark or match device                 | Done; remembered, no flash on load                                    |
-| Logo switching                                            | Done, with the official black and white files                         |
-| Home, product, how it works, security pages               | Redesigned in 03B; demonstrations use the real components             |
-| Wallet sign-in, sign-out, sign out everywhere             | Done                                                                  |
-| Several wallets per account, account switching            | Done                                                                  |
-| Contract wallets (ERC-1271)                               | Done; run with a contract on a local chain                            |
-| WalletConnect                                             | Built; hidden until a project ID is set, not run against the relay    |
-| Employer onboarding, 7 steps, progress saved              | Done                                                                  |
-| Employee onboarding by invitation                         | Done                                                                  |
-| Six roles, several organisations per person               | Done; enforced in Postgres                                            |
-| Team, workforce, organisation settings, activity log      | Done                                                                  |
-| Employer and employee workspaces                          | Done: separate layouts and routes under `/app`                        |
-| Employment records, search, filters, sorting, paging      | Done; searched in the database                                        |
-| Inviting one person or a CSV file, preview and error file | Done; bound to a wallet, everyone or no one, up to 500                |
-| Invitations: waiting, expired, accepted, cancelled, again | Done                                                                  |
-| Person page: edit, suspend, end, remove, history          | Done                                                                  |
-| Agreed pay                                                | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`            |
-| Documents with versions, both ways, payslips included     | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`            |
-| Pay wallet history and optional approval                  | Done; payments and payroll follow it                                  |
-| Who else reads pay, alerts, session length, devices       | Done                                                                  |
-| Notifications                                             | Done in the app, with read and unread and a choice of topics          |
-| Payroll Studio                                            | Drafts and checks a run with real people; cannot save or send         |
-| Recurring schedule planner                                | Works out dates; cannot save                                          |
-| Copilot workspace                                         | Interface done; three scripted examples, no AI model                  |
-| Treasury by signature, approval policy, appointed wallets | Done                                                                  |
-| Confidential balance, shield, unshield, test money        | Done; run on the live testnet                                         |
-| Paying one person: prepare, approve, authorise, send      | Done; run on the live testnet, with recovery from a lost wallet reply |
-| Employee's payments and receipts, opened by their wallet  | Done; run on the live testnet                                         |
-| Transactions and payment status                           | Done; from records the server checked on chain                        |
-| Optional, confirmed email address                         | Done; needs an SMTP server to reach people outside the Supabase team  |
-| Cancelling a payment, also after it was authorised        | Done; refused once anything is being sent                             |
-| Contract toolchain                                        | Done; local and live-fork tests pass                                  |
-| CI                                                        | Written; runs on GitHub                                               |
+| Area                                                          | State                                                                 |
+| ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Design system, light and dark                                 | Redesigned in 03B. See docs/DESIGN.md                                 |
+| Theme choice: light, dark or match device                     | Done; remembered, no flash on load                                    |
+| Logo switching                                                | Done, with the official black and white files                         |
+| Home, product, how it works, security pages                   | Redesigned in 03B; demonstrations use the real components             |
+| Wallet sign-in, sign-out, sign out everywhere                 | Done                                                                  |
+| Several wallets per account, account switching                | Done                                                                  |
+| Contract wallets (ERC-1271)                                   | Done; run with a contract on a local chain                            |
+| WalletConnect                                                 | Built; hidden until a project ID is set, not run against the relay    |
+| Employer onboarding, 7 steps, progress saved                  | Done                                                                  |
+| Employee onboarding by invitation                             | Done                                                                  |
+| Six roles, several organisations per person                   | Done; enforced in Postgres                                            |
+| Team, workforce, organisation settings, activity log          | Done                                                                  |
+| Employer and employee workspaces                              | Done: separate layouts and routes under `/app`                        |
+| Employment records, search, filters, sorting, paging          | Done; searched in the database                                        |
+| Inviting one person or a CSV file, preview and error file     | Done; bound to a wallet, everyone or no one, up to 500                |
+| Invitations: waiting, expired, accepted, cancelled, again     | Done                                                                  |
+| Person page: edit, suspend, end, remove, history              | Done                                                                  |
+| Agreed pay                                                    | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`            |
+| Documents with versions, both ways, payslips included         | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`            |
+| Pay wallet history and optional approval                      | Done; payments and payroll follow it                                  |
+| Who else reads pay, alerts, session length, devices           | Done                                                                  |
+| Notifications                                                 | Done in the app, with read and unread and a choice of topics          |
+| Schedules: weekly, two-weekly, twice monthly, monthly, custom | Done; the database prepares due runs by itself, with nobody signed in |
+| Pay calendar: time zone, working days, days off               | Done                                                                  |
+| Payroll Studio: people, amounts, bonuses, review              | Done; drafts are encrypted, saved, compared with last time            |
+| Payroll CSV import                                            | Done; matched, checked and corrected before use, reference kept       |
+| Approval, signature and payment of a run                      | Done; run on the live testnet. One transaction per person             |
+| Partly paid runs, holds, corrections, cancelling              | Done; nobody is paid twice                                            |
+| Payroll reports, dashboards, employee paydays                 | Done; from real records only                                          |
+| Copilot workspace                                             | Interface done; three scripted examples, no AI model                  |
+| Treasury by signature, approval policy, appointed wallets     | Done                                                                  |
+| Confidential balance, shield, unshield, test money            | Done; run on the live testnet                                         |
+| Paying one person: prepare, approve, authorise, send          | Done; run on the live testnet, with recovery from a lost wallet reply |
+| Employee's payments and receipts, opened by their wallet      | Done; run on the live testnet                                         |
+| Transactions and payment status                               | Done; from records the server checked on chain                        |
+| Optional, confirmed email address                             | Done; needs an SMTP server to reach people outside the Supabase team  |
+| Cancelling a payment, also after it was authorised            | Done; refused once anything is being sent                             |
+| Contract toolchain                                            | Done; local and live-fork tests pass                                  |
+| CI                                                            | Written; runs on GitHub                                               |
 
 ### How it was checked
 
@@ -49,7 +54,15 @@ Updated 26 December 2026, after Prompt 05 (workforce and organisation data).
   there: the colleague got nothing through pages or the database's API, the auditor could press nothing.
   The hosted site then made a payment too, with its own database.
 - Contract tests: 9 on a local chain and 1 on a fork, **both with simulated encryption**.
-- `pnpm check` runs 287 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- **Payroll** (Prompt 06): 45 database tests and 38 others cover every kind of schedule, month ends, leap
+  years, time zones and clock changes, pauses, missed and concurrent runs, imports, approval, partly paid
+  runs and isolation. In a browser on a local copy of the stack, the database prepared a run by itself; it was
+  filled from a file with three bad rows of five, approved, signed and paid to three people on BNB testnet.
+  A second run was stopped after one of two payments and finished later. Owner, payroll manager,
+  administrator and auditor were each held to their part, and two employees got nothing of the runs
+  through pages or the database's API. 16 pages were checked with axe-core at four sizes; an unnamed table
+  column and 3 pixels of overflow at 320 were fixed.
+- `pnpm check` runs 361 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.
@@ -80,28 +93,33 @@ Updated 26 December 2026, after Prompt 05 (workforce and organisation data).
 
 ## Not built
 
-- Whole pay runs: saving a draft or sending it, saved schedules, reports and payslips made from a payment. Employers can
-  share payslips as files. The service
-  underneath takes a list of people already ([docs/PAYMENTS.md](./docs/PAYMENTS.md)). Each page is guarded, shows its real, empty state first, and then a labelled example.
+- Payslips made from a payment. Employers can share payslips as files.
+- Payment without a person. Schedules prepare; people approve and sign ([docs/PAYROLL.md](./docs/PAYROLL.md)).
+- Taxes, hours and holiday calendars of countries.
 - Emailing invitations or notifications, and any Gmail connection. The inviter copies the link. The
   choices for email are stored and marked as not working yet.
 - Changing the encryption key, and automatic retention limits.
 - Deleting an account, leaving an organisation, recovering a lost only wallet.
 - Contracts: `contracts/src` is empty on purpose. The treasury uses Zama's token directly.
-- Paying without someone at the treasury wallet. It would need a limited delegation the organisation
-  signs for.
 - AI copilot provider. The copilot answers three scripted examples with invented people, labelled as such.
   Anything else gets a reply from the application saying that no model is connected.
 
 ## Blockers
 
-| Blocker                            | Blocks               | Who resolves it       |
-| ---------------------------------- | -------------------- | --------------------- |
-| No test BNB in the treasury wallet | Shielding and paying | Owner: use a faucet   |
-| AI provider not chosen             | Copilot              | Owner, before copilot |
+| Blocker                      | Blocks               | Who resolves it                |
+| ---------------------------- | -------------------- | ------------------------------ |
+| Newest database file not run | Everything signed in | Owner: run it once in Supabase |
+| AI provider not chosen       | Copilot              | Owner, before copilot          |
 
 ## Known gaps
 
+- Pay runs have not been made on the hosted site yet. The scheduler ran on a local Postgres with the same
+  `pg_cron` extension that Supabase includes.
+- A free Supabase project pauses after a week without use, and the scheduler with it. Missed runs are
+  prepared once it is back.
+- One wallet confirmation and about 30 seconds per person.
+- `payment_items` holds what each person is paid in plain text once a run is sent for approval, readable by
+  the employer side and whoever operates the database.
 - What confidentiality does not cover is in [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md#8-what-remains).
 - No payment has been made on a phone or from a smart-contract treasury. The project owner has made one on
   the hosted site with a real browser wallet.

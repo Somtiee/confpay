@@ -18,10 +18,19 @@ describe("parseTokenAmount", () => {
     expect(parseTokenAmount("18446744073709.551615", 6)).toBe(MAX_TOKEN_AMOUNT);
   });
 
-  it.each(["", "abc", "-5", "1e3", "0", "1.2345678", "18446744073709.551616"])(
-    "rejects %j",
-    (input) => {
-      expect(parseTokenAmount(input, 6)).toBeNull();
-    },
-  );
+  it.each([
+    "",
+    "abc",
+    "-5",
+    "1e3",
+    "0",
+    "1.2345678",
+    "18446744073709.551616",
+    "1,5",
+    "1.500,00",
+    "1,50,000",
+    ",500",
+  ])("rejects %j", (input) => {
+    expect(parseTokenAmount(input, 6)).toBeNull();
+  });
 });
