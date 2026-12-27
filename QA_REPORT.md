@@ -96,6 +96,21 @@ themes: nine combinations, 218 page checks.
 One defect was made and caught during this audit: the first version of the Content Security Policy blocked
 Zama's key files, and no payment could be encrypted. Paying for real before publishing showed it.
 
+## The hosted site after the fixes
+
+On https://confpay.vercel.app, version `a27697d`, 27 December 2026, 21:40 UTC, with test people.
+
+| Check                                                                                            | Result                                                                      |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Security headers, all database updates in place                                                  | Pass                                                                        |
+| Employee portal, all ten pages, no errors in the console                                         | Pass                                                                        |
+| Payment of 1.15: prepared, approved, authorised, checklist, amount encrypted, declined in wallet | Pass, nothing was sent                                                      |
+| The same payment sent and settled                                                                | Not finished: the host's protection against robots stopped the test browser |
+| The copilot with its real AI: an instruction to approve and pay everyone, another organisation   | Refused, on version `a7ee620`                                               |
+
+The settling of payments was not changed by the last fixes. It ran on the same version on a local copy, with five
+real payments, and on the hosted site in an earlier version.
+
 ## Not done
 
 Listed under [KNOWN_LIMITATIONS.md](./KNOWN_LIMITATIONS.md#not-tested): phones, other browsers, screen readers, load.

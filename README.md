@@ -67,15 +67,10 @@ full picture, and [PRIVACY_VERIFICATION.md](./PRIVACY_VERIFICATION.md) takes a r
 
 ## The flow
 
-```mermaid
-flowchart LR
-    A["🏦 <b>Fund</b><br/>Shield test USDC<br/><i>public</i>"] --> B["🗓️ <b>Prepare</b><br/>Schedule, by hand<br/>or with the copilot"]
-    B --> C["👀 <b>Review</b><br/>People, amounts,<br/>warnings"]
-    C --> D["✅ <b>Approve</b><br/>By the right<br/>people"]
-    D --> E["✍️ <b>Authorise</b><br/>Signature of an<br/>appointed wallet"]
-    E --> F["🔒 <b>Pay</b><br/>Encrypted, then<br/>treasury signs"]
-    F --> G["👛 <b>Receive</b><br/>Opened by their<br/>own wallet"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.webp">
+  <img src="docs/images/flow-light.webp" alt="The flow in seven steps: fund, prepare, review, approve, authorise, pay, receive" width="100%">
+</picture>
 
 Preparing is never paying. An approval is not a signature, and the wallet that signs people in cannot pay
 unless it is also the treasury.
@@ -238,32 +233,10 @@ provider; what you type is. [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md) explains 
 
 ## How a payment works
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor P as Payer's browser and wallet
-    participant C as CONFPAY server
-    participant Z as Zama
-    participant T as Confidential token<br/>on BNB testnet
-    actor R as Person paid
-
-    P->>C: May I pay this item?
-    Note over C: Approved? Authorised? Right wallets?<br/>No other attempt? Then it reserves it
-    C-->>P: Yes, attempt 1
-    P->>P: Encrypt the amount
-    P->>Z: Check the encrypted amount and its proof
-    Z-->>P: Signed
-    P->>T: confidentialTransfer(to, encrypted amount)
-    T->>T: Compare, subtract and add on encrypted values
-    P->>C: Transaction hash
-    C->>T: Final? From this token? Between these two wallets?
-    P->>Z: Open what really moved
-    Z-->>P: Amount, for this wallet only
-    P->>C: It is what was owed
-    Note over C: Only now: Paid
-    R->>Z: Open my amount
-    Z-->>R: Amount, for this wallet only
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/payment-sequence-dark.webp">
+  <img src="docs/images/payment-sequence-light.webp" alt="One payment in 14 steps between the payer's browser and wallet, the CONFPAY server, Zama, the confidential token on BNB testnet and the person paid" width="100%">
+</picture>
 
 The last comparison matters. A confidential transfer that the balance cannot cover **succeeds and moves zero**, so a
 green tick on a block explorer proves nothing. CONFPAY opens the amount before it says "Paid".
@@ -320,25 +293,10 @@ them learns about the others.
 
 ## How it is built
 
-```mermaid
-flowchart TB
-    subgraph Browser
-        UI["Next.js 16 · React 19"] --- SDK["Zama SDK<br/>encrypts and opens amounts"]
-        SDK --- W["The person's wallet<br/>holds every key"]
-    end
-    subgraph Server["CONFPAY server"]
-        API["Server actions<br/>check session and role"] --- CO["Copilot<br/>fixed tools only"]
-    end
-    DB[("Supabase Postgres<br/>row level security, scheduler")]
-    CHAIN["BNB Smart Chain testnet<br/>cUSDCMock, ERC-7984"]
-    ZAMA["Zama Protocol<br/>relayer and key holders"]
-    AI["AI provider<br/>optional"]
-    UI --> API --> DB
-    W --> CHAIN
-    SDK --> ZAMA
-    API -->|checks receipts| CHAIN
-    CO -.->|no names or amounts<br/>from records| AI
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.webp">
+  <img src="docs/images/architecture-light.webp" alt="The browser encrypts with the Zama SDK and signs with the person's wallet. The server checks sessions, roles and receipts, and keeps records in Postgres. The copilot gets no names or amounts from the records" width="100%">
+</picture>
 
 | Part       | Choice                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------- |
