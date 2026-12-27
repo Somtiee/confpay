@@ -106,15 +106,14 @@ Updated 27 December 2026, after Prompt 06 (payroll engine).
 
 ## Blockers
 
-| Blocker                      | Blocks               | Who resolves it                |
-| ---------------------------- | -------------------- | ------------------------------ |
-| Newest database file not run | Everything signed in | Owner: run it once in Supabase |
-| AI provider not chosen       | Copilot              | Owner, before copilot          |
+| Blocker                | Blocks  | Who resolves it       |
+| ---------------------- | ------- | --------------------- |
+| AI provider not chosen | Copilot | Owner, before copilot |
 
 ## Known gaps
 
-- Pay runs have not been made on the hosted site yet. The scheduler ran on a local Postgres with the same
-  `pg_cron` extension that Supabase includes.
+- On the hosted site one scheduled run for one person has been prepared and paid. Imports, partly paid runs
+  and corrections were tried on a local copy only.
 - A free Supabase project pauses after a week without use, and the scheduler with it. Missed runs are
   prepared once it is back.
 - One wallet confirmation and about 30 seconds per person.

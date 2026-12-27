@@ -75,7 +75,7 @@ payment, was kept off its page, and got nothing from the database's API.
 
 ## Pay runs
 
-On 27 December 2026, on a local copy of the stack with real encryption and a scripted wallet. The first run
+On 27 December 2026, on a local copy of the stack (all but the last row) with real encryption and a scripted wallet. The first run
 was prepared by the database's own scheduler with no browser open, then reviewed, partly filled from a CSV
 file, approved and signed. The second was started by hand on a computer and finished on a phone-sized screen.
 
@@ -86,10 +86,15 @@ file, approved and signed. The second was started by hand on a computer and fini
 | **Weekly run**, 2.75, 3 of 3                     | 150889651 | `0xb48e14121fcd2e7b5dc2c2e5246a1d70ae55cf6ca96d54891f4b7ce1528e07d9` |
 | **Bonus run**, 0.50, then stopped on purpose     | 150889876 | `0x8af826693f978182146a172c1eadde4d888d9d4cea6b3f6425df16d84b681163` |
 | **Bonus run**, 0.25, declined once and then paid | 150890221 | `0xcd85c295b5ca08887c9684e99ea05eff3ef0f5d718625dbf390ad6b4fd0f39c0` |
+| **Hosted site**, scheduled run, 1.35, 1 of 1     | 150894167 | `0x337d8aa3eb596cceec372fd9df34e3ad612b7706e830065b3c949e92791cc87e` |
 
 The browser was closed while the third payment was being checked. Reopening the run finished the check
 without another transaction. Two of the people paid found only their own paydays, and nothing of the
 runs through the database's API.
+
+The last row was made on confpay.vercel.app in a test organisation. Its schedule was saved, the browser
+closed, and the hosted scheduler prepared the run within a minute. The employee opened the amount with
+their own wallet; the site never sent it.
 
 ## Not shown by this
 
