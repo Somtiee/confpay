@@ -116,6 +116,11 @@ export function Console({
   };
 
   // A link asks once. Reloading the page, or coming back to it, should not ask again.
+  // On a slow connection someone may type before the page is ready. What they wrote still counts.
+  useEffect(() => {
+    if (box.current?.value) setText(box.current.value);
+  }, []);
+
   const started = useRef(false);
   useEffect(() => {
     if (!start || started.current) return;

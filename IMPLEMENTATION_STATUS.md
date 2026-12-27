@@ -64,7 +64,7 @@ Updated 27 December 2026, after Prompt 07 (AI Payout Copilot).
   administrator and auditor were each held to their part, and two employees got nothing of the runs
   through pages or the database's API. 16 pages were checked with axe-core at four sizes; an unnamed table
   column and 3 pixels of overflow at 320 were fixed.
-- **The copilot** (Prompt 07):  tests, described in [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md#how-it-is-tested).
+- **The copilot** (Prompt 07): 155 tests, described in [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md#how-it-is-tested).
   In a browser on a local copy of the stack, without AI, all eight checks ran on real records. With a
   scripted stand-in for each provider's API: an owner turned AI on, a typed request became a proposal, nothing
   was saved before the click, and one draft after it. The requests that reached the stand-in were searched for
