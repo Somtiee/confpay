@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { WORKSPACE_HOME } from "@/features/access/access";
 import { type ActionResult, failed } from "@/lib/action-result";
-import { ORGANISATION_COOKIE, requireSession } from "@/server/auth/session";
+import {
+  ORGANISATION_COOKIE,
+  ORGANISATION_COOKIE_OPTIONS,
+  requireSession,
+} from "@/server/auth/session";
 import { requireSupabase } from "@/server/supabase/client";
 
 const PROBLEMS: Record<string, string> = {
@@ -30,10 +34,6 @@ export async function acceptInvitation(id: string): Promise<ActionResult> {
   }
 
   const { organisation_id, workspace } = data[0]!;
-  (await cookies()).set(ORGANISATION_COOKIE, organisation_id, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-  });
+  (await cookies()).set(ORGANISATION_COOKIE, organisation_id, ORGANISATION_COOKIE_OPTIONS);
   redirect(WORKSPACE_HOME[workspace]);
 }

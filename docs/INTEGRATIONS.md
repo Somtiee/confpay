@@ -34,8 +34,9 @@ What to know before building on it:
 - The BNB testnet preset verifies encryption keys against **Ethereum Sepolia**, so browsers also need
   to reach a Sepolia RPC (`ethereum-sepolia-rpc.publicnode.com` by default).
 - Encryption took about 10 s for the first value and 6 s after that, so the interface shows each step.
-- A Content Security Policy must allow `'wasm-unsafe-eval'`, `worker-src 'self' blob:`, both RPCs, the
-  relayer, `raw.githubusercontent.com` and the key storage that `/v2/keyurl` names.
+- The Content Security Policy (`src/config/content-security.ts`) allows `'wasm-unsafe-eval'`, workers from
+  `blob:`, both RPCs, the relayer and the S3 region where Zama keeps its keys. If `/v2/keyurl` ever names
+  a bucket elsewhere, encrypting stops until the policy names it too.
 - `@openzeppelin/confidential-contracts` 0.5.3 declares `@fhevm/solidity` 0.11.1. We override it with
   0.14.9, covered by `ToolchainCompatibility.t.sol`. Review this when OpenZeppelin releases 0.6.
 

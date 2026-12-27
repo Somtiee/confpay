@@ -1,8 +1,8 @@
 name: CI
 
 on:
+  # The published branch is not called main, so every branch is checked as it is pushed.
   push:
-    branches: [main]
   pull_request:
 
 permissions:

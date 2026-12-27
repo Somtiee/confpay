@@ -7,6 +7,7 @@ vi.mock("@/env/client", () => ({
 }));
 vi.mock("@/server/auth/session", () => ({
   ORGANISATION_COOKIE: "organisation",
+  ORGANISATION_COOKIE_OPTIONS: {},
   getSession: vi.fn(),
 }));
 

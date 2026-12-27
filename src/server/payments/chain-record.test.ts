@@ -39,6 +39,7 @@ const chain = vi.hoisted(() => ({
   known: true,
   readable: true,
   blocks: {} as Record<string, object[]>,
+  receipts: {} as Record<string, object[]> | null,
   readBlocks: 0,
 }));
 vi.mock("@/server/chain", () => ({
@@ -65,6 +66,10 @@ vi.mock("@/server/chain", () => ({
     getBlock: async ({ blockNumber }: { blockNumber: bigint }) => {
       chain.readBlocks++;
       return { transactions: chain.blocks[String(blockNumber)] ?? [] };
+    },
+    request: async ({ method, params }: { method: string; params: [Hex] }) => {
+      if (method !== "eth_getBlockReceipts") throw new Error("unexpected");
+      return chain.receipts && (chain.receipts[Number(params[0])] ?? []);
     },
   },
 }));
@@ -106,6 +111,7 @@ beforeEach(() => {
     known: true,
     readable: true,
     blocks: {},
+    receipts: {},
     readBlocks: 0,
   });
 });
@@ -232,5 +238,19 @@ describe("reading blocks for a payment nobody could report", () => {
     const { complete, searchedTo } = await searchBlocks({ from, to }, 100);
     expect({ complete, searchedTo }).toEqual({ complete: true, searchedTo: 100 });
     expect(chain.readBlocks).toBe(0);
+  });
+
+  it("finds what a smart account paid by the token's own record, whoever handed it in", async () => {
+    const paid = (recipient: Address, transactionHash: string, more: object = {}) =>
+      receiptTo(recipient, { transactionHash, from: other, to: other, ...more });
+    chain.receipts = {
+      92: [paid(other, "0x2"), paid(to, "0x3", { logs: [] })],
+      94: [paid(to, hash)],
+    };
+    const { payments, complete } = await searchBlocks({ from, to }, 90, { smart: true });
+    expect(payments).toEqual([{ hash, nonce: null }]);
+    expect(complete).toBe(true);
+    chain.receipts = null;
+    await expect(searchBlocks({ from, to }, 90, { smart: true })).rejects.toThrow("no receipts");
   });
 });

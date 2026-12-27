@@ -3,6 +3,8 @@ import {
   type Address,
   type Hex,
   isAddressEqual,
+  type Log,
+  numberToHex,
   TransactionNotFoundError,
   TransactionReceiptNotFoundError,
 } from "viem";
@@ -172,10 +174,13 @@ export async function readPayment(
 /** Blocks read at a time, and at most in one go: about a quarter of an hour of them. */
 const STRIDE = 400;
 const REACH = 2_000;
+/** The same for when someone is waiting to pay: two and a half hours of blocks, in a few seconds. */
+export const FAR = 20_000;
 
 export type Search = {
-  /** Transactions of the treasury that pay this recipient, the oldest first. */
-  payments: { hash: Hex; nonce: number }[];
+  /** Transactions of the treasury that pay this recipient, the oldest first. A smart account's have
+   * no nonce of its own. */
+  payments: { hash: Hex; nonce: number | null }[];
   /** Its transactions that do something else, by nonce. */
   others: Map<number, Hex>;
   /** Everything up to here has been read, and can no longer change. */
@@ -184,28 +189,65 @@ export type Search = {
   complete: boolean;
 };
 
+/** What one block holds of the treasury: what it paid this recipient, and what else it sent. */
+type Found = { payments: Search["payments"]; others: [number, Hex][] };
+
+async function sentIn(block: number, { from, to }: Parties): Promise<Found> {
+  const { transactions } = await bulkReader.getBlock({
+    blockNumber: BigInt(block),
+    includeTransactions: true,
+  });
+  const found: Found = { payments: [], others: [] };
+  for (const transaction of transactions) {
+    const { hash, nonce } = transaction;
+    if (isOurs(transaction, { from, to })) found.payments.push({ hash, nonce });
+    else if (isAddressEqual(transaction.from, from)) found.others.push([nonce, hash]);
+  }
+  return found;
+}
+
+/** Anyone can hand in a smart account's transaction, so only the token's own record names it. */
+async function paidIn(block: number, parties: Parties): Promise<Found> {
+  const receipts = (await bulkReader.request({
+    method: "eth_getBlockReceipts",
+    params: [numberToHex(block)],
+  } as never)) as { transactionHash: Hex; logs: Log[] }[] | null;
+  // Taking a missing answer for an empty block could pay someone twice.
+  if (!receipts) throw new Error("The RPC has no receipts of a block");
+  return {
+    payments: receipts
+      .filter(({ logs }) => findTransfer(logs, parties))
+      .map(({ transactionHash }) => ({ hash: transactionHash, nonce: null })),
+    others: [],
+  };
+}
+
 /**
  * Reads blocks one after another for what the treasury sent, for when nobody could report a hash.
- * The public RPC answers no questions about events, but it does hand out blocks.
+ * The public RPC answers no questions about events, but it does hand out blocks and receipts.
  */
-export async function searchBlocks({ from, to }: Parties, afterBlock: number): Promise<Search> {
+export async function searchBlocks(
+  parties: Parties,
+  afterBlock: number,
+  { smart = false, reach = REACH } = {},
+): Promise<Search> {
   const [{ number: final }, head] = await Promise.all([
     chainReader.getBlock({ blockTag: "finalized" }),
     chainReader.getBlockNumber(),
   ]);
-  const last = Math.min(Number(head), afterBlock + REACH);
+  const last = Math.min(Number(head), afterBlock + reach);
+  const look = smart ? paidIn : sentIn;
   const payments: Search["payments"] = [];
   const others: Search["others"] = new Map();
   for (let start = afterBlock + 1; start <= last; start += STRIDE) {
     const blocks = await Promise.all(
       Array.from({ length: Math.min(STRIDE, last - start + 1) }, (_, index) =>
-        bulkReader.getBlock({ blockNumber: BigInt(start + index), includeTransactions: true }),
+        look(start + index, parties),
       ),
     );
-    for (const transaction of blocks.flatMap(({ transactions }) => transactions)) {
-      const { hash, nonce } = transaction;
-      if (isOurs(transaction, { from, to })) payments.push({ hash, nonce });
-      else if (isAddressEqual(transaction.from, from)) others.set(nonce, hash);
+    for (const found of blocks) {
+      payments.push(...found.payments);
+      for (const [nonce, hash] of found.others) others.set(nonce, hash);
     }
   }
   return {

@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseConfig } from "@/env/client";
 import { serverEnv } from "@/env/server";
 import type { Database } from "./database.types";
+import { patientFetch } from "./patience";
 
 /** Whether people can sign in here. It takes the secret key: only the server vouches for wallets. */
 export const signInConfigured = Boolean(supabaseConfig && serverEnv.SUPABASE_SECRET_KEY);
@@ -19,5 +20,6 @@ export function supabaseAdmin() {
   }
   return createClient<Database>(supabaseConfig.url, serverEnv.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: patientFetch },
   });
 }

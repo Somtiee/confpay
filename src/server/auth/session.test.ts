@@ -6,9 +6,12 @@ import {
   authoriseEmployer,
   getSession,
   ORGANISATION_COOKIE,
+  ORGANISATION_COOKIE_OPTIONS,
   requireSession,
   requireWorkspace,
 } from "./session";
+
+vi.mock("@/env/client", () => ({ clientEnv: { NEXT_PUBLIC_SITE_URL: "https://confpay.example" } }));
 
 const cookieValue = vi.hoisted(() => ({ current: undefined as string | undefined }));
 
@@ -145,4 +148,8 @@ it("authorises actions by the caller's role in that very organisation", async ()
   expect(await authoriseEmployer("acme", managesOrganisation)).not.toBeNull();
   expect(await authoriseEmployer("rival", managesOrganisation)).toBeNull();
   expect(await authoriseEmployer("elsewhere", () => true)).toBeNull();
+});
+
+it("keeps the remembered organisation away from scripts and off plain connections", () => {
+  expect(ORGANISATION_COOKIE_OPTIONS).toMatchObject({ httpOnly: true, secure: true });
 });

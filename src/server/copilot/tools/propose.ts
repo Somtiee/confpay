@@ -145,6 +145,7 @@ async function nextCycle(request: Input, context: ToolContext): Promise<ToolResu
   const cycle = await cycleAhead(records, plan);
   if (!cycle) throw new ToolProblem("That schedule is paused, so it has no next cycle.");
   if (cycle.unreadable) throw new ToolProblem("The amounts of that schedule could not be opened.");
+  if (cycle.lines.length === 0) throw new ToolProblem("Nobody is in that schedule yet.");
 
   const waiting = (await records.runs()).find((run) => run.planId === plan.id && isEditable(run));
   if (waiting && !request.after_prepared) {

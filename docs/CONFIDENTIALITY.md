@@ -20,6 +20,12 @@ The addresses of payer and recipient, the time, the token, the fee, that it was 
 transfer, and the amount of every shield and unshield. Test BNB and test USDC balances are public too.
 The interface says so next to each payment and each balance.
 
+**What the servers in between see.** Paying and opening amounts makes the browser contact BNB Chain's public
+RPC, Zama's relayer, the Amazon S3 bucket with Zama's public keys, and a public Sepolia RPC that confirms
+those keys. They learn the visitor's internet address, and the first two which wallets and handles are
+asked about and when: who opens which payment, but not what it says. `next.config.ts` allows the page no
+other destination (Content Security Policy).
+
 ## 3. Who can decrypt what
 
 The token itself grants these rights inside the transfer. CONFPAY adds none and cannot.

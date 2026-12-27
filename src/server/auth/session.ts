@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { clientEnv } from "@/env/client";
 import { type Membership, membershipFor, mustFinishSetup } from "@/features/access/access";
 import type { MemberRole, Workspace } from "@/features/access/roles";
 import { shortAddress } from "@/lib/address";
@@ -9,6 +10,13 @@ import { createSupabaseClient } from "@/server/supabase/client";
 
 /** Remembers which organisation someone last worked in. A preference: it grants nothing. */
 export const ORGANISATION_COOKIE = "confpay-organisation";
+export const ORGANISATION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: clientEnv.NEXT_PUBLIC_SITE_URL.startsWith("https://"),
+  path: "/",
+  maxAge: 60 * 60 * 24 * 365,
+} as const;
 
 export type Session = {
   userId: string;

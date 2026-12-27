@@ -119,6 +119,12 @@ export default function PrivacyPolicyPage() {
               copilot&apos;s AI on, what someone types to it goes to an AI provider, without names,
               wallets, email addresses or amounts from your records.
             </p>
+            <p className="mt-2 max-w-prose text-muted-foreground">
+              When you use your wallet here, your browser itself contacts public servers of BNB
+              Chain, of Zama, of Amazon, where Zama keeps its public keys, and of an Ethereum test
+              network. They can see your internet address and which wallets and encrypted values are
+              asked about. They do not see the amounts of payments and balances.
+            </p>
           </section>
           <section className="py-6">
             <h2 className="text-heading">Your choices</h2>

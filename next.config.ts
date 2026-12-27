@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
+import { contentSecurityPolicy } from "./src/config/content-security";
 
 const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: contentSecurityPolicy({
+      rpcUrl: process.env.NEXT_PUBLIC_BNB_TESTNET_RPC_URL,
+      walletConnect: Boolean(process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID),
+      development: process.env.NODE_ENV === "development",
+    }),
+  },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

@@ -18,9 +18,10 @@ export default async function WelcomeEmailPage({ searchParams }: PageProps<"/wel
   return (
     <>
       <ProgressBar label="Step 3 of 3" value={3} max={3} className="mb-8" />
-      <StepHeading title="Want notices by email too?">
-        Optional. Paydays and payslips are always in your portal. Emails never show an amount, and
-        you keep signing in with your wallet.
+      <StepHeading title={email ? "Your email is set up" : "Want notices by email too?"}>
+        {email
+          ? "Emails never show an amount, and you keep signing in with your wallet."
+          : "Optional. Paydays and payslips are always in your portal. Emails never show an amount, and you keep signing in with your wallet."}
       </StepHeading>
       <Card className="p-5">
         <OwnEmail

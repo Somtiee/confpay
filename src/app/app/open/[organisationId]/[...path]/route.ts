@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { clientEnv } from "@/env/client";
-import { ORGANISATION_COOKIE, getSession } from "@/server/auth/session";
+import {
+  getSession,
+  ORGANISATION_COOKIE,
+  ORGANISATION_COOKIE_OPTIONS,
+} from "@/server/auth/session";
 
 /**
  * Where links in emails lead. Someone can belong to several organisations, so this first moves to
@@ -23,11 +27,6 @@ export async function GET(
   );
   if (!member || !path.every((part) => /^[a-z0-9-]+$/.test(part))) return to("/app");
   const response = to(`/app/${path.join("/")}`);
-  response.cookies.set(ORGANISATION_COOKIE, organisationId, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  response.cookies.set(ORGANISATION_COOKIE, organisationId, ORGANISATION_COOKIE_OPTIONS);
   return response;
 }

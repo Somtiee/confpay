@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { supabaseConfig } from "@/env/client";
+import { patientFetch } from "@/server/supabase/patience";
 import { sessionCookieOptions } from "@/server/supabase/session-cookies";
 
 const SIGNED_IN_PAGES = /^\/(app|onboarding|welcome|start)(\/|$)/;
@@ -16,6 +17,7 @@ export async function proxy(request: NextRequest) {
 
   const hadSession = request.cookies.getAll().some(({ name }) => /^sb-.*-auth-token/.test(name));
   const supabase = createServerClient(supabaseConfig.url, supabaseConfig.publishableKey, {
+    global: { fetch: patientFetch },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet, headers) => {

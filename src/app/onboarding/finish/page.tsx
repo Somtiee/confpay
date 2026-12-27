@@ -46,7 +46,9 @@ export default async function FinishStep({ searchParams }: PageProps<"/onboardin
         ))}
       </dl>
       <Card className="mt-6 p-5">
-        <h2 className="font-semibold">Your own notices by email (optional)</h2>
+        <h2 className="font-semibold">
+          {session.email ? "Your own notices" : "Your own notices by email (optional)"}
+        </h2>
         <p className="mt-1 mb-4 text-sm text-muted-foreground">
           Such as a pay run that waits for your approval. You always see them in CONFPAY, and you
           keep signing in with your wallet.

@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseConfig } from "@/env/client";
 import type { Database } from "./database.types";
+import { patientFetch } from "./patience";
 import { sessionCookieOptions } from "./session-cookies";
 
 /**
@@ -15,6 +16,7 @@ export async function createSupabaseClient() {
   if (!supabaseConfig) return null;
 
   return createServerClient<Database>(supabaseConfig.url, supabaseConfig.publishableKey, {
+    global: { fetch: patientFetch },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (cookiesToSet) => {

@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   earlier: [] as object[],
   search: {} as object,
   searches: 0,
+  searchedAsSmart: false,
   refuse: {} as Record<string, string>,
   calls: [] as [string, Record<string, unknown>][],
 }));
@@ -41,6 +42,7 @@ vi.mock("./chain-record", () => {
   class TreasuryBusyError extends Error {}
   return {
     TreasuryBusyError,
+    FAR: 20_000,
     chainBefore: async () => {
       if (state.busy) throw new TreasuryBusyError();
       return { nonce: 5, recipientBalance: "0xa", block: 100 };
@@ -50,8 +52,9 @@ vi.mock("./chain-record", () => {
     balancePointer: async () => state.pointer,
     isSmartAccount: async () => state.smart,
     transactionCounts: async () => state.counts,
-    searchBlocks: async () => {
+    searchBlocks: async (_: object, __: number, how?: { smart: boolean }) => {
       state.searches++;
+      state.searchedAsSmart = how?.smart ?? false;
       return state.search;
     },
   };
@@ -177,6 +180,19 @@ describe("starting", () => {
       target_transfer: "transfer-0",
       transaction_hash: late,
     });
+  });
+
+  it("does not pay again from a smart account whose earlier attempt went through", async () => {
+    // Its count of transactions stays the same, because someone else handed it in.
+    Object.assign(state, { smart: true, earlier: [givenUp], pointer: "0xnew", record: arrived });
+    state.search = { ...nothingFound, payments: [{ hash: late, nonce: null }] };
+    expect((await startTransfer("item-1")).ok).toBe(false);
+    expect(state.searchedAsSmart).toBe(true);
+    expect(names()).toEqual(["record_transfer", "settle_transfer"]);
+    state.search = { ...nothingFound, complete: false };
+    expect((await startTransfer("item-1")).ok).toBe(false);
+    state.search = nothingFound;
+    expect((await startTransfer("item-1")).ok).toBe(true);
   });
 
   it("waits while blocks are still being read, and goes ahead once they held nothing", async () => {

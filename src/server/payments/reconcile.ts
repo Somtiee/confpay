@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/server/supabase/admin";
 import type { Seen, TransferFacts } from "@/server/supabase/database.types";
 import {
   balancePointer,
+  FAR,
   isSmartAccount,
   type Parties,
   readPayment,
@@ -105,20 +106,31 @@ export type LostSearch = {
 };
 
 /** Looks for a payment nobody could report, in every block since it was started. */
-export async function findLost(facts: TransferFacts, actor: string | null): Promise<LostSearch> {
+export async function findLost(
+  facts: TransferFacts,
+  actor: string | null,
+  reach?: number,
+): Promise<LostSearch> {
   const parties = partiesOf(facts);
-  // From before blocks were written down, or an account that others can send for.
-  if (facts.searched_block === null || (await isSmartAccount(parties.from))) {
+  // From before blocks were written down.
+  if (facts.searched_block === null) {
     await supabaseAdmin().rpc("note_look", { target_transfer: facts.id });
     return { settlement: null, absent: false };
   }
-  const { mined, withPending } = await transactionCounts(parties.from);
-  // Nothing at all has left the treasury. Blocks need no reading for that.
-  if (withPending === facts.treasury_nonce) {
+  const [smart, { mined, withPending }] = await Promise.all([
+    isSmartAccount(parties.from),
+    transactionCounts(parties.from),
+  ]);
+  // Nothing at all has left the treasury. Blocks need no reading for that, unless others can send
+  // for it.
+  if (!smart && withPending === facts.treasury_nonce) {
     await supabaseAdmin().rpc("note_look", { target_transfer: facts.id });
     return { settlement: null, absent: true };
   }
-  const search = await searchBlocks(parties, facts.searched_block);
+  const search = await searchBlocks(parties, facts.searched_block, {
+    smart,
+    ...(reach && { reach }),
+  });
   const settlement = await claimFirst(facts, search.payments, actor);
   if (settlement) return { settlement, absent: false };
   await noteSearch(facts, search);
@@ -182,8 +194,7 @@ export async function cameThroughLate(
   const pointer = await balancePointer(facts.recipient as Address);
   // Nobody has paid them anything since.
   if (pointer === facts.recipient_balance) return "no";
-  if (await isSmartAccount(facts.payer as Address)) return "no";
-  const { settlement, absent } = await findLost(facts, actor);
+  const { settlement, absent } = await findLost(facts, actor, FAR);
   return settlement ? "yes" : absent ? "no" : "unsure";
 }
 

@@ -83,7 +83,7 @@ export default async function PrivacyPage() {
       )}
       <SettingsSection
         title="Who else reads agreed pay"
-        description="Owners and payroll managers always can. It covers agreed pay, payslips and statements. Every time agreed pay is opened, the activity log says by whom."
+        description="Owners and payroll managers always can. It covers agreed pay, payslips and statements. The amounts in a payment sent for approval are not covered: administrators and auditors always see those, to approve and check them. Every time agreed pay is opened, the activity log says by whom."
       >
         {switches(PAY, owner)}
       </SettingsSection>

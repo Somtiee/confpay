@@ -8,7 +8,12 @@ import { WORKSPACE_HOME } from "@/features/access/access";
 import { TERMS_VERSION } from "@/config/terms";
 import { managesOrganisation, type Workspace } from "@/features/access/roles";
 import { type ActionResult, done, failed } from "@/lib/action-result";
-import { authoriseEmployer, ORGANISATION_COOKIE, requireSession } from "@/server/auth/session";
+import {
+  authoriseEmployer,
+  ORGANISATION_COOKIE,
+  ORGANISATION_COOKIE_OPTIONS,
+  requireSession,
+} from "@/server/auth/session";
 import { requireSupabase } from "@/server/supabase/client";
 import {
   type NewOrganisationInput,
@@ -33,12 +38,7 @@ function notSaved(what: string, error: { code?: string }) {
 }
 
 async function rememberOrganisation(organisationId: string) {
-  (await cookies()).set(ORGANISATION_COOKIE, organisationId, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  (await cookies()).set(ORGANISATION_COOKIE, organisationId, ORGANISATION_COOKIE_OPTIONS);
 }
 
 /**

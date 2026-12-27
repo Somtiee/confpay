@@ -239,6 +239,16 @@ describe("preparing the next cycle", () => {
     });
   });
 
+  it("does not propose a payroll for nobody", async () => {
+    const { outcome, cards } = await use(
+      "create_payroll_draft",
+      { from: "schedule" },
+      { plans: [plan(51, "Empty", [])] },
+    );
+    expect(outcome).not.toBe("proposed");
+    expect(cards).toEqual([]);
+  });
+
   it("asks which schedule when there are several, and lists them for whoever chooses", async () => {
     const plans = [monthly, plan(51, "Weekly crew", [3])];
     const { outcome, data, cards } = await use(
