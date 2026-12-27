@@ -101,4 +101,5 @@ export const PROMPTS = [
   "Compare the upcoming payroll with the previous cycle.",
   "Which recipients have no pay wallet yet?",
   "Explain why the last payroll was only partly paid.",
+  "Draft an announcement about the next payday.",
 ] as const;

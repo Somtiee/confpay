@@ -6,6 +6,7 @@ import { fieldError, ServerForm } from "@/components/server-form";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { Field } from "@/components/ui/field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
 import { ROLE_DETAILS } from "@/features/access/roles";
 import { InvitationLink } from "@/features/people/invite-form";
 import { type Added, addPeople } from "./actions";
@@ -18,12 +19,16 @@ export function PersonForm({
   organisationName,
   departments,
   mayReadPay,
+  emails,
 }: {
   organisationId: string;
   organisationName: string;
   departments: readonly string[];
   mayReadPay: boolean;
+  /** Whether this person can have the invitation emailed as well. */
+  emails: boolean;
 }) {
+  const [byEmail, setByEmail] = useState(emails);
   const [added, setAdded] = useState<Added | null>(null);
   if (added) {
     return (
@@ -38,7 +43,7 @@ export function PersonForm({
     <ServerForm
       schema={personSchema}
       defaultValues={nobody}
-      action={(person) => addPeople(organisationId, [person])}
+      action={(person) => addPeople(organisationId, [person], byEmail)}
       onSuccess={([person]) => setAdded(person!)}
       submitLabel="Create invitation"
       pendingLabel="Creating…"
@@ -68,6 +73,14 @@ export function PersonForm({
             {...form.register("classification")}
           />
           <DetailFields form={form} departments={departments} />
+          {emails ? (
+            <Switch
+              label="Email them the invitation"
+              hint="If you entered an address above. Only their wallet can accept it."
+              checked={byEmail}
+              onCheckedChange={setByEmail}
+            />
+          ) : null}
           {mayReadPay ? (
             <div className="grid gap-5 rounded-md bg-subtle p-4 sm:grid-cols-2">
               <Field

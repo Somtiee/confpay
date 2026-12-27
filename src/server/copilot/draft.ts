@@ -35,8 +35,22 @@ export const draftSchema = z.discriminatedUnion("type", [
     kind: z.enum(["one_time", "contractor", "bonus", "off_cycle"]),
     ...runSchema.shape,
   }),
+  /** Something to tell the people who are paid here. */
+  z.object({
+    type: z.literal("announcement"),
+    title: z.string(),
+    body: z.string(),
+    audience: z.enum(["everyone", "employee", "contractor"]),
+    byEmail: z.boolean(),
+  }),
+  /** Words for every invitation that is emailed. */
+  z.object({ type: z.literal("note"), body: z.string() }),
 ]);
 export type Draft = z.infer<typeof draftSchema>;
+export type RunDraft = Extract<Draft, { type: "cycle" | "run" }>;
+export type MessageDraft = Exclude<Draft, RunDraft>;
+export const isMessage = (draft: Draft): draft is MessageDraft =>
+  draft.type === "announcement" || draft.type === "note";
 
 /** Why prepare_cycle() in the database leaves someone out. */
 const LEFT_OUT: Partial<Record<PayState, string>> = {

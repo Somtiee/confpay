@@ -4,6 +4,9 @@ import { PagedList } from "@/components/ui/paged-list";
 import { type MemberRole, ROLE_DETAILS } from "@/features/access/roles";
 import { formatDate } from "@/lib/format-date";
 import { shortAddress } from "@/lib/address";
+import { EmailInvitationButton } from "@/features/mail/email-invitation";
+import { progressText } from "@/features/mail/progress";
+import type { Progress } from "@/features/mail/queries";
 import { revokeInvitation } from "./actions";
 import { CopyLink } from "./copy-link";
 import { invitationLink } from "./invitation-link";
@@ -12,10 +15,16 @@ import type { Invitation } from "./queries";
 export function InvitationList({
   invitations,
   revocable,
+  emails = false,
+  progress = {},
 }: {
   invitations: readonly Invitation[];
   /** The roles whose invitations this person may take back. */
   revocable: readonly MemberRole[];
+  /** Whether the viewer can have these emailed. */
+  emails?: boolean;
+  /** How emails about them went. */
+  progress?: Readonly<Record<string, Progress>>;
 }) {
   // Rendered per request, so "now" is the time of the visit.
   const now = new Date();
@@ -31,6 +40,7 @@ export function InvitationList({
                 {expired
                   ? "Expired. Invite this wallet again."
                   : `Expires ${formatDate(expiresAt)}`}
+                {progress[id] ? `. ${progressText(progress[id])}` : ""}
               </p>
             </div>
             <Badge>{ROLE_DETAILS[role].label}</Badge>
@@ -42,6 +52,9 @@ export function InvitationList({
                 aria-label={`Copy link for ${shortAddress(wallet)}`}
               />
             )}
+            {!expired && emails && revocable.includes(role) ? (
+              <EmailInvitationButton invitationId={id} who={shortAddress(wallet)} address={null} />
+            ) : null}
             {revocable.includes(role) ? (
               <ActionButton
                 action={revokeInvitation.bind(null, id)}

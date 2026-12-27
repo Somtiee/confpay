@@ -104,9 +104,11 @@ wallet and not sent is stopped, not redirected.
 
 Payday coming up (three days ahead), payday approved, payment on its way, arrived or failed, payslip ready,
 welcome, pay wallet changed or approved, documents, announcements. They never contain an amount. Topics can be
-switched off, except security. They live in the app. None of them is mailed.
+switched off, except security. They live in the app. Someone who confirmed an
+address can have them by email as well, if their organisation connected Gmail, and choose which.
 
-Owners, administrators and payroll managers post announcements from their notifications page, up to ten a day.
+Owners, administrators and payroll managers post announcements from their notifications page, up to ten a day,
+to everyone, employees or contractors.
 
 ## Who can reach what
 
@@ -121,11 +123,12 @@ Tests: `tests/database/employee-portal.test.ts` for the rules, `features/money/b
 `features/payments/payment-centre.test.tsx` for the screens, `server/pdf/pdf.test.ts` for the files. What was
 run on the test network is in [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md#the-employee-portal).
 
-## Room for email later
+## Email
 
-There is an optional contact address that has to be confirmed, and a stored choice of what to mail, marked as
-not working yet. Neither is asked for on the way in, and neither can sign anyone in. A mail connection can be added on top of that
-without touching wallets or roles.
+Optional in every way. There is a contact address that has to be confirmed, and a switch for each kind of
+notice. Neither is asked for on the way in, and neither can sign anyone in. Nobody connects a Google account
+of their own, and CONFPAY cannot read anyone's mail. An email says that something happened and links to the
+portal, which asks for the wallet. It never holds an amount or a payslip. See [docs/GMAIL.md](./docs/GMAIL.md).
 
 ## Limits
 

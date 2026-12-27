@@ -27,6 +27,13 @@ const DRAFT: Partial<Record<CopilotOutcome, string>> = {
   expired: "Proposed a draft that nobody confirmed",
   done: "Asked what a draft should hold",
 };
+const MESSAGE: Partial<Record<CopilotOutcome, string>> = {
+  proposed: "Drafted a message, not used yet",
+  confirming: "A drafted message is being used",
+  confirmed: "Drafted a message that a person confirmed",
+  discarded: "Drafted a message that was discarded",
+  expired: "Drafted a message that nobody used",
+};
 const COUNTS: Record<string, [one: string, many: string]> = {
   people: ["person", "people"],
   problems: ["confirmed problem", "confirmed problems"],
@@ -46,9 +53,9 @@ export function describeAction({
   outcome: CopilotOutcome;
   details: Record<string, string | number>;
 }): string {
-  const drafting = tool === "create_payroll_draft";
+  const drafts = { create_payroll_draft: DRAFT, create_message_draft: MESSAGE }[tool];
   const did =
-    (drafting ? DRAFT[outcome] : DID[tool]) ?? (drafting ? "Prepared a draft" : "Used a tool");
+    (drafts ? drafts[outcome] : DID[tool]) ?? (drafts ? "Prepared a draft" : "Used a tool");
   const counts = Object.entries(COUNTS).flatMap(([key, [one, many]]) => {
     const n = Number(details[key]);
     return n > 0 ? [`${n} ${n === 1 ? one : many}`] : [];

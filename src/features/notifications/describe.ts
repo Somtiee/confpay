@@ -71,7 +71,14 @@ export function tell(kind: string, details: Record<string, string>, workspace: W
         href: `${at}/payslips${details.payslip ? `/${details.payslip}` : ""}` as Route,
       };
     case "announcement.posted":
-      return { title, body: "An announcement to everyone.", href: `${at}/notifications` as Route };
+      return {
+        title,
+        body:
+          details.audience === "employee" || details.audience === "contractor"
+            ? `An announcement to all ${details.audience}s.`
+            : "An announcement to everyone.",
+        href: `${at}/notifications` as Route,
+      };
     case "people.welcome":
       return {
         title: `Welcome to ${details.organisation ?? "your portal"}`,
@@ -152,6 +159,30 @@ export function tell(kind: string, details: Record<string, string>, workspace: W
       return {
         title: `${wallet} can no longer sign in to your account`,
         href: (workspace === "employer" ? `${at}/account` : `${at}/wallet`) as Route,
+      };
+    case "people.invitation_unsent":
+      return {
+        title: "An invitation could not be emailed",
+        body: `It was meant for ${to ?? "someone"}. Pass on the link yourself, or check the address.`,
+        href: `${at}/settings/communication` as Route,
+      };
+    case "security.mail_connected":
+      return {
+        title: `${details.address ?? "A Gmail account"} now sends email for your organisation`,
+        body: "If nobody on your team meant to do this, disconnect it.",
+        href: `${at}/settings/communication` as Route,
+      };
+    case "security.mail_disconnected":
+      return {
+        title: `${details.address ?? "The Gmail account"} was disconnected`,
+        body: "Nothing goes out by email any more. Notices in CONFPAY go on as before.",
+        href: `${at}/settings/communication` as Route,
+      };
+    case "security.mail_broken":
+      return {
+        title: "Your organisation's emails have stopped",
+        body: "Google no longer lets CONFPAY send from the connected account. Connect it again.",
+        href: `${at}/settings/communication` as Route,
       };
     default:
       return { title: "Something changed in your account" };

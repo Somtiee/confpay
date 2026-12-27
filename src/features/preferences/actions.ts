@@ -14,13 +14,22 @@ const settingSchema = z
   .strictObject({
     theme: z.enum(["light", "dark", "system"]),
     session_hours: z.union([z.literal(1), z.literal(8), z.literal(24)]),
+    app_reminders: z.boolean(),
+    app_approvals: z.boolean(),
     app_payments: z.boolean(),
+    app_payslips: z.boolean(),
     app_people: z.boolean(),
     app_documents: z.boolean(),
     app_announcements: z.boolean(),
+    email_enabled: z.boolean(),
+    email_reminders: z.boolean(),
+    email_approvals: z.boolean(),
     email_payments: z.boolean(),
+    email_payslips: z.boolean(),
     email_people: z.boolean(),
     email_documents: z.boolean(),
+    email_announcements: z.boolean(),
+    email_security: z.boolean(),
   })
   .partial();
 export type SettingChange = z.infer<typeof settingSchema>;
@@ -59,7 +68,6 @@ const organisationSetting = z.enum([
   "approve_payout_wallets",
   "notify_approvers",
   "notify_wallet_changes",
-  "email_invitations",
 ]);
 
 export async function saveOrganisationSetting(

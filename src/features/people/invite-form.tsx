@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { fieldError, ServerForm } from "@/components/server-form";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { Field } from "@/components/ui/field";
 import { type MemberRole, ROLE_DETAILS } from "@/features/access/roles";
-import { invitePerson } from "./actions";
+import { type Invited, invitePerson } from "./actions";
 import { CopyLink } from "./copy-link";
 import { invitationSchema } from "./schema";
 
@@ -15,13 +16,16 @@ export function InviteForm({
   organisationId,
   organisationName,
   roles,
+  emails,
 }: {
   organisationId: string;
   organisationName: string;
   /** The roles this person may grant. The database checks again. */
   roles: readonly MemberRole[];
+  /** Whether this person can have it emailed as well. */
+  emails: boolean;
 }) {
-  const [invited, setInvited] = useState<{ wallet: string; link: string } | null>(null);
+  const [invited, setInvited] = useState<Invited | null>(null);
 
   if (invited) {
     return (
@@ -35,7 +39,7 @@ export function InviteForm({
   return (
     <ServerForm
       schema={invitationSchema}
-      defaultValues={{ wallet: "", role: roles[0] }}
+      defaultValues={{ wallet: "", role: roles[0], email: "" }}
       action={(values) => invitePerson(organisationId, values)}
       onSuccess={setInvited}
       submitLabel="Create invitation"
@@ -60,6 +64,16 @@ export function InviteForm({
             error={fieldError(form, "role")}
             {...form.register("role")}
           />
+          {emails ? (
+            <Field
+              label="Email it to (optional)"
+              hint="Only their wallet can accept it, whoever reads the email."
+              type="email"
+              autoComplete="off"
+              error={fieldError(form, "email")}
+              {...form.register("email")}
+            />
+          ) : null}
         </>
       )}
     </ServerForm>
@@ -69,11 +83,10 @@ export function InviteForm({
 export function InvitationLink({
   wallet,
   link,
+  email,
   organisationName,
   onAnother,
-}: {
-  wallet: string;
-  link: string;
+}: Pick<Invited, "wallet" | "link" | "email"> & {
   organisationName: string;
   onAnother: () => void;
 }) {
@@ -83,10 +96,18 @@ export function InvitationLink({
         <p className="font-medium">Invitation ready</p>
         <p className="mt-1 font-mono text-xs break-all">{wallet}</p>
         <p className="mt-2 text-sm text-muted-foreground">
-          Send them this link. Only this wallet can accept, once, within 7 days. They will also see
-          the invitation from {organisationName} when they sign in with it.
+          {email && !email.problem ? "You can also send them" : "Send them"} this link. Only this
+          wallet can accept, once, within 7 days. They will also see the invitation from{" "}
+          {organisationName} when they sign in with it.
         </p>
       </div>
+      {email ? (
+        <Alert variant={email.problem ? "danger" : "success"}>
+          {email.problem
+            ? `The invitation was not emailed. ${email.problem}`
+            : `On its way by email to ${email.to}.`}
+        </Alert>
+      ) : null}
       <p className="rounded-md bg-muted px-4 py-3 font-mono text-xs break-all select-all">{link}</p>
       <div className="flex flex-wrap gap-3">
         <CopyLink link={link} />

@@ -3,9 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { preparesPayroll, runsWorkforce } from "@/features/access/roles";
+import { postAnnouncement } from "@/features/announcements/actions";
+import { saveMailRules } from "@/features/mail/actions";
+import { getMailSettings } from "@/features/mail/queries";
+import type { MailRules } from "@/features/mail/schema";
 import { getOrganisationSettings } from "@/features/workforce/queries";
 import { type ActionResult, done, failed } from "@/lib/action-result";
 import { authoriseEmployer } from "@/server/auth/session";
+import { type Draft, isMessage } from "@/server/copilot/draft";
 import { recordsFor } from "@/server/copilot/records";
 import { CHANGED, saveDraft } from "@/server/copilot/save-draft";
 import { claimDraft, settleDraft } from "@/server/copilot/store";
@@ -41,6 +46,10 @@ export async function confirmProposal(
   if ("refused" in draft) {
     return failed(REFUSALS[draft.refused] ?? "This draft could not be opened. Ask for a new one.");
   }
+  if (isMessage(draft)) {
+    await settleDraft(proposalId, "proposed");
+    return failed("This is a message, not a pay run.");
+  }
   let saved: ActionResult<string>;
   try {
     saved = await saveDraft(
@@ -56,11 +65,67 @@ export async function confirmProposal(
     if (saved.message === CHANGED) await settleDraft(proposalId, "discarded");
     return saved;
   }
-  if (await settleDraft(proposalId, "confirmed", saved.data)) {
+  if (await settleDraft(proposalId, "confirmed", { runId: saved.data })) {
     console.error("[copilot] a saved draft was not written down");
   }
   refresh();
   return { ok: true, data: { runId: saved.data } };
+}
+
+/**
+ * Posts a message the person has read, or puts it in the invitations, through the same actions as
+ * the pages and with their own permissions. Whether it is emailed too is decided here and now, by
+ * them. What the model wished for only set the switch they saw.
+ */
+export async function confirmMessage(
+  organisationId: string,
+  proposalId: string,
+  byEmail: boolean,
+): Promise<ActionResult> {
+  if (!isId(organisationId) || !isId(proposalId) || typeof byEmail !== "boolean") {
+    return failed(NOT_ALLOWED);
+  }
+  if (!(await authoriseEmployer(organisationId, runsWorkforce))) return failed(NOT_ALLOWED);
+  const draft = await claimDraft(proposalId);
+  if ("refused" in draft) {
+    return failed(REFUSALS[draft.refused] ?? "This draft could not be opened. Ask for a new one.");
+  }
+  let result: ActionResult<{ announcementId?: string; note?: boolean }>;
+  try {
+    result = await sendMessage(organisationId, draft, byEmail);
+  } catch {
+    console.error("[copilot] a message was not used");
+    result = failed("That did not work just now. Try again in a moment.");
+  }
+  if (!result.ok) {
+    await settleDraft(proposalId, "proposed");
+    return result;
+  }
+  if (await settleDraft(proposalId, "confirmed", result.data)) {
+    console.error("[copilot] a used message was not written down");
+  }
+  refresh();
+  return done;
+}
+
+async function sendMessage(
+  organisationId: string,
+  draft: Draft,
+  byEmail: boolean,
+): Promise<ActionResult<{ announcementId?: string; note?: boolean }>> {
+  if (!isMessage(draft)) return failed("This is a pay run, not a message.");
+  if (draft.type === "announcement") {
+    const { title, body, audience } = draft;
+    const posted = await postAnnouncement(organisationId, { title, body, audience, byEmail });
+    return posted.ok ? { ok: true, data: { announcementId: posted.data } } : posted;
+  }
+  const settings = await getMailSettings(organisationId);
+  const saved = await saveMailRules(organisationId, {
+    senders: settings.email_senders,
+    days: String(settings.reminder_days) as MailRules["days"],
+    note: draft.body,
+  });
+  return saved.ok ? { ok: true, data: { note: true } } : saved;
 }
 
 export async function discardProposal(

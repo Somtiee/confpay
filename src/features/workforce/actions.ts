@@ -5,12 +5,14 @@ import { getAddress } from "viem";
 import { z } from "zod";
 import { payrollToken } from "@/blockchain/network";
 import { readsPay, runsWorkforce } from "@/features/access/roles";
+import type { Invited } from "@/features/people/actions";
 import { invitationLink } from "@/features/people/invitation-link";
 import { NOT_ALLOWED, outcome } from "@/features/people/outcome";
 import { type ActionResult, failed } from "@/lib/action-result";
 import { parseTokenAmount } from "@/lib/token-amount";
 import { authoriseEmployer, requireSession } from "@/server/auth/session";
 import { removeFiles } from "@/server/documents";
+import { queueInvitations } from "@/server/mail/invitations";
 import { openPay, sealingConfigured, sealPay } from "@/server/sealed";
 import { requireSupabase } from "@/server/supabase/client";
 import {
@@ -83,12 +85,16 @@ export async function checkPeople(
   return issues ? { ok: true, data: issues } : refused;
 }
 
-export type Added = { name: string; wallet: string; link: string };
+export type Added = Invited & { name: string };
 
-/** Adds all of them or none, each with an invitation only their own wallet can accept. */
+/**
+ * Adds all of them or none, each with an invitation only their own wallet can accept. Emailing the
+ * invitations comes after that, and people are added whether or not it works.
+ */
 export async function addPeople(
   organisationId: string,
   input: PersonToAdd[],
+  byEmail = false,
 ): Promise<ActionResult<Added[]>> {
   const issues = await findIssues(organisationId, input);
   if (!issues) return refused;
@@ -118,13 +124,28 @@ export async function addPeople(
   const result = outcome("adding people", error);
   if (!result.ok) return result;
   const invitations = new Map(data!.map((row) => [row.worker_id, row.invitation_id]));
+  const written = byEmail ? people.filter(({ contactEmail }) => contactEmail) : [];
+  const problems = await queueInvitations(
+    written.map(({ id, contactEmail }) => ({ id: invitations.get(id)!, address: contactEmail })),
+  );
+  const emails = new Map(
+    written.map(({ id, contactEmail }, index) => [
+      id,
+      { to: contactEmail, problem: problems[index] ?? null },
+    ]),
+  );
   return {
     ok: true,
-    data: people.map(({ id, fullName, wallet }) => ({
-      name: fullName,
-      wallet,
-      link: invitationLink(invitations.get(id)!),
-    })),
+    data: people.map(({ id, fullName, wallet }) => {
+      const invitationId = invitations.get(id)!;
+      return {
+        id: invitationId,
+        name: fullName,
+        wallet,
+        link: invitationLink(invitationId),
+        email: emails.get(id) ?? null,
+      };
+    }),
   };
 }
 

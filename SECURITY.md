@@ -73,6 +73,22 @@ In full: [EMPLOYEE_PORTAL.md](./EMPLOYEE_PORTAL.md).
 | Someone looking over a shoulder              | Amounts are covered until asked for, and again on hiding, switching wallets or leaving the tab             |
 | Amounts in alerts                            | Notifications have no field for one                                                                        |
 
+## Email
+
+In full: [docs/GMAIL.md](./docs/GMAIL.md).
+
+| Threat                                                                  | What prevents it                                                                                                     |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Someone else's Google account slipped into an organisation (OAuth CSRF) | The answer needs the state in this browser's cookie, this session, one use in ten minutes, PKCE and a matching nonce |
+| Google's keys leaking                                                   | Encrypted by our server, in a schema the API does not expose. Never in a page, a log or an error                     |
+| Using another organisation's mailbox                                    | The database ties each message to one organisation, and the keys open only for it                                    |
+| A false "you were paid"                                                 | Only from a payment our server checked on chain, and checked again right before sending                              |
+| Telling many people about one person                                    | One message per person. The code has no CC, BCC or second recipient                                                  |
+| Extra headers or code through names and texts                           | Line breaks removed, addresses checked, all text escaped, links to this site only                                    |
+| The same email twice                                                    | A unique key per event and person. What may have been sent is never sent again                                       |
+| Approving by email                                                      | Impossible. Links open CONFPAY, which asks for the wallet                                                            |
+| Pestering a stranger                                                    | 3 emails per invitation, limits per person and day, addresses confirmed first                                        |
+
 ## Requests
 
 - Server actions accept only requests from the site itself (Next.js compares origins). The copilot's

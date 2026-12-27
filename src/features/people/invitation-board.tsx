@@ -13,6 +13,9 @@ import { PageButtons, usePages } from "@/components/ui/paged-list";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs } from "@/components/ui/tabs";
 import { ROLE_DETAILS } from "@/features/access/roles";
+import { EmailInvitationButton } from "@/features/mail/email-invitation";
+import { progressText } from "@/features/mail/progress";
+import type { Progress } from "@/features/mail/queries";
 import { InviteAgainButton } from "@/features/workforce/invite-again";
 import { shortAddress } from "@/lib/address";
 import { formatDate } from "@/lib/format-date";
@@ -41,12 +44,18 @@ export function InvitationBoard({
   links,
   organisationId,
   manages,
+  emails,
+  progress,
 }: {
   invitations: readonly InvitationRecord[];
   links: Readonly<Record<string, string>>;
   organisationId: string;
   /** Whether the viewer may invite again and cancel. The server checks as well. */
   manages: boolean;
+  /** Whether the viewer can have these emailed. */
+  emails: boolean;
+  /** How emails about them went. */
+  progress: Readonly<Record<string, Progress>>;
 }) {
   const [view, setView] = useState<(typeof VIEWS)[number]["value"]>("open");
   const inView = (value: string) =>
@@ -126,6 +135,11 @@ export function InvitationBoard({
                           </span>{" "}
                           · {ROLE_DETAILS[role].label} · invited {formatDate(createdAt)}
                         </p>
+                        {progress[id] && state !== "accepted" ? (
+                          <p className="text-xs text-muted-foreground">
+                            {progressText(progress[id])}
+                          </p>
+                        ) : null}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -144,6 +158,13 @@ export function InvitationBoard({
                             variant="ghost"
                             size="sm"
                             aria-label={`Copy link for ${who}`}
+                          />
+                        ) : null}
+                        {state === "waiting" && emails ? (
+                          <EmailInvitationButton
+                            invitationId={id}
+                            who={who}
+                            address={invitation.email}
                           />
                         ) : null}
                         {workerId && renewable ? (

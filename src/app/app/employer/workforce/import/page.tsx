@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { BackLink } from "@/components/workspace/back-link";
 import { employerModules } from "@/config/modules";
 import { runsWorkforce } from "@/features/access/roles";
+import { canEmailInvitations } from "@/features/mail/queries";
 import { ImportWizard } from "@/features/workforce/import-wizard";
 import { requireWorkspace } from "@/server/auth/session";
 
@@ -20,7 +21,11 @@ export default async function ImportPage() {
         Add your team from a spreadsheet, checked row by row.
       </PageHeading>
       <Card>
-        <ImportWizard key={membership.organisationId} organisationId={membership.organisationId} />
+        <ImportWizard
+          key={membership.organisationId}
+          organisationId={membership.organisationId}
+          emails={await canEmailInvitations(membership.organisationId)}
+        />
       </Card>
     </>
   );

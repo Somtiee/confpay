@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { invitationSchema } from "./schema";
 
 const accepts = (wallet: string) =>
-  invitationSchema.safeParse({ wallet, role: "employee" }).success;
+  invitationSchema.safeParse({ wallet, role: "employee", email: "" }).success;
 
 it("takes a wallet address, with or without its checksum", () => {
   expect(accepts(" 0x52908400098527886E0F7030069857D2E4169EE7 ")).toBe(true);

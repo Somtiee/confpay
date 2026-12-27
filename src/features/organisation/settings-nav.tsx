@@ -6,6 +6,7 @@ const PAGES = [
   { href: "/app/employer/settings/payments", label: "Payment control" },
   { href: "/app/employer/settings/calendar", label: "Pay calendar" },
   { href: "/app/employer/settings/privacy", label: "Privacy and alerts" },
+  { href: "/app/employer/settings/communication", label: "Communication" },
   { href: "/app/employer/settings/activity", label: "Activity" },
 ] as const;
 

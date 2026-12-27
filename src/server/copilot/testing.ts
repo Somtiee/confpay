@@ -96,6 +96,8 @@ type World = {
   clashes?: number[];
   prepare?: boolean;
   readPay?: boolean;
+  write?: boolean;
+  manage?: boolean;
   file?: string;
   said?: string;
 };
@@ -110,6 +112,8 @@ export function contextOf({
   clashes = [],
   prepare = true,
   readPay = true,
+  write = true,
+  manage = true,
   file,
   said = "",
 }: World = {}): ToolContext {
@@ -145,6 +149,11 @@ export function contextOf({
     run: async (runId) => (opened?.id === runId ? opened : null),
     previousOf: async () => previous && { id: id(900), name: "December pay", people: previous },
     readiness: async () => ({ checks: [] }) as unknown as Awaited<ReturnType<Records["readiness"]>>,
+    reach: async () => ({
+      everyone: { people: 3, byEmail: 2 },
+      employee: { people: 1, byEmail: 1 },
+      contractor: { people: 2, byEmail: 1 },
+    }),
     paidRuns: async () => [],
     clashes: async () => new Set(clashes.map(id)),
     changes: async () => [],
@@ -159,7 +168,7 @@ export function contextOf({
   };
   return {
     organisationId: id(1000),
-    may: { prepare, readPay },
+    may: { prepare, readPay, write, manage },
     records,
     references: new References("conversation"),
     file: file === undefined ? null : { name: "january.csv", text: file },

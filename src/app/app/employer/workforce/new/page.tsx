@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { BackLink } from "@/components/workspace/back-link";
 import { employerModules } from "@/config/modules";
 import { readsPay, runsWorkforce } from "@/features/access/roles";
+import { canEmailInvitations } from "@/features/mail/queries";
 import { PersonForm } from "@/features/workforce/person-form";
 import { getOrganisationSettings, getWorkforceSummary } from "@/features/workforce/queries";
 import { requireWorkspace } from "@/server/auth/session";
@@ -16,9 +17,10 @@ export const metadata: Metadata = { title: "Invite someone to pay" };
 export default async function NewPersonPage() {
   const { membership } = await requireWorkspace("employer", runsWorkforce);
   const { organisationId, organisationName, role } = membership;
-  const [settings, { departments }] = await Promise.all([
+  const [settings, { departments }, emails] = await Promise.all([
     getOrganisationSettings(organisationId),
     getWorkforceSummary(organisationId),
+    canEmailInvitations(organisationId),
   ]);
   return (
     <div className="mx-auto max-w-2xl">
@@ -31,6 +33,7 @@ export default async function NewPersonPage() {
           organisationId={organisationId}
           organisationName={organisationName}
           departments={departments.flatMap(({ name }) => name ?? [])}
+          emails={emails}
           mayReadPay={sealingConfigured && readsPay(role, settings)}
         />
       </Card>

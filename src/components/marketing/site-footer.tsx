@@ -10,6 +10,7 @@ const COLUMNS = [
     links: [
       { href: "/sign-in", label: "Connect wallet" },
       { href: "/terms", label: "Testnet terms" },
+      { href: "/privacy", label: "Privacy policy" },
     ],
   },
 ] as const;

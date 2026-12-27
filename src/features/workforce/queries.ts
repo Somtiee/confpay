@@ -238,7 +238,7 @@ export const getOrganisationSettings = cache(async (organisationId: string) => {
   )
     .from("organisation_settings")
     .select(
-      "admins_read_pay, auditors_read_pay, approve_payout_wallets, notify_approvers, notify_wallet_changes, email_invitations",
+      "admins_read_pay, auditors_read_pay, approve_payout_wallets, notify_approvers, notify_wallet_changes",
     )
     .eq("organisation_id", organisationId)
     .single();

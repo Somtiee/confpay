@@ -8,7 +8,7 @@ import { employeeModules } from "@/config/modules";
 import { SessionSettings } from "@/features/auth/session-settings";
 import { EmailSettings } from "@/features/contact-email/email-settings";
 import { NotificationSettings } from "@/features/preferences/notification-settings";
-import { getDevices, getOwnSettings } from "@/features/preferences/queries";
+import { getDevices, getEmailReach, getOwnSettings } from "@/features/preferences/queries";
 import { ProfileForm } from "@/features/profile/profile-form";
 import { countryOptions } from "@/lib/countries";
 import { requireWorkspace } from "@/server/auth/session";
@@ -18,7 +18,11 @@ export const metadata: Metadata = { title: employeeModules.settings.label };
 export default async function EmployeeSettingsPage() {
   const { session } = await requireWorkspace("employee");
   const { profile, userId } = session;
-  const [settings, devices] = await Promise.all([getOwnSettings(userId), getDevices(userId)]);
+  const [settings, devices, reach] = await Promise.all([
+    getOwnSettings(userId),
+    getDevices(userId),
+    getEmailReach(),
+  ]);
   return (
     <>
       <PageHeading title={employeeModules.settings.label} />
@@ -42,9 +46,14 @@ export default async function EmployeeSettingsPage() {
           </Link>
         </Button>
       </SettingsSection>
-      <EmailSettings email={session.email} />
+      <EmailSettings email={session.email} mailbox={reach.mailbox} />
       <div id="notifications" className="scroll-mt-24">
-        <NotificationSettings settings={settings} email={session.email} />
+        <NotificationSettings
+          settings={settings}
+          email={session.email}
+          workspaces={session.memberships.map(({ workspace }) => workspace)}
+          {...reach}
+        />
       </div>
       <SessionSettings
         devices={devices}

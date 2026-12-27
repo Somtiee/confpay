@@ -52,7 +52,11 @@ day, or `ANTHROPIC_API_KEY` from [platform.claude.com](https://platform.claude.c
 question; set a spending limit there. An owner then turns AI on in the copilot. [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md) says what is
 sent.
 
-**Invitations** name a wallet address. Send the link yourself: CONFPAY does not email it.
+**Email (optional).** An organisation can connect a Gmail account to send invitations and notices from.
+It needs a Google client, set as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and Google's review before
+everyone can connect. [docs/GMAIL.md](./docs/GMAIL.md) has the steps.
+
+**Invitations** name a wallet address. Send the link yourself, or let CONFPAY email it once Gmail is connected.
 
 ## Deploy to Vercel
 
@@ -88,6 +92,7 @@ Changed variables take effect with the next deployment. When an update brings a 
 - [PAYMENT_ARCHITECTURE.md](./PAYMENT_ARCHITECTURE.md): how a confidential payment works, and how to build on it
 - [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md): what is private, who can decrypt what, threats, limits
 - [docs/DATA_CLASSIFICATION.md](./docs/DATA_CLASSIFICATION.md): every kind of data, its protection and who reads it
+- [docs/GMAIL.md](./docs/GMAIL.md): sending email from an organisation's Gmail account, and what Google has to approve
 - [docs/TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md): real transactions on BNB testnet
 - [docs/INTEGRATIONS.md](./docs/INTEGRATIONS.md): dependency and integration checklist
 - [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md): required notices

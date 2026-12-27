@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { PageButtons, PagedList, usePages } from "@/components/ui/paged-list";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Switch } from "@/components/ui/switch";
 import { Tabs } from "@/components/ui/tabs";
 import { CopyLink } from "@/features/people/copy-link";
 import { shortAddress } from "@/lib/address";
@@ -44,7 +45,15 @@ type Stage =
  * From a spreadsheet to invitations. The file is read here in the browser; the server checks every
  * row against who is already there, and the database adds all of them or none.
  */
-export function ImportWizard({ organisationId }: { organisationId: string }) {
+export function ImportWizard({
+  organisationId,
+  emails,
+}: {
+  organisationId: string;
+  /** Whether this person can have the invitations emailed as well. */
+  emails: boolean;
+}) {
+  const [byEmail, setByEmail] = useState(emails);
   const [stage, setStage] = useState<Stage>({ step: 0 });
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
@@ -66,7 +75,7 @@ export function ImportWizard({ organisationId }: { organisationId: string }) {
 
   const add = (people: PersonToAdd[]) =>
     startTransition(async () => {
-      const result = await submitAction(addPeople(organisationId, people));
+      const result = await submitAction(addPeople(organisationId, people, byEmail));
       if (!result) return;
       setProblem(result.ok ? null : result.message);
       if (result.ok) setStage({ step: 2, added: result.data });
@@ -116,6 +125,7 @@ export function ImportWizard({ organisationId }: { organisationId: string }) {
             <CheckList
               {...stage}
               busy={busy}
+              byEmail={emails ? { on: byEmail, set: setByEmail } : null}
               onChange={(people) => check(people, stage.columns)}
               onAdd={() => add(stage.people)}
               onBack={() => {
@@ -217,6 +227,7 @@ function CheckList({
   issues,
   columns,
   busy,
+  byEmail,
   onChange,
   onAdd,
   onBack,
@@ -225,6 +236,7 @@ function CheckList({
   issues: Issue[];
   columns: Columns;
   busy: boolean;
+  byEmail: { on: boolean; set: (on: boolean) => void } | null;
   onChange: (people: PersonToAdd[]) => void;
   onAdd: () => void;
   onBack: () => void;
@@ -238,6 +250,7 @@ function CheckList({
   const [only, setOnly] = useState<"all" | "bad">(bad.length > 0 ? "bad" : "all");
   const shown = only === "bad" && bad.length > 0 ? bad : list;
   const { shown: visible, setPage, bar } = usePages(shown, 20);
+  const withEmail = people.filter(({ contactEmail }) => contactEmail).length;
   const ignored = columns.filter(({ field }) => field === null);
 
   const report = () =>
@@ -371,6 +384,16 @@ function CheckList({
           />
         ) : null}
       </div>
+      {byEmail && bad.length === 0 && withEmail > 0 ? (
+        <div className="mx-4 mb-4 rounded-md bg-subtle p-4 sm:mx-6">
+          <Switch
+            label="Email them their invitation"
+            hint={`${withEmail} of ${people.length} ${withEmail === 1 ? "has" : "have"} an address in this file. Each gets their own email, 200 in a day at most.`}
+            checked={byEmail.on}
+            onCheckedChange={byEmail.set}
+          />
+        </div>
+      ) : null}
       {ignored.length > 0 ? (
         <Alert className="mx-4 mb-4 sm:mx-6">
           Not imported, because CONFPAY has no place for it:{" "}
@@ -416,6 +439,8 @@ function CheckList({
 }
 
 function Finished({ added }: { added: readonly Added[] }): ReactNode {
+  const emailed = added.filter(({ email }) => email && !email.problem).length;
+  const unsent = added.filter(({ email }) => email?.problem);
   return (
     <div className="p-4 sm:p-6">
       <div role="status" className="flex items-start gap-4">
@@ -437,6 +462,17 @@ function Finished({ added }: { added: readonly Added[] }): ReactNode {
           </p>
         </div>
       </div>
+      {emailed > 0 ? (
+        <Alert variant="success" className="mt-5">
+          {emailed} {emailed === 1 ? "invitation is" : "invitations are"} on the way by email.
+        </Alert>
+      ) : null}
+      {unsent.length > 0 ? (
+        <Alert variant="danger" className="mt-3">
+          {unsent.length} {unsent.length === 1 ? "was" : "were"} not emailed.{" "}
+          {[...new Set(unsent.map(({ email }) => email!.problem))].join(" ")} They are marked below.
+        </Alert>
+      ) : null}
       <div className="mt-5 flex flex-wrap gap-2">
         <Button
           variant="accent"
@@ -454,13 +490,18 @@ function Finished({ added }: { added: readonly Added[] }): ReactNode {
         </Button>
       </div>
       <PagedList className="mt-6 divide-y border-t">
-        {added.map(({ name, wallet, link }) => (
+        {added.map(({ name, wallet, link, email }) => (
           <li key={wallet} className="flex items-center justify-between gap-3 py-3 text-sm">
             <span className="min-w-0">
               <span className="block truncate font-medium">{name}</span>
               <span className="font-mono text-xs text-muted-foreground">
                 {shortAddress(wallet)}
               </span>
+              {email ? (
+                <span className="block truncate text-xs text-muted-foreground">
+                  {email.problem ? "Not emailed" : `Emailed to ${email.to}`}
+                </span>
+              ) : null}
             </span>
             <CopyLink link={link} variant="ghost" size="sm" aria-label={`Copy link for ${name}`} />
           </li>

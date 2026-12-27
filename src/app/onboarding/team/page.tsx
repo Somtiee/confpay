@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { assignableRoles, workspaceOf } from "@/features/access/roles";
 import { continueFrom } from "@/features/organisation/actions";
 import { requireOrganisationInSetup } from "@/features/organisation/queries";
+import { canEmailInvitations, getMailProgress } from "@/features/mail/queries";
 import { InvitationList } from "@/features/people/invitation-list";
 import { InviteForm } from "@/features/people/invite-form";
 import { getOpenInvitations } from "@/features/people/queries";
@@ -14,7 +15,11 @@ export const metadata: Metadata = { title: "Your team" };
 export default async function TeamStep() {
   const { membership, organisation } = await requireOrganisationInSetup();
   const { id, name } = organisation.details;
-  const invitations = await getOpenInvitations(id);
+  const [invitations, emails, progress] = await Promise.all([
+    getOpenInvitations(id),
+    canEmailInvitations(id),
+    getMailProgress(id, "invitation"),
+  ]);
   const grantable = assignableRoles(membership.role);
   // Least access first, because the first is preselected.
   const roles = grantable.filter((role) => workspaceOf(role) === "employer" && role !== "owner");
@@ -25,12 +30,22 @@ export default async function TeamStep() {
         Invite colleagues by their wallet address. The people you pay come later, in Workforce.
       </StepHeading>
       <Card className="p-5">
-        <InviteForm organisationId={id} organisationName={name} roles={roles.toReversed()} />
+        <InviteForm
+          organisationId={id}
+          organisationName={name}
+          roles={roles.toReversed()}
+          emails={emails}
+        />
       </Card>
       {invitations.length > 0 ? (
         <Card className="mt-6">
           <h2 className="border-b px-5 py-3.5 text-sm font-medium">Waiting for an answer</h2>
-          <InvitationList invitations={invitations} revocable={grantable} />
+          <InvitationList
+            invitations={invitations}
+            revocable={grantable}
+            emails={emails}
+            progress={progress}
+          />
         </Card>
       ) : null}
       <ActionButton

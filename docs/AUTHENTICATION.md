@@ -125,13 +125,14 @@ can move its funds without us.
 
 ## Optional email
 
-People can add an address on their account page and confirm it. It is shown to their employer and used
-for nothing else yet. Which notifications they would like by email is stored for when CONFPAY can send
-them. Notifications inside CONFPAY never depend on it. It cannot sign anyone in, join an organisation or approve a payment. A confirmation
-link works once, in any browser, and signs nobody in.
+People can add an address on their account page and confirm it. It is shown to their employer, and they
+choose which notices they also want there. Notifications inside CONFPAY never depend on it. It cannot sign
+anyone in, join an organisation or approve a payment. A confirmation link works once, in any browser, and
+signs nobody in. It is sent from the Gmail account of an organisation they belong to, if one is connected, and
+otherwise by Supabase.
 
-Gmail, when it comes, must be a separate connection with its own Google client and only the scopes it
-needs. It must not go through Supabase's Google provider, which would make it a way to sign in.
+Gmail is a separate connection with its own Google client that can only send ([GMAIL.md](./GMAIL.md)). It
+does not go through Supabase's Google provider, which would make it a way to sign in.
 
 ## Setting it up
 

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { assignableRoles, type MemberRole, type Workspace } from "@/features/access/roles";
 import { type ActionResult, failed } from "@/lib/action-result";
 import { authoriseEmployer, requireSession } from "@/server/auth/session";
+import { queueInvitations } from "@/server/mail/invitations";
 import { requireSupabase } from "@/server/supabase/client";
 import { invitationLink } from "./invitation-link";
 import { NOT_ALLOWED, outcome } from "./outcome";
@@ -13,14 +14,22 @@ import { type InvitationInput, invitationSchema, roleSchema } from "./schema";
 const uuid = z.uuid();
 const workspaceSchema = z.enum(["employer", "employee"]);
 
+export type Invited = {
+  id: string;
+  wallet: string;
+  link: string;
+  /** Where it was emailed, and what stood in the way if it was not. */
+  email: { to: string; problem: string | null } | null;
+};
+
 /** Returns the link to pass on. It is a convenience: only the invited wallet can accept. */
 export async function invitePerson(
   organisationId: string,
   input: InvitationInput,
-): Promise<ActionResult<{ wallet: string; link: string }>> {
+): Promise<ActionResult<Invited>> {
   const parsed = invitationSchema.safeParse(input);
-  if (!parsed.success) return failed("Check the wallet address and the role.");
-  const { role } = parsed.data;
+  if (!parsed.success) return failed("Check the highlighted details.");
+  const { role, email } = parsed.data;
   const wallet = getAddress(parsed.data.wallet);
   const access = await authoriseEmployer(organisationId, (own) =>
     assignableRoles(own).includes(role),
@@ -36,7 +45,12 @@ export async function invitePerson(
   });
   const result = outcome("inviting", error);
   if (!result.ok) return result;
-  return { ok: true, data: { wallet, link: invitationLink(data!) } };
+  const id = data!;
+  const [problem = null] = email ? await queueInvitations([{ id, address: email }]) : [];
+  return {
+    ok: true,
+    data: { id, wallet, link: invitationLink(id), email: email ? { to: email, problem } : null },
+  };
 }
 
 export async function revokeInvitation(invitationId: string): Promise<ActionResult> {

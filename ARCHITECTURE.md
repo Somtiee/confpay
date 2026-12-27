@@ -139,18 +139,18 @@ overview and in the notifications. No organisation is told about someone's other
 `member_roles` says who may do something. `workers` says who is employed. They are separate because an
 employment record starts before its person has an account and outlives their access.
 
-| Table                            | Holds                                                                        |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| `workers`                        | One employment: details, status, the wallet invited, the approved pay wallet |
-| `compensation`                   | Agreed pay as ciphertext. Each change is a new row                           |
-| `payment_destination_history`    | Every pay wallet and treasury there has been, written by triggers            |
-| `documents`, `document_versions` | What a file is and who may open it. The files are in Storage, encrypted      |
-| `notifications`                  | What each person was told, without amounts                                   |
-| `user_settings`                  | Theme, session length, which notifications                                   |
-| `organisation_settings`          | Who else reads pay, pay wallet approval, alerts                              |
-| `payslips`                       | A final snapshot per checked payroll payment, amounts as ciphertext          |
-| `announcements`                  | What an organisation told everyone in it                                     |
-| `email_deliveries`               | Empty until email is sent. Will hold the kind and outcome, not the address   |
+| Table                            | Holds                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------- |
+| `workers`                        | One employment: details, status, the wallet invited, the approved pay wallet          |
+| `compensation`                   | Agreed pay as ciphertext. Each change is a new row                                    |
+| `payment_destination_history`    | Every pay wallet and treasury there has been, written by triggers                     |
+| `documents`, `document_versions` | What a file is and who may open it. The files are in Storage, encrypted               |
+| `notifications`                  | What each person was told, without amounts                                            |
+| `user_settings`                  | Theme, session length, which notifications                                            |
+| `organisation_settings`          | Who else reads pay, pay wallet approval, alerts                                       |
+| `payslips`                       | A final snapshot per checked payroll payment, amounts as ciphertext                   |
+| `announcements`                  | What an organisation told everyone in it                                              |
+| `mail_messages`                  | Each email, to whom, and how it went. Not its text ([docs/GMAIL.md](./docs/GMAIL.md)) |
 
 - **Joining.** Adding someone creates the record and an invitation bound to their wallet, in one
   transaction. Accepting it with that wallet puts the account behind the record and makes it active.

@@ -99,15 +99,6 @@ export default async function PrivacyPage() {
       >
         {switches(ALERTS, manages)}
       </SettingsSection>
-      <SettingsSection
-        title="Email"
-        description="CONFPAY cannot send invitations by email yet. This is kept for when it can. An email never proves whose wallet it is: accepting still takes the invited wallet's signature."
-      >
-        {switches(
-          [{ setting: "email_invitations", label: "Email invitations to people with an address" }],
-          manages,
-        )}
-      </SettingsSection>
     </div>
   );
 }

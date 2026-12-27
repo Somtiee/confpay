@@ -24,6 +24,7 @@ import { formatDate } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import type { Card, ChangeRow, Finding, Option } from "./cards";
 import { DraftView } from "./draft-view";
+import { MessageView } from "./message-view";
 
 type Of<Kind extends Card["kind"]> = Extract<Card, { kind: Kind }>;
 
@@ -42,6 +43,8 @@ export function CardView({
   switch (card.kind) {
     case "draft":
       return <DraftView card={card} organisationId={organisationId} />;
+    case "message":
+      return <MessageView card={card} organisationId={organisationId} />;
     case "facts":
       return <Facts {...card} />;
     case "people":

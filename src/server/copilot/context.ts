@@ -1,6 +1,13 @@
 import "server-only";
-import { type MemberRole, preparesPayroll, readsPay } from "@/features/access/roles";
+import {
+  managesOrganisation,
+  type MemberRole,
+  preparesPayroll,
+  readsPay,
+  runsWorkforce,
+} from "@/features/access/roles";
 import { getOrganisationSettings } from "@/features/workforce/queries";
+import { databaseHas } from "@/server/supabase/upgrade";
 import { recordsFor } from "./records";
 import { References } from "./references";
 import type { Attachment, ToolContext } from "./tool";
@@ -20,7 +27,13 @@ export async function toolContext({
   said?: string;
 }): Promise<ToolContext> {
   const settings = await getOrganisationSettings(organisationId);
-  const may = { prepare: preparesPayroll(role, settings), readPay: readsPay(role, settings) };
+  const may = {
+    prepare: preparesPayroll(role, settings),
+    readPay: readsPay(role, settings),
+    // The database has to know such drafts too, and is updated separately.
+    write: runsWorkforce(role) && (await databaseHas("mail_messages")),
+    manage: managesOrganisation(role),
+  };
   return {
     organisationId,
     may,

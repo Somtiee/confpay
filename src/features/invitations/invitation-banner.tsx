@@ -26,7 +26,8 @@ export async function InvitationBanner() {
             <div className="min-w-0 flex-1 basis-52">
               <p className="font-semibold break-words">{organisationName} has invited you</p>
               <p>
-                Your role there: {ROLE_DETAILS[role].label.toLowerCase()}. You keep this account. Join only if you know them.
+                Your role there: {ROLE_DETAILS[role].label.toLowerCase()}. You keep this account.
+                Join only if you know them.
               </p>
             </div>
             <Button asChild variant="accent" size="sm" className="max-sm:w-full">

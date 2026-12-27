@@ -1,6 +1,7 @@
 import { isAddress, zeroAddress } from "viem";
 import { z } from "zod";
 import { MEMBER_ROLES } from "@/features/access/roles";
+import { optionalEmail } from "@/features/mail/schema";
 
 export const walletSchema = z
   .string()
@@ -11,5 +12,10 @@ export const walletSchema = z
   .refine((value) => value !== zeroAddress, "Nobody holds this address");
 
 export const roleSchema = z.enum(MEMBER_ROLES, "Choose a role");
-export const invitationSchema = z.object({ wallet: walletSchema, role: roleSchema });
+export const invitationSchema = z.object({
+  wallet: walletSchema,
+  role: roleSchema,
+  /** Where to email it, if at all. It says nothing about who may accept. */
+  email: optionalEmail,
+});
 export type InvitationInput = z.infer<typeof invitationSchema>;

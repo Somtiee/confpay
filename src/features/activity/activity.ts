@@ -62,6 +62,13 @@ const SETTINGS: Record<string, string> = {
   notify_approvers: "alerts about approvals",
   notify_wallet_changes: "alerts about pay wallets",
   email_invitations: "invitations by email",
+  email_reminders: "payday reminders by email",
+  email_approvals: "approvals by email",
+  email_payments: "payment updates by email",
+  email_payslips: "payslip notices by email",
+  email_documents: "document notices by email",
+  email_people: "notices about people by email",
+  email_announcements: "announcements by email",
 };
 
 /** One sentence per entry, without the date. */
@@ -100,7 +107,11 @@ export function describe({ action, actor_id, subject_id, details, ...entry }: En
     case "payment_executor.removed":
       return `${actor} stopped ${subject} authorising payments`;
     case "announcement.posted":
-      return `${actor} announced “${details.title}”`;
+      return `${actor} announced “${details.title}”${
+        details.audience === "employee" || details.audience === "contractor"
+          ? ` to all ${details.audience}s`
+          : ""
+      }${details.email ? ", also by email" : ""}`;
     case "announcement.removed":
       return `${actor} took back the announcement “${details.title}”`;
     case "payment.requested":
@@ -192,6 +203,26 @@ export function describe({ action, actor_id, subject_id, details, ...entry }: En
       return `${actor} approved the pay wallet of ${details.person}`;
     case "setting.changed":
       return `${actor} turned ${details.to} “${SETTINGS[details.setting ?? ""] ?? details.setting}”`;
+    case "mail.connected":
+      return `${actor} connected ${details.address ?? "a Gmail account"} to send email from`;
+    case "mail.disconnected":
+      return `${actor} disconnected ${details.address ?? "the Gmail account"}`;
+    case "mail.broken":
+      return `Google ended the access to ${details.address ?? "the Gmail account"}`;
+    case "mail.invitation":
+      return `${actor} emailed the invitation for ${invited} to ${details.to}`;
+    case "mail.reminded":
+      return `${actor} reminded everyone in ${details.run} of their payday`;
+    case "mail.senders":
+      return `${actor} let ${
+        details.to === "payroll" ? "payroll managers" : "only owners and administrators"
+      } send email`;
+    case "mail.reminder_days":
+      return `${actor} set payday reminders to ${details.to} ${details.to === "1" ? "day" : "days"} before`;
+    case "mail.note":
+      return `${actor} changed the note in invitations by email`;
+    case "copilot.message_used":
+      return `${actor} confirmed “${details.title}”, which the copilot drafted`;
     case "copilot.ai_changed":
       return `${actor} switched the AI of the copilot ${details.to}`;
     case "copilot.draft_saved":

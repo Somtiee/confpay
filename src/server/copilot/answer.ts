@@ -17,6 +17,7 @@ import { type Recorder, type Used, runTool } from "./run-tool";
 const MAX_STEPS = 8;
 const MAX_TOOLS = 14;
 const MAX_PROPOSALS = 3;
+const PROPOSES = new Set(["create_payroll_draft", "create_message_draft"]);
 const MAX_ANSWER = 12_000;
 
 export type Emit = (event: CopilotEvent) => void;
@@ -60,7 +61,7 @@ function worker(context: ToolContext, record: Recorder, emit: Emit) {
       emit({ type: "step", id, label, state: "running" });
       const known = new Set(Object.keys(context.references.names));
       const result: Used =
-        used++ >= MAX_TOOLS || (name === "create_payroll_draft" && proposals >= MAX_PROPOSALS)
+        used++ >= MAX_TOOLS || (PROPOSES.has(name) && proposals >= MAX_PROPOSALS)
           ? {
               outcome: "refused",
               data: { status: "refused", message: "That is enough for one question. Answer now." },

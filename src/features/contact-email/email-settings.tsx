@@ -9,7 +9,14 @@ import { Field } from "@/components/ui/field";
 import { removeEmail, saveEmail } from "./actions";
 import { emailSchema } from "./schema";
 
-export function EmailSettings({ email }: { email: string | null }) {
+export function EmailSettings({
+  email,
+  mailbox,
+}: {
+  email: string | null;
+  /** The organisation whose mailbox sends the confirmation, if there is one. */
+  mailbox: string | null;
+}) {
   const [sent, setSent] = useState(false);
   return (
     <SettingsSection
@@ -27,7 +34,9 @@ export function EmailSettings({ email }: { email: string | null }) {
         ) : null}
         {sent ? (
           <Alert role="status">
-            Open the link we sent to confirm the address. Until then, nothing changes.
+            Open the link we sent to confirm the address
+            {mailbox ? `. It comes from ${mailbox}, through CONFPAY` : ""}. Until then, nothing
+            changes.
           </Alert>
         ) : null}
         <ServerForm

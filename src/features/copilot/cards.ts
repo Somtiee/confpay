@@ -101,6 +101,20 @@ export type Card =
       schedule: string | null;
     }
   | {
+      kind: "message";
+      /** Names the proposal that a person confirms or discards. */
+      id: string;
+      use: "announcement" | "invitation_note";
+      title: string;
+      body: string;
+      audience: string;
+      /** Whether they asked for an email. They choose again before it goes. */
+      byEmail: boolean;
+      reach: { people: number; byEmail: number } | null;
+      /** What the records say about the pay run it is about. */
+      facts: string[];
+    }
+  | {
       kind: "payments";
       title: string;
       href: Route;

@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { employerModules } from "@/config/modules";
 import { runsWorkforce } from "@/features/access/roles";
+import { canEmailInvitations, getMailProgress } from "@/features/mail/queries";
 import { InvitationBoard } from "@/features/people/invitation-board";
 import { invitationLink } from "@/features/people/invitation-link";
 import { getWorkforceInvitations } from "@/features/people/queries";
@@ -19,9 +20,11 @@ export const metadata: Metadata = { title: "Invitations" };
 export default async function InvitationsPage() {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
-  const [invitations, { invited }] = await Promise.all([
+  const [invitations, { invited }, emails, progress] = await Promise.all([
     getWorkforceInvitations(organisationId),
     getWorkforceSummary(organisationId),
+    canEmailInvitations(organisationId),
+    runsWorkforce(role) ? getMailProgress(organisationId, "invitation") : {},
   ]);
   const manages = runsWorkforce(role);
   const invite = manages ? (
@@ -47,6 +50,8 @@ export default async function InvitationsPage() {
             key={organisationId}
             organisationId={organisationId}
             manages={manages}
+            emails={emails}
+            progress={progress}
             invitations={invitations}
             links={
               // The link is only worth something to the invited wallet, but it is no use to others.

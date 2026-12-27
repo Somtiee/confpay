@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { requireSupabase } from "@/server/supabase/client";
+import { databaseHas } from "@/server/supabase/upgrade";
 import type { UserSettings } from "@/server/supabase/database.types";
 
 /** Mirrors the defaults in the database, for people who have never changed anything. */
@@ -11,9 +12,18 @@ const DEFAULTS: UserSettings = {
   app_people: true,
   app_documents: true,
   app_announcements: true,
-  email_payments: false,
-  email_people: false,
-  email_documents: false,
+  app_reminders: true,
+  app_approvals: true,
+  app_payslips: true,
+  email_enabled: false,
+  email_reminders: true,
+  email_approvals: true,
+  email_payments: true,
+  email_payslips: true,
+  email_documents: true,
+  email_people: true,
+  email_announcements: true,
+  email_security: false,
 };
 
 export const getOwnSettings = cache(async (userId: string): Promise<UserSettings> => {
@@ -28,6 +38,15 @@ export const getOwnSettings = cache(async (userId: string): Promise<UserSettings
   // A database that is one update behind lacks the newest choices.
   return { ...DEFAULTS, ...data };
 });
+
+/** What the notification settings need to know besides the settings. */
+export async function getEmailReach() {
+  const ready = await databaseHas("mail_messages");
+  if (!ready) return { ready, mailbox: null };
+  const { data, error } = await (await requireSupabase()).rpc("my_mailbox");
+  if (error) throw new Error("Could not look for a mailbox", { cause: error });
+  return { ready, mailbox: data };
+}
 
 /** The theme alone, for every page. The theme works without it, so it never fails a page. */
 export const getSavedTheme = (userId: string) =>

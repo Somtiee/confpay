@@ -325,7 +325,7 @@ it("has no function that could approve, sign or pay, and no table without row le
 });
 
 it("can be rolled back and applied again", async () => {
-  const other = await migratedDatabase();
+  const other = await migratedDatabase("20270104");
   await runFile(other, "rollback/20270101000000_copilot.sql");
   await runFile(other, "migrations/20270101000000_copilot.sql");
   await other.close();

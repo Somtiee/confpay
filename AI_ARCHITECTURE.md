@@ -107,24 +107,25 @@ encrypted by Zama, and nothing here computes on ciphertext.
 
 ## The tools
 
-| Tool                          | Gives                                               | Needs           |
-| ----------------------------- | --------------------------------------------------- | --------------- |
-| `get_payroll_summary`         | Where payroll stands                                | Employer side   |
-| `get_upcoming_payroll`        | Next pay dates and who is in them                   | Employer side   |
-| `get_payroll_history`         | Pay runs, by state                                  | Employer side   |
-| `get_workforce_summary`       | Counts of people by type and state                  | Employer side   |
-| `find_people`                 | References for people by name or state              | Employer side   |
-| `get_payroll_changes`         | Whose pay or pay wallet changed lately              | Employer side   |
-| `validate_payroll_records`    | Problems in the workforce, a schedule or a run      | Employer side   |
-| `compare_payroll_cycles`      | A payroll against the one before it                 | May read pay    |
-| `check_recipient_eligibility` | Whether given people can be paid                    | Employer side   |
-| `check_wallet_destinations`   | Missing, unapproved, shared and changed pay wallets | Employer side   |
-| `get_payroll_draft`           | What is in a run, and what is wrong with it         | Employer side   |
-| `get_schedule_details`        | A schedule's rule, people and next dates            | Employer side   |
-| `get_payment_status`          | What happened to each payment, and what to do       | Employer side   |
-| `generate_payroll_report`     | What was paid in a period                           | Employer side   |
-| `check_import`                | An attached CSV file against the records            | Employer side   |
-| `create_payroll_draft`        | A proposal, or a question about what is missing     | May prepare pay |
+| Tool                          | Gives                                               | Needs                                                       |
+| ----------------------------- | --------------------------------------------------- | ----------------------------------------------------------- |
+| `get_payroll_summary`         | Where payroll stands                                | Employer side                                               |
+| `get_upcoming_payroll`        | Next pay dates and who is in them                   | Employer side                                               |
+| `get_payroll_history`         | Pay runs, by state                                  | Employer side                                               |
+| `get_workforce_summary`       | Counts of people by type and state                  | Employer side                                               |
+| `find_people`                 | References for people by name or state              | Employer side                                               |
+| `get_payroll_changes`         | Whose pay or pay wallet changed lately              | Employer side                                               |
+| `validate_payroll_records`    | Problems in the workforce, a schedule or a run      | Employer side                                               |
+| `compare_payroll_cycles`      | A payroll against the one before it                 | May read pay                                                |
+| `check_recipient_eligibility` | Whether given people can be paid                    | Employer side                                               |
+| `check_wallet_destinations`   | Missing, unapproved, shared and changed pay wallets | Employer side                                               |
+| `get_payroll_draft`           | What is in a run, and what is wrong with it         | Employer side                                               |
+| `get_schedule_details`        | A schedule's rule, people and next dates            | Employer side                                               |
+| `get_payment_status`          | What happened to each payment, and what to do       | Employer side                                               |
+| `generate_payroll_report`     | What was paid in a period                           | Employer side                                               |
+| `check_import`                | An attached CSV file against the records            | Employer side                                               |
+| `create_payroll_draft`        | A proposal, or a question about what is missing     | May prepare pay                                             |
+| `create_message_draft`        | A draft announcement, or a note for invitations     | Looks after the people. The note: owners and administrators |
 
 "Employer side" is owner, administrator, payroll manager and auditor. Amounts show only to those who may
 read pay, whatever the tool, and so does the fact that someone's agreed pay changed.
@@ -147,6 +148,14 @@ actions, and an unknown tool name fails.
    Studio, with the same checks. A second click finds the same run.
 7. The run is a draft like any other. Sending it for approval, approving, signing and paying are done by
    people, elsewhere.
+
+## From a sentence to a message
+
+`create_message_draft` shows an announcement or a note for emailed invitations. It posts and sends nothing, and
+the copilot knows no mailbox. The draft is refused if it holds an amount, names a person, or says that people
+were paid when the records do not say that the pay run is complete. The person reads it, decides whether it is
+emailed too, and presses the button. That runs the same action as the notifications page, with their own
+permissions and the organisation's rule for who may send email.
 
 ## Limits
 

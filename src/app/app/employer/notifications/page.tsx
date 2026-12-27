@@ -35,6 +35,7 @@ import { AnnouncementDialog } from "@/features/announcements/announcement-dialog
 import { AnnouncementManager } from "@/features/announcements/announcement-manager";
 import { getAnnouncements } from "@/features/announcements/queries";
 import { getWaitingInvitations } from "@/features/invitations/preview";
+import { canEmail, getAnnouncementReach, getMailProgress } from "@/features/mail/queries";
 import { MarkAllRead } from "@/features/notifications/mark-all-read";
 import { toEntries } from "@/features/notifications/entries";
 import { countUnread, getNotifications } from "@/features/notifications/queries";
@@ -138,6 +139,9 @@ export default async function NotificationsPage({
     unread,
     runs,
     invited,
+    reach,
+    emails,
+    progress,
   ] = await Promise.all([
     announces ? getAnnouncements(organisationId, pageFrom(pages.said), ANNOUNCED) : NONE,
     getPayrollReadiness(organisationId),
@@ -151,6 +155,9 @@ export default async function NotificationsPage({
     countUnread(organisationId),
     getRuns(organisationId, { limit: 100 }),
     getWaitingInvitations(),
+    announces ? getAnnouncementReach(organisationId) : null,
+    canEmail(organisationId),
+    announces ? getMailProgress(organisationId, "announcement.posted") : {},
   ]);
   const now = new Date();
   const expired = invitations.filter(({ expiresAt }) => new Date(expiresAt) <= now);
@@ -265,7 +272,11 @@ export default async function NotificationsPage({
     <>
       <PageHeading
         title={employerModules.notifications.label}
-        action={announces ? <AnnouncementDialog organisationId={organisationId} /> : null}
+        action={
+          announces ? (
+            <AnnouncementDialog organisationId={organisationId} reach={reach} emails={emails} />
+          ) : null
+        }
       >
         What needs someone, then what has changed.
       </PageHeading>
@@ -304,6 +315,7 @@ export default async function NotificationsPage({
       {announcements.total > 0 ? (
         <AnnouncementManager
           announcements={announcements.rows}
+          progress={progress}
           pages={
             <PageLinks
               {...announcements}

@@ -15,6 +15,10 @@ export type ToolContext = {
     /** Prepare payroll: run the workforce and read pay. */
     prepare: boolean;
     readPay: boolean;
+    /** Draft something for the people who are paid here. */
+    write: boolean;
+    /** Change the organisation's settings. */
+    manage: boolean;
   };
   records: Records;
   references: References;

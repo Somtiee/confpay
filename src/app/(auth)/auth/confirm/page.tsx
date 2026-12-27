@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 
 /** Where the link in a confirmation email lands. See supabase/templates. */
 export default async function ConfirmPage({ searchParams }: PageProps<"/auth/confirm">) {
-  const { token_hash: token } = await searchParams;
+  const { token_hash: fromSupabase, check } = await searchParams;
+  const token = check ?? fromSupabase;
   if (typeof token !== "string") redirect("/app");
   return (
     <>
@@ -19,7 +20,7 @@ export default async function ConfirmPage({ searchParams }: PageProps<"/auth/con
       <p className="mt-3 mb-8 text-muted-foreground">
         One press and your address is on your profile. You keep signing in with your wallet.
       </p>
-      <ConfirmEmailButton token={token} />
+      <ConfirmEmailButton token={token} own={check !== undefined} />
     </>
   );
 }

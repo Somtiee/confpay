@@ -1,5 +1,6 @@
 import "server-only";
 import type { StaffRecord } from "@/features/copilot/findings";
+import { getAnnouncementReach } from "@/features/mail/queries";
 import { getPayment, type Payment } from "@/features/payments/queries";
 import {
   getPaidRuns,
@@ -207,6 +208,8 @@ export function recordsFor(organisationId: string, readPay: boolean) {
     /** What people got the last time a schedule paid, before this date. */
     previousOf: (planId: string, payDate: string) =>
       once(`previous/${planId}`, () => getPreviousRun({ plan_id: planId, pay_date: payDate })),
+    /** How many people a message would reach, and how many of them by email. */
+    reach: () => once("reach", () => getAnnouncementReach(organisationId)),
     readiness: () => once("readiness", () => getPayrollReadiness(organisationId)),
     paidRuns: () => once("paid", () => getPaidRuns(organisationId, 60)),
     clashes: (kind: RunKind, payDate: string) => getClashes(organisationId, kind, payDate),

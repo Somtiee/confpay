@@ -10,6 +10,7 @@ import {
   getPayrollDraft,
   validatePayrollRecords,
 } from "./check";
+import { createMessageDraft } from "./message";
 import { createPayrollDraft } from "./propose";
 import {
   findPeopleTool,
@@ -25,7 +26,8 @@ import {
 
 /**
  * Everything the copilot can do, which is all of it: read, check and propose. Nothing here submits,
- * approves, signs or pays, changes a role, a policy or a record, or runs a query a model wrote.
+ * approves, signs or pays, sends an email, changes a role, a policy or a record, or runs a query a
+ * model wrote.
  */
 export const TOOLS: readonly Tool[] = [
   getPayrollSummary,
@@ -39,6 +41,7 @@ export const TOOLS: readonly Tool[] = [
   checkRecipientEligibility,
   checkWalletDestinations,
   createPayrollDraft,
+  createMessageDraft,
   getPayrollDraft,
   getScheduleDetails,
   getPaymentStatus,

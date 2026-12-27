@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { postAnnouncement } from "@/features/announcements/actions";
 import { createRun, prepareNextCycle, saveRun } from "@/features/payroll/actions";
 import { getRun } from "@/features/payroll/queries";
 import { authoriseEmployer } from "@/server/auth/session";
@@ -6,7 +7,7 @@ import { cycleAhead, type Draft } from "@/server/copilot/draft";
 import { recordsFor } from "@/server/copilot/records";
 import { claimDraft, settleDraft } from "@/server/copilot/store";
 import { contextOf, id, person, plan } from "@/server/copilot/testing";
-import { confirmProposal } from "./actions";
+import { confirmMessage, confirmProposal } from "./actions";
 
 vi.mock("@/env/server", () => ({ serverEnv: { DATA_ENCRYPTION_KEY: "k".repeat(44) } }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -15,6 +16,9 @@ vi.mock("@/server/auth/session", () => ({ authoriseEmployer: vi.fn() }));
 vi.mock("@/features/workforce/queries", () => ({
   getOrganisationSettings: async () => ({ admins_read_pay: false }),
 }));
+vi.mock("@/features/announcements/actions", () => ({ postAnnouncement: vi.fn() }));
+vi.mock("@/features/mail/actions", () => ({ saveMailRules: vi.fn() }));
+vi.mock("@/features/mail/queries", () => ({ getMailSettings: vi.fn() }));
 vi.mock("@/features/payroll/actions", () => ({
   createRun: vi.fn(),
   prepareNextCycle: vi.fn(),
@@ -80,7 +84,9 @@ it("prepares a confirmed cycle through the payroll service, once", async () => {
   vi.mocked(claimDraft).mockResolvedValue(await cycle());
   expect(await confirm()).toEqual({ ok: true, data: { runId: "run-1" } });
   expect(prepareNextCycle).toHaveBeenCalledExactlyOnceWith(id(50));
-  expect(settleDraft).toHaveBeenCalledExactlyOnceWith(proposal, "confirmed", "run-1");
+  expect(settleDraft).toHaveBeenCalledExactlyOnceWith(proposal, "confirmed", {
+    runId: "run-1",
+  });
 });
 
 it("saves nothing when pay changed after the preview", async () => {
@@ -129,5 +135,51 @@ it.each(["admin", "auditor", "employee"])("is not for %s without permission", as
 
 it("does not take a made-up name", async () => {
   expect(await confirmProposal(organisation, "1 or 1=1")).toMatchObject({ ok: false });
+  expect(claimDraft).not.toHaveBeenCalled();
+});
+
+const announcement: Draft = {
+  type: "announcement",
+  title: "Closed",
+  body: "On Friday.",
+  audience: "employee",
+  byEmail: false,
+};
+const send = (byEmail = true) => confirmMessage(organisation, proposal, byEmail);
+
+it("posts a message as the person who confirmed it, and emails it only if they said so", async () => {
+  vi.mocked(claimDraft).mockResolvedValue(announcement);
+  vi.mocked(postAnnouncement).mockResolvedValue({ ok: true, data: "post-1" });
+  expect(await send(true)).toMatchObject({ ok: true });
+  expect(postAnnouncement).toHaveBeenCalledExactlyOnceWith(organisation, {
+    title: "Closed",
+    body: "On Friday.",
+    audience: "employee",
+    byEmail: true,
+  });
+  expect(settleDraft).toHaveBeenCalledExactlyOnceWith(proposal, "confirmed", {
+    announcementId: "post-1",
+  });
+});
+
+it("keeps the draft when the organisation does not let this person send", async () => {
+  vi.mocked(claimDraft).mockResolvedValue(announcement);
+  vi.mocked(postAnnouncement).mockResolvedValue({ ok: false, message: "An owner decides." });
+  expect(await send()).toEqual({ ok: false, message: "An owner decides." });
+  expect(settleDraft).toHaveBeenCalledExactlyOnceWith(proposal, "proposed");
+});
+
+it("does not take a pay run for a message, or the other way round", async () => {
+  vi.mocked(claimDraft).mockResolvedValue(bonus);
+  expect(await send()).toMatchObject({ ok: false });
+  vi.mocked(claimDraft).mockResolvedValue(announcement);
+  expect(await confirm()).toMatchObject({ ok: false });
+  expect(postAnnouncement).not.toHaveBeenCalled();
+  expect(createRun).not.toHaveBeenCalled();
+});
+
+it("does not even open a message for an auditor", async () => {
+  asRole("auditor");
+  expect(await send()).toMatchObject({ ok: false });
   expect(claimDraft).not.toHaveBeenCalled();
 });

@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated 27 December 2026, after Prompt 09 (employee portal).
+Updated 27 December 2026, after Prompt 10 (email through Gmail).
 
 ## Built
 
@@ -29,7 +29,7 @@ Updated 27 December 2026, after Prompt 09 (employee portal).
 | Documents with versions, both ways, payslips included         | Done; encrypted by our server. Needs `DATA_ENCRYPTION_KEY`                         |
 | Pay wallet history and optional approval                      | Done; payments and payroll follow it                                               |
 | Who else reads pay, alerts, session length, devices           | Done                                                                               |
-| Notifications                                                 | Done in the app, with read and unread and a choice of topics                       |
+| Notifications                                                 | Done in the app, with read and unread and a choice of topics; by email as an extra |
 | Schedules: weekly, two-weekly, twice monthly, monthly, custom | Done; the database prepares due runs by itself, with nobody signed in              |
 | Pay calendar: time zone, working days, days off               | Done                                                                               |
 | Payroll Studio: people, amounts, bonuses, review              | Done; drafts are encrypted, saved, compared with last time                         |
@@ -50,14 +50,27 @@ Updated 27 December 2026, after Prompt 09 (employee portal).
 | Employee portal: overview, balance, payments, paydays, wallet | Done; run on the live testnet. See EMPLOYEE_PORTAL.md                              |
 | Payslips made from checked payroll payments, with PDF         | Done; amounts encrypted by our server                                              |
 | Receipts as PDF, with and without the amount                  | Done                                                                               |
-| Announcements to everyone who is paid                         | Done; in the app                                                                   |
+| Announcements to everyone, employees or contractors           | Done; in the app, and by email if wanted                                           |
+| Gmail: connect, test, check, disconnect                       | Done against a stand-in for Google; **not yet run with a real account**            |
+| Emails: invitations, reminders, approvals, payments, payslips | Done; queue, retries, limits, log. No amounts, one recipient each                  |
+| Email choices, for organisations and for each person          | Done                                                                               |
+| Copilot: drafts of announcements and invitation notes         | Done; a person reads and sends them                                                |
+| Privacy policy page                                           | Done; Google asks for one                                                          |
 | Transactions and payment status                               | Done; from records the server checked on chain                                     |
-| Optional, confirmed email address                             | Done; needs an SMTP server to reach people outside the Supabase team               |
+| Optional, confirmed email address                             | Done; through the organisation's Gmail, or an SMTP server set up in Supabase       |
 | Cancelling a payment, also after it was authorised            | Done; refused once anything is being sent                                          |
 | Contract toolchain                                            | Done; local and live-fork tests pass                                               |
 | CI                                                            | Written; runs on GitHub                                                            |
 
 ### How it was checked
+
+- **Email** (Prompt 10): automated tests run the application's code, the real database rules and Google's own
+  library against a local server that plays Google: connecting, forged and reused answers, a missing
+  permission, revoked and expired keys, two organisations, retries, breaks, no answer, duplicates. In a browser
+  on a local copy: connecting, a test, invitations, a confirmed address, a reminder, announcements, a copilot
+  draft posted by a person, lost access, reconnecting and disconnecting. The changed pages were checked with
+  axe-core at 320, 390 and 1280 pixels, and before the database update as well. The emails were looked at in
+  Chromium in both themes. **Not checked: a real Google account, and how Gmail, Outlook or Apple Mail show them.**
 
 - **The employee portal** ran in a browser against a local copy of the stack and the real test network: a new
   person went from an invitation to their portal, changed their pay wallet and had it approved; another opened
@@ -128,8 +141,7 @@ Updated 27 December 2026, after Prompt 09 (employee portal).
 
 - Payment without a person. Schedules prepare; people approve and sign ([docs/PAYROLL.md](./docs/PAYROLL.md)).
 - Taxes, hours and holiday calendars of countries.
-- Emailing invitations or notifications, and any Gmail connection. The inviter copies the link. The
-  choices for email are stored and marked as not working yet.
+- Reading mail, attachments, and providers other than Gmail. All on purpose or for later.
 - Changing the encryption key, and automatic retention limits.
 - Deleting an account, leaving an organisation, recovering a lost only wallet.
 - Contracts: `contracts/src` is empty on purpose. The treasury uses Zama's token directly.
@@ -137,7 +149,11 @@ Updated 27 December 2026, after Prompt 09 (employee portal).
 
 ## Blockers
 
-None. All migrations have been run on the hosted database.
+- **Email on the hosted site** needs three things only the project owner can do: run
+  `20270104000000_mail.sql`, make a Google client, and put its two values into Vercel. Until then the site
+  works as before.
+- **Google's verification is not done.** Before it, only accounts listed as test users can connect, for 7 days
+  at a time. What Google wants is in [docs/GMAIL.md](./docs/GMAIL.md#what-google-still-has-to-approve).
 
 ## Known gaps
 

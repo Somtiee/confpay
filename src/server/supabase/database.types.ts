@@ -208,9 +208,19 @@ export type UserSettings = {
   app_people: boolean;
   app_documents: boolean;
   app_announcements: boolean;
+  app_reminders: boolean;
+  app_approvals: boolean;
+  app_payslips: boolean;
+  /** Whether anything comes by email at all. Confirming an address switches it on. */
+  email_enabled: boolean;
+  email_reminders: boolean;
+  email_approvals: boolean;
   email_payments: boolean;
-  email_people: boolean;
+  email_payslips: boolean;
   email_documents: boolean;
+  email_people: boolean;
+  email_announcements: boolean;
+  email_security: boolean;
 };
 export type OrganisationSettings = {
   admins_read_pay: boolean;
@@ -218,7 +228,42 @@ export type OrganisationSettings = {
   approve_payout_wallets: boolean;
   notify_approvers: boolean;
   notify_wallet_changes: boolean;
+};
+/** What an organisation's mailbox sends. */
+export type MailSettings = {
   email_invitations: boolean;
+  email_reminders: boolean;
+  email_approvals: boolean;
+  email_payments: boolean;
+  email_payslips: boolean;
+  email_documents: boolean;
+  email_people: boolean;
+  email_announcements: boolean;
+  email_senders: "managers" | "payroll";
+  reminder_days: number;
+  invitation_note: string | null;
+};
+export type Audience = "everyone" | "employee" | "contractor";
+export type MailState = "waiting" | "sending" | "sent" | "failed" | "cancelled" | "unclear";
+export type MailBreak = "revoked" | "permission" | "blocked";
+/** What an email is made from. Read right before it is sent, so it says what is true then. */
+export type LetterFacts = {
+  kind: string;
+  details: Record<string, string>;
+  to: string;
+  name: string | null;
+  organisation: string;
+  workspace: "employer" | "employee";
+  invitation: {
+    id: string;
+    wallet: string;
+    role: MemberRole;
+    expires: string;
+    note: string | null;
+    by: string | null;
+  } | null;
+  announcement: { title: string; body: string } | null;
+  by: string | null;
 };
 export type DocumentKind = "contract" | "payslip" | "statement" | "identity" | "tax" | "other";
 export type MediaType = "application/pdf" | "image/png" | "image/jpeg";
@@ -536,13 +581,31 @@ export type Database = {
         Update: Partial<UserSettings>;
         Relationships: [];
       };
-      organisation_settings: ReadOnly<{ organisation_id: string } & OrganisationSettings>;
+      organisation_settings: ReadOnly<
+        { organisation_id: string } & OrganisationSettings & MailSettings
+      >;
+      /** For owners and admins. The address and what it was about are not given out. */
+      mail_messages: ReadOnly<{
+        id: string;
+        organisation_id: string;
+        recipient: string;
+        kind: string;
+        subject_id: string | null;
+        status: MailState;
+        attempts: number;
+        error_code: string | null;
+        next_try_at: string;
+        created_at: string;
+        ended_at: string | null;
+      }>;
       announcements: ReadOnly<{
         id: string;
         organisation_id: string;
         title: string;
         body: string;
         created_at: string;
+        audience: Audience;
+        by_email: boolean;
       }>;
       payroll_calendars: ReadOnly<{
         organisation_id: string;
@@ -723,6 +786,8 @@ export type Database = {
           target_action: string;
           result: "confirmed" | "discarded" | "proposed";
           saved_run?: string;
+          saved_announcement?: string;
+          saved_note?: boolean;
         };
         Returns: undefined;
       };
@@ -837,9 +902,149 @@ export type Database = {
         }[];
       };
       post_announcement: {
-        Args: { target_organisation: string; heading: string; message: string };
+        Args: {
+          target_organisation: string;
+          heading: string;
+          message: string;
+          meant_for?: Audience;
+          also_by_email?: boolean;
+        };
         Returns: string;
       };
+      announcement_reach: {
+        Args: { target_organisation: string };
+        Returns: { audience: Audience; people: number; by_email: number }[];
+      };
+      upcoming_reminders: {
+        Args: { target_organisation: string };
+        Returns: {
+          run_id: string;
+          run_name: string;
+          pay_date: string;
+          reminded_at: string | null;
+          goes_out: string;
+          people: number;
+          by_email: number;
+        }[];
+      };
+      remind_of_payday: { Args: { target_run: string }; Returns: undefined };
+      email_invitation: {
+        Args: { target_invitation: string; to_address?: string };
+        Returns: string;
+      };
+      mail_progress: {
+        Args: { target_organisation: string; event: "invitation" | "announcement.posted" };
+        Returns: {
+          subject_id: string;
+          sent: number;
+          waiting: number;
+          failed: number;
+          last_at: string;
+        }[];
+      };
+      begin_mail_connection: {
+        Args: { target_organisation: string; given_state_hash: string; sealed_secrets: string };
+        Returns: undefined;
+      };
+      take_mail_attempt: {
+        Args: { given_state_hash: string };
+        Returns: { organisation_id: string; sealed: string }[];
+      };
+      /** Answers with a key to hand back to Google, if one is no longer needed. */
+      save_mail_connection: {
+        Args: {
+          target_user: string;
+          target_organisation: string;
+          account_address: string;
+          account_subject: string;
+          refresh_token: string;
+          access_token: string;
+          access_expires: string;
+          site: string;
+        };
+        Returns: string | null;
+      };
+      end_mail_connection: {
+        Args: { target_user: string; target_organisation: string };
+        Returns: string | null;
+      };
+      open_mail_connection: {
+        Args: { target_organisation: string };
+        Returns: {
+          address: string;
+          sealed_refresh: string;
+          sealed_access: string | null;
+          access_until: string | null;
+        }[];
+      };
+      keep_mail_access: {
+        Args: {
+          target_organisation: string;
+          given_refresh: string;
+          access_token: string;
+          access_expires: string;
+        };
+        Returns: undefined;
+      };
+      break_mail_connection: {
+        Args: { target_organisation: string; given_refresh: string; reason: MailBreak };
+        Returns: undefined;
+      };
+      pause_mail: { Args: { target_organisation: string; until: string }; Returns: undefined };
+      mail_status: {
+        Args: { target_organisation: string };
+        Returns: {
+          state: "none" | "connected" | "broken";
+          /** For owners and admins, like who connected it. */
+          address: string | null;
+          because: MailBreak | null;
+          connected_by: string | null;
+          connected_at: string | null;
+          checked_at: string | null;
+          paused_until: string | null;
+          may_send: boolean;
+          waiting: number;
+          sent_today: number;
+        }[];
+      };
+      my_mailbox: { Args: Record<never, never>; Returns: string | null };
+      change_mail_rules: {
+        Args: {
+          target_organisation: string;
+          senders: MailSettings["email_senders"];
+          days: number;
+          note: string;
+        };
+        Returns: undefined;
+      };
+      send_test_mail: { Args: { target_organisation: string }; Returns: string };
+      retry_mail: { Args: { target_message: string }; Returns: undefined };
+      begin_address_check: {
+        Args: { new_address: string; given_token_hash: string; sealed_token: string };
+        Returns: string;
+      };
+      take_address_check: {
+        Args: { given_token_hash: string };
+        Returns: { user_id: string; address: string }[];
+      };
+      claim_mail: {
+        Args: { how_many: number };
+        Returns: { message_id: string; organisation_id: string }[];
+      };
+      start_mail: { Args: { target_message: string }; Returns: LetterFacts | null };
+      finish_mail: {
+        Args: {
+          target_message: string;
+          result: "sent" | "retry" | "failed" | "unclear";
+          error?: string;
+          accepted_as?: string;
+          wait_seconds?: number;
+        };
+        Returns: MailState | null;
+      };
+      release_mail: { Args: { target_message: string }; Returns: undefined };
+      claim_mail_checks: { Args: { how_many: number }; Returns: string[] };
+      accept_mail_ticket: { Args: { given_ticket: string }; Returns: undefined };
       remove_announcement: { Args: { target_announcement: string }; Returns: undefined };
       my_payment_sender: { Args: { target_transfer: string }; Returns: string | null };
       my_pay_record: {
@@ -967,7 +1172,7 @@ export type Database = {
       change_organisation_setting: {
         Args: {
           target_organisation: string;
-          setting: keyof OrganisationSettings;
+          setting: string;
           enabled: boolean;
         };
         Returns: undefined;

@@ -36,6 +36,8 @@ import { CopyLink } from "@/features/people/copy-link";
 import { invitationLink } from "@/features/people/invitation-link";
 import { AgreedPay } from "@/features/workforce/agreed-pay";
 import { EMPLOYMENT_BASES, labelOf } from "@/features/workforce/fields";
+import { EmailInvitationButton } from "@/features/mail/email-invitation";
+import { canEmailInvitations } from "@/features/mail/queries";
 import { InviteAgainButton } from "@/features/workforce/invite-again";
 import { PAY_STATES } from "@/features/workforce/pay-state";
 import { PayoutCard } from "@/features/workforce/payout-card";
@@ -84,7 +86,7 @@ export default async function WorkerPage({
         ]),
       ),
     });
-  const [settings, summary, payments, documents, activity] = await Promise.all([
+  const [settings, summary, payments, documents, activity, emails] = await Promise.all([
     getOrganisationSettings(organisationId),
     getWorkforceSummary(organisationId),
     userId ? getPaymentPage(organisationId, { recipientId: userId, ...pageOf("payments") }) : NONE,
@@ -92,6 +94,7 @@ export default async function WorkerPage({
     readsAuditLog(role) && userId
       ? getActivityPage(organisationId, { subjectId: userId, ...pageOf("history") })
       : NONE,
+    status === "invited" && canEmailInvitations(organisationId),
   ]);
   // Nobody but an owner changes their own record. The database holds to that as well.
   const edits = runsWorkforce(role) && (role === "owner" || userId !== session.userId);
@@ -212,6 +215,15 @@ export default async function WorkerPage({
                       {worker.invitation?.open &&
                       new Date(worker.invitation.expiresAt) > new Date() ? (
                         <CopyLink link={invitationLink(worker.invitation.id)} size="sm" />
+                      ) : null}
+                      {emails &&
+                      worker.invitation?.open &&
+                      new Date(worker.invitation.expiresAt) > new Date() ? (
+                        <EmailInvitationButton
+                          invitationId={worker.invitation.id}
+                          who={worker.name}
+                          address={worker.email}
+                        />
                       ) : null}
                       <InviteAgainButton organisationId={organisationId} workerId={workerId} />
                       {worker.invitation?.open ? (

@@ -86,6 +86,8 @@ export type InvitationRecord = {
   state: InvitationState;
   /** The latest for someone who has not joined, so a new one can take its place. */
   renewable: boolean;
+  /** The contact address on record, to email it to. */
+  email: string | null;
 };
 
 /** The invitations of people to pay, answered ones included, newest first. */
@@ -95,7 +97,7 @@ export async function getWorkforceInvitations(organisationId: string): Promise<I
   )
     .from("invitations")
     .select(
-      "id, wallet_address, role, worker_id, created_at, expires_at, accepted_at, revoked_at, workers(worker_name, status)",
+      "id, wallet_address, role, worker_id, created_at, expires_at, accepted_at, revoked_at, workers(worker_name, status, contact_email)",
     )
     .eq("organisation_id", organisationId)
     .in("role", ["employee", "contractor"])
@@ -110,6 +112,7 @@ export async function getWorkforceInvitations(organisationId: string): Promise<I
     renewable: row.workers?.status === "invited" && latest.get(row.worker_id) === row.id,
     wallet: row.wallet_address!,
     role: row.role,
+    email: row.workers?.contact_email ?? null,
     name: row.workers?.worker_name ?? null,
     workerId: row.worker_id,
     createdAt: row.created_at,

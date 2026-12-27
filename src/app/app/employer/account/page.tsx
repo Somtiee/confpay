@@ -5,7 +5,7 @@ import { employerModules } from "@/config/modules";
 import { SessionSettings } from "@/features/auth/session-settings";
 import { EmailSettings } from "@/features/contact-email/email-settings";
 import { NotificationSettings } from "@/features/preferences/notification-settings";
-import { getDevices, getOwnSettings } from "@/features/preferences/queries";
+import { getDevices, getEmailReach, getOwnSettings } from "@/features/preferences/queries";
 import { ProfileForm } from "@/features/profile/profile-form";
 import { SignInWallets } from "@/features/wallets/own-wallets";
 import { getOwnWallets } from "@/features/wallets/queries";
@@ -17,10 +17,11 @@ export const metadata: Metadata = { title: employerModules.account.label };
 export default async function AccountPage() {
   const { session } = await requireWorkspace("employer");
   const { profile } = session;
-  const [wallets, settings, devices] = await Promise.all([
+  const [wallets, settings, devices, reach] = await Promise.all([
     getOwnWallets(session.userId),
     getOwnSettings(session.userId),
     getDevices(session.userId),
+    getEmailReach(),
   ]);
   return (
     <>
@@ -41,8 +42,13 @@ export default async function AccountPage() {
       >
         <SignInWallets wallets={wallets} current={session.wallet} />
       </SettingsSection>
-      <EmailSettings email={session.email} />
-      <NotificationSettings settings={settings} email={session.email} />
+      <EmailSettings email={session.email} mailbox={reach.mailbox} />
+      <NotificationSettings
+        settings={settings}
+        email={session.email}
+        workspaces={session.memberships.map(({ workspace }) => workspace)}
+        {...reach}
+      />
       <SessionSettings
         devices={devices}
         current={session.sessionId}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientEnvSchema, parseEnv, serverEnvSchema } from "./schema";
+import { clientEnvSchema, parseEnv, readGoogle, serverEnvSchema } from "./schema";
 
 describe("client environment", () => {
   it("accepts an empty environment, treating empty strings as unset", () => {
@@ -49,4 +49,33 @@ it.each([
   const attempt = () => parseEnv(serverEnvSchema, { [name]: "my-secret-thing" });
   expect(attempt).toThrow(complaint);
   expect(attempt).not.toThrow(/my-secret-thing/);
+});
+
+describe("the Google client", () => {
+  const id = "123-abc.apps.googleusercontent.com";
+  const secret = "GOCSPX-0123456789abcdef";
+  it("is optional", () => {
+    expect(readGoogle({ GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: undefined })).toEqual({
+      client: null,
+    });
+    expect(readGoogle({ GOOGLE_CLIENT_ID: ` ${id}`, GOOGLE_CLIENT_SECRET: secret })).toEqual({
+      client: { id, secret },
+    });
+  });
+
+  it.each([
+    [id, undefined],
+    [undefined, secret],
+    ["my-client", secret],
+    [id, id],
+    [id, "short-secret"],
+  ])("is off, and stops nothing else, when it is wrong: %s, %s", (one, other) => {
+    const { client, problem } = readGoogle({
+      GOOGLE_CLIENT_ID: one,
+      GOOGLE_CLIENT_SECRET: other,
+    });
+    expect(client).toBeNull();
+    expect(problem).toMatch(/GOOGLE_CLIENT_(ID|SECRET)/);
+    expect(problem).not.toMatch(/GOCSPX|short-secret|my-client/);
+  });
 });

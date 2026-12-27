@@ -4,7 +4,7 @@ import { createRun, prepareNextCycle, saveRun } from "@/features/payroll/actions
 import { newLine } from "@/features/payroll/lines";
 import { getRun } from "@/features/payroll/queries";
 import { type ActionResult, failed } from "@/lib/action-result";
-import { cycleAhead, type Draft } from "./draft";
+import { cycleAhead, type RunDraft } from "./draft";
 import type { Records } from "./records";
 import { TOKEN } from "./tools/shared";
 
@@ -20,7 +20,7 @@ export async function saveDraft(
     organisationId,
     proposalId,
     draft,
-  }: { organisationId: string; proposalId: string; draft: Draft },
+  }: { organisationId: string; proposalId: string; draft: RunDraft },
   records: Records,
 ): Promise<ActionResult<string>> {
   if (draft.type === "cycle") {

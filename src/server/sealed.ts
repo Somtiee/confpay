@@ -17,7 +17,7 @@ const VERSION = "v1.";
 /** Without a key, agreed pay and documents are switched off. Nothing falls back to plain text. */
 export const sealingConfigured = Boolean(serverEnv.DATA_ENCRYPTION_KEY);
 
-type Purpose = "pay" | "document" | "copilot";
+type Purpose = "pay" | "document" | "copilot" | "mail";
 
 function keyFor(purpose: Purpose): Buffer {
   if (!serverEnv.DATA_ENCRYPTION_KEY) throw new Error("DATA_ENCRYPTION_KEY is not configured");
@@ -44,18 +44,22 @@ export function openBytes(purpose: Purpose, context: string, sealed: Uint8Array)
   return Buffer.concat([decipher.update(data.subarray(IV, -TAG)), decipher.final()]);
 }
 
-/** Words and drafts of the copilot, bound to what they belong to. */
-export const sealText = (context: string, text: string) =>
-  VERSION + sealBytes("copilot", context, Buffer.from(text)).toString("base64url");
+const sealFor = (purpose: Purpose) => (context: string, text: string) =>
+  VERSION + sealBytes(purpose, context, Buffer.from(text)).toString("base64url");
 
-export function openText(context: string, sealed: string): string {
+const openFor = (purpose: Purpose) => (context: string, sealed: string) => {
   if (!sealed.startsWith(VERSION)) throw new Error("Unknown format of sealed text");
-  return openBytes(
-    "copilot",
-    context,
-    Buffer.from(sealed.slice(VERSION.length), "base64url"),
-  ).toString();
-}
+  const data = Buffer.from(sealed.slice(VERSION.length), "base64url");
+  return openBytes(purpose, context, data).toString();
+};
+
+/** Words and drafts of the copilot, bound to what they belong to. */
+export const sealText = sealFor("copilot");
+export const openText = openFor("copilot");
+
+/** The keys to a connected mailbox, and links that are on their way to one. */
+export const sealMailSecret = sealFor("mail");
+export const openMailSecret = openFor("mail");
 
 const payContext = (workerId: string, unit: string) => `${workerId}/${unit}`;
 

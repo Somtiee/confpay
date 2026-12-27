@@ -243,14 +243,16 @@ export async function claimDraft(actionId: string): Promise<Draft | { refused: s
 export async function settleDraft(
   actionId: string,
   result: "confirmed" | "discarded" | "proposed",
-  runId?: string,
+  saved: { runId?: string; announcementId?: string; note?: boolean } = {},
 ): Promise<string | null> {
   const { error } = await (
     await requireSupabase()
   ).rpc("settle_copilot_proposal", {
     target_action: actionId,
     result,
-    ...(runId ? { saved_run: runId } : {}),
+    ...(saved.runId ? { saved_run: saved.runId } : {}),
+    ...(saved.announcementId ? { saved_announcement: saved.announcementId } : {}),
+    ...(saved.note ? { saved_note: true } : {}),
   });
   return error?.message ?? null;
 }
