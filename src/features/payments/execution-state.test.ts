@@ -127,6 +127,7 @@ it("tells people what to do about everything that is not going well", () => {
 it("has words for why an attempt ended", () => {
   const released = { id: 1, kind: "released", at: "", actor: null, hash: null } as const;
   expect(describeEvent({ ...released, reason: "declined" })).toContain("Declined");
+  expect(describeEvent({ ...released, reason: "signing_rejected" })).toContain("Declined");
   expect(describeEvent({ ...released, reason: "no_gas" })).toBe("Stopped before anything was sent");
   expect(describeEvent({ ...released, reason: null })).toBe("Given up without paying");
 });

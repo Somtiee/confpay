@@ -134,6 +134,19 @@ What was seen on the way:
 `0x4ef92be696df4e069872d39dd95033240ec1c80410c1f44e6ec0f2ea0e0e5876`, opened by both sides, and all six
 unauthorised decryptions refused by Zama's network.
 
+### On the hosted site
+
+The same day, at `confpay.vercel.app` with its own database: one payment of 1.15 to a test employee.
+
+1. Declined in the wallet. Nothing was sent.
+2. The browser was closed while the amount was being encrypted. The scheduler looked, found nothing, and the
+   attempt stayed open until the payer said that nothing was sent and the chain agreed.
+3. Sent, with the wallet's answer withheld and the browser closed. When the page was next opened, three
+   minutes later, the scheduler had already found the transaction and settled it. The treasury's wallet then
+   opened the amount, and only then did the page say paid. Nothing was sent again.
+
+Transaction `0xda1bdb0e3d2ba06682793074335ecdd22d8c09336e1f4b62a77e09bb0077b65a`, block 150947454.
+
 **Real, simulated and local.** Everything above is on the live testnet. The unit and component tests use a
 simulated chain and wallet, and the contract tests simulated encryption. Replaced and dropped
 transactions, invalid proofs in the page, and a decryption service that is down were tested only that way.

@@ -307,5 +307,8 @@ const ENDINGS: Record<TransferEnd, string> = {
 /** A code for what went wrong is only kept when the wallet was never asked. */
 export const describeEvent = ({ kind, reason }: AttemptEvent) =>
   kind === "released" && reason
-    ? (ENDINGS[reason as TransferEnd] ?? ENDINGS.not_asked)
+    ? // Zama's own code for a decline is kept as the reason when there is one.
+      reason === "signing_rejected"
+      ? ENDINGS.declined
+      : (ENDINGS[reason as TransferEnd] ?? ENDINGS.not_asked)
     : EVENTS[kind];

@@ -43,7 +43,7 @@ Updated 27 December 2026, after Prompt 08 (payment execution).
 | Paying one person: prepare, approve, authorise, send          | Done; run on the live testnet, with recovery from a lost wallet reply              |
 | Payment Command Centre: checklist, fee, progress, receipts    | Done; run on the live testnet, for one person and for whole runs                   |
 | Every attempt kept, with its history                          | Done; states guarded in the database                                               |
-| Finding lost payments with no browser open                    | Done; tried locally. On the hosted site **after its migration is run**             |
+| Finding lost payments with no browser open                    | Done; run on the hosted site, by its own scheduler                                 |
 | Employee's payments and receipts, opened by their wallet      | Done; run on the live testnet                                                      |
 | Transactions and payment status                               | Done; from records the server checked on chain                                     |
 | Optional, confirmed email address                             | Done; needs an SMTP server to reach people outside the Supabase team               |
@@ -78,7 +78,7 @@ Updated 27 December 2026, after Prompt 08 (payment execution).
   the keyboard could not reach was fixed. With `openai/gpt-oss-120b` at Groq, on the hosted site, six typed requests in a test organisation were answered as meant: a question, two drafts, a summary, a request to approve and pay, which it refused, and one without an amount, where it asked. That is a first look, not a measurement.
 - **Payment execution** (Prompt 08): 83 new tests, 19 of them with a simulated wallet clicking through the
   Command Centre. On a local copy of the stack with real encryption, nine
-  payments, in three runs and one on its own, were declined, interrupted, given up, confirmed late, stopped and resumed on BNB testnet;
+  payments, in three runs and one on its own, were declined, interrupted, given up, confirmed late, stopped and resumed on BNB testnet. On the hosted site one more was declined, cut off, given up, sent with the answer lost, and found by the scheduler with no page open;
   nobody was paid twice. Details and hashes: [TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md#the-payment-command-centre).
   The browser runs for sign-in, onboarding, roles, the workforce, payroll and the copilot passed again. The new
   pages, dialogs and details were checked with axe-core from 320 to 1280 pixels in both themes; one page
@@ -126,8 +126,7 @@ Updated 27 December 2026, after Prompt 08 (payment execution).
 
 ## Blockers
 
-None in the code. The hosted database needs `supabase/migrations/20270102000000_payment_execution.sql`; until
-then the site shows a notice and does not pay.
+None. All migrations have been run on the hosted database.
 
 ## Known gaps
 
