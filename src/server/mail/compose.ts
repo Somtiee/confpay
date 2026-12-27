@@ -191,7 +191,7 @@ export function compose(facts: LetterFacts, { organisationId, code }: Address): 
           heading: `Join ${organisation} on CONFPAY`,
           paragraphs: [
             `${inviter ?? "Someone"} at ${organisation} invites you as ${ROLE_DETAILS[role].label.toLowerCase()}. CONFPAY pays people on BNB Smart Chain without showing the amounts on it.`,
-            "To accept, open the link, connect the wallet below and press Join. There is no password, and you do not need a Google account.",
+            "To accept, open the link and join with the wallet below. You do not need a Google account.",
           ],
           ...(note && { quote: note }),
           facts: [
@@ -260,7 +260,6 @@ export function compose(facts: LetterFacts, { organisationId, code }: Address): 
   const personal = !["invitation", "address.check", "test"].includes(kind);
   return {
     subject: body.heading,
-    preview: body.paragraphs[0] ?? body.heading,
     ...(personal && name && { greeting: `Hello ${name},` }),
     ...body,
     footer: [

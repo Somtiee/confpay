@@ -4,12 +4,12 @@ import { type Content, oneLine } from "./message";
 /*
  * The one look of every email. Tables and inline styles, because that is what mail programs agree
  * on. It reads well with pictures and style sheets blocked: those only add the logo and dark colours.
+ * Nothing in it is hidden, not even a preview for lists of emails: Gmail counts hidden text as a sign
+ * of spam. https://support.google.com/a/answer/81126
  */
 
 export type Letter = {
   subject: string;
-  /** What a list of emails shows after the subject. */
-  preview: string;
   heading: string;
   greeting?: string;
   paragraphs: readonly string[];
@@ -42,7 +42,7 @@ const BLUE = "#1858f5";
 const FONT =
   "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const PROMISE =
-  "CONFPAY never asks for a seed phrase, a private key or a password, in an email or anywhere else.";
+  "An email from CONFPAY never asks you for anything secret. You sign in on our site, with your wallet.";
 const TESTNET = "CONFPAY runs on a test network. Its tokens have no real value.";
 
 /** Only links to our own site, whatever ends up in a letter. */
@@ -55,8 +55,7 @@ function ownLink(href: string) {
 const lines = (value: string) => escape(value).replace(/\r?\n/g, "<br>");
 
 function html(letter: Letter) {
-  const { subject, preview, heading, greeting, paragraphs, quote, facts, code, action, notes } =
-    letter;
+  const { subject, heading, greeting, paragraphs, quote, facts, code, action, notes } = letter;
   const paragraph = (text: string, style = `color:${INK}`, name = "ink") =>
     `<p class="${name}" style="margin:0 0 16px;${FONT};font-size:16px;line-height:25px;${style}">${lines(text)}</p>`;
   const small = (content: string) =>
@@ -83,7 +82,6 @@ function html(letter: Letter) {
 </style>
 </head>
 <body class="page" style="margin:0;padding:0;background:#f7f8fa">
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${escape(preview)}${"&#847;&zwnj;&nbsp;".repeat(40)}</div>
 <table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f7f8fa" style="background:#f7f8fa">
 <tr><td align="center" style="padding:28px 12px">
 <table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:560px;background:#ffffff;border:1px solid ${LINE};border-radius:12px;overflow:hidden">

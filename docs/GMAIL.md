@@ -117,6 +117,11 @@ sign or accept: links open CONFPAY, which asks for the wallet. An invitation sti
 names, whoever reads it. What people typed is escaped, line breaks in names and subjects are removed, and
 links lead only to this site.
 
+**Spam.** Emails follow [Google's rules for senders](https://support.google.com/a/answer/81126): nothing in them is
+hidden, and links show where they lead. Where an email lands is still up to the recipient's mail program. A new
+sender is trusted less, and so is a shared domain such as `vercel.app`. Marking one as "Not spam" helps for that
+recipient.
+
 **Who decides.** Owners and administrators connect, disconnect and choose what goes out. They also choose whether
 payroll managers may send. Each person chooses for themselves, after confirming their own address. The copilot
 can write a draft; a person allowed to send reads it and presses the button.

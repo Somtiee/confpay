@@ -88,21 +88,28 @@ it("says something real in every email, with a link and a way to stop", () => {
     // The email with a code is the one that leads nowhere.
     if (!text.includes("K7MP-4Q2X")) expect(text).toContain("https://confpay.example/");
     expect(text).toContain("ada@example.com");
-    expect(text).toContain("never asks for a seed phrase");
+    expect(text).toContain("never asks you for anything secret");
   }
   expect(letter("payday.soon").text).toContain(
     `Choose which emails you get: https://confpay.example/app/open/${ORGANISATION}/employee/settings`,
   );
 });
 
+it("hides nothing, and uses no words that spam filters look for", () => {
+  for (const { html, text } of all) {
+    expect(html).not.toMatch(/display:\s*none|max-height:\s*0|font-size:\s*0|&zwnj;|&#847;/i);
+    expect(html + text).not.toMatch(/seed phrase|private key|password/i);
+  }
+});
+
 it("gives a code to type, and no link that would confirm by itself", () => {
-  const { html, text, preview, subject } = letter("address.check");
+  const { html, text, subject } = letter("address.check");
   for (const part of [html, text]) {
     expect(part).toContain("K7MP-4Q2X");
     expect(part).not.toContain("/auth/confirm");
   }
   // Not where a locked phone would show it.
-  expect(subject + preview).not.toContain("K7MP");
+  expect(subject).not.toContain("K7MP");
   expect(letter("payday.soon").html).not.toContain("K7MP");
 });
 
@@ -177,7 +184,6 @@ describe("what other people wrote", () => {
     expect(() =>
       render({
         subject: "x",
-        preview: "x",
         heading: "x",
         paragraphs: [],
         action: { label: "x", href: "https://evil.example/" },
