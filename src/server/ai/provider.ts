@@ -35,6 +35,8 @@ export interface ModelProvider {
   /** For people: who gets to read what they type. */
   company: string;
   product: string;
+  /** For people, in a sentence or two: how long the company holds on to requests. */
+  keeps: string;
   model: string;
   begin(options: {
     system: string;
@@ -48,10 +50,12 @@ export type ModelFailure =
   | "key_refused"
   | "out_of_credit"
   | "busy"
+  | "used_up"
   | "unavailable"
   | "timeout"
   | "declined"
   | "cut_off"
+  | "too_long"
   | "unreadable";
 
 /** Every way a model can let us down. It carries a reason, never what was sent or received. */

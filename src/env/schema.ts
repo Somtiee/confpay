@@ -39,8 +39,12 @@ export const serverEnvSchema = z.object({
   ANTHROPIC_API_KEY: optional(
     z.string().refine((key) => key.startsWith("sk-ant-"), "does not look like an Anthropic key"),
   ),
+  /** The same with an open model that Groq runs, for free within limits. */
+  GROQ_API_KEY: optional(
+    z.string().refine((key) => key.startsWith("gsk_"), "does not look like a Groq key"),
+  ),
   /** Another model of the same provider. */
-  COPILOT_MODEL: optional(z.string().regex(/^[a-z0-9][a-z0-9.-]{2,79}$/, "is not a model name")),
+  COPILOT_MODEL: optional(z.string().regex(/^[a-z0-9][a-z0-9./-]{2,79}$/, "is not a model name")),
 });
 
 /** Parses variables, naming every invalid one without echoing its value. */

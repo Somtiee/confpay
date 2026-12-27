@@ -31,6 +31,7 @@ function scripted(script: Script) {
     id: "scripted",
     company: "Nobody",
     product: "Script",
+    keeps: "Nobody keeps anything.",
     model: "script-1",
     begin({ message, system }) {
       Object.assign(heard, { message, system });

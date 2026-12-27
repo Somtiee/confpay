@@ -34,6 +34,10 @@ const MODEL_NOTICES: Record<ModelFailure, string> = {
   out_of_credit:
     "The AI provider account of this site has no credit left. The built-in checks still work.",
   busy: "The AI is very busy at the moment. Wait a minute and try again, or use one of the built-in checks.",
+  used_up:
+    "This site has used up its AI allowance for now. Try again later. The built-in checks still work.",
+  too_long:
+    "That is too much for the AI at once. Press Start over and ask again, or use one of the built-in checks.",
   unavailable:
     "The AI could not be reached. Try again in a moment, or use one of the built-in checks.",
   timeout: "The AI took too long to answer. Try again, or ask for one thing at a time.",

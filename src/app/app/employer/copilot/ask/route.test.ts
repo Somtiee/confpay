@@ -31,6 +31,7 @@ const provider = {
   id: "scripted",
   company: "Nobody",
   product: "Script",
+  keeps: "Nobody keeps anything.",
   model: "script-1",
   begin: () => ({
     next: async ({ onText }: { onText: (text: string) => void }) => {

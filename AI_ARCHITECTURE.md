@@ -37,7 +37,7 @@ Browser                      CONFPAY's server                                   
 | Part                | Where                                            | What it does                                                      |
 | ------------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
 | Provider contract   | `src/server/ai/provider.ts`                      | What the copilot needs from any model. No vendor's types in it    |
-| Adapter             | `src/server/ai/anthropic.ts`                     | The one file that knows a vendor. Uses its official SDK           |
+| Adapters            | `src/server/ai/anthropic.ts`, `groq.ts`          | The only files that know a company. One each                      |
 | Choice of provider  | `src/server/ai/index.ts`                         | Reads the settings; `null` when there is none                     |
 | Tools               | `src/server/copilot/tools/`                      | The 16 tools, each with a zod schema for its arguments            |
 | Guard               | `src/server/copilot/run-tool.ts`                 | The only way to run a tool: checks, runs, records                 |
@@ -55,21 +55,34 @@ Browser                      CONFPAY's server                                   
 
 | Variable            | Meaning                                                                          |
 | ------------------- | -------------------------------------------------------------------------------- |
-| `ANTHROPIC_API_KEY` | Key for Anthropic's Claude. Server only. Without it the copilot runs checks only |
-| `COPILOT_MODEL`     | Another of its models. Leave it empty for the default in `anthropic.ts`          |
+| `ANTHROPIC_API_KEY` | Key for Anthropic's Claude, paid per question. Used when both keys are there     |
+| `GROQ_API_KEY`      | Key for open models run by Groq, free within limits                              |
+| `COPILOT_MODEL`     | Another model of the same company. Leave it empty for the default in its adapter |
 
-Set them at the host, never in the repository. Then an **owner** turns AI on for their organisation in the
+One key is enough; without any, the copilot runs its checks only. Both are read on the server alone. Set them at
+the host, never in the repository. Then an **owner** turns AI on for their organisation in the
 copilot's page, after seeing what is sent. Until both are done the text box says why it is closed. Nothing
 stands in for a model: there are no canned answers in the signed-in application. The public product page has
 scripted examples with sample people, and is labelled so.
 
-The default model has thinking built in, runs at medium effort, streams, and caches the instructions and
-tools between questions. When the provider's own safety system declines, a second model of the same provider
-is tried automatically (`fallbacks`). The default model requires the provider to keep requests for 30 days.
+**Claude** (`claude-opus-5-6`) has thinking built in, runs at medium effort, streams, and caches the
+instructions and tools between questions. When Anthropic's own safety system declines, a second model is tried
+automatically (`fallbacks`). This model requires Anthropic to keep requests for 30 days.
+
+**Groq** (`openai/gpt-oss-120b`) has a free plan without a card. Its
+[published limits](https://console.groq.com/docs/rate-limits) in December 2026 were 10 requests and 8,000 tokens
+a minute, and 100 requests and 200,000 tokens a day, **for the whole site**. A question takes about three
+requests of some 3,500 tokens, so expect 20 to 30 questions a day. The adapter waits up to 30 seconds for the
+next minute's allowance, takes only the last three questions of a conversation along, and says so when the day's
+allowance is gone. By default Groq [keeps no requests](https://console.groq.com/docs/your-data), except up to 30
+days for faults and abuse; its account settings can turn that off too.
+
+**Changing company.** Owners agreed to the one named on the page. Before you change it, turn AI off for everyone,
+so that they are asked again: `update public.copilot_settings set ai_enabled = false;`
 
 **Another provider.** Write one file that implements `ModelProvider`, choose it in `index.ts`, and add its
-key to `src/env/`. The tools, loop, interface and tests do not change. `anthropic.test.ts` shows what an
-adapter has to get right.
+key to `src/env/`. The tools, loop, interface and tests do not change. `groq.ts` needs no SDK, and
+`groq.test.ts` shows what an adapter has to get right.
 
 ## What a model sees
 
@@ -180,8 +193,8 @@ Nothing here holds names or amounts in plain text. `pg_cron` deletes what is due
 - that no tool or import leads to approving, signing or paying;
 - the loop against a scripted stand-in: hallucinated tools, endless loops, failures, stopping
   (`answer.test.ts`);
-- the adapter through the real SDK against a local server that speaks the provider's protocol
-  (`anthropic.test.ts`);
+- each adapter against a local server that speaks the provider's protocol (`anthropic.test.ts`,
+  `groq.test.ts`);
 - the endpoint: other sites, signed out, other organisations, employees, AI off (`route.test.ts`);
 - confirming: once, changed records, failures, roles (`actions.test.ts`);
 - the database's rules, limits and retention, with the real migrations (`tests/database/copilot.test.ts`).

@@ -28,7 +28,7 @@ export function AiPanel({
   owner,
 }: {
   organisationId: string;
-  provider: { company: string; product: string } | null;
+  provider: { company: string; product: string; keeps: string } | null;
   enabled: boolean;
   owner: boolean;
 }) {
@@ -60,7 +60,7 @@ export function AiPanel({
         {!provider
           ? "This site has no AI model yet, so you cannot type requests. Every check on this page works without one."
           : on
-            ? `${provider.product} by ${provider.company} understands what you type. It never sees names, wallets or amounts from your records.`
+            ? `${provider.product}, run by ${provider.company}, understands what you type. It never sees names, wallets or amounts from your records.`
             : owner
               ? "Turn it on to ask in your own words. Every check on this page works without it."
               : "An owner of your organisation can turn it on. Every check on this page works without it."}
@@ -112,8 +112,8 @@ export function AiPanel({
               </div>
             </div>
             <p className="mt-5 text-sm text-muted-foreground">
-              If you type a name or an amount yourself, that is sent too. {provider.company} may
-              keep requests for up to 30 days. The AI cannot approve, sign or pay anything.
+              If you type a name or an amount yourself, that is sent too. {provider.keeps} The AI
+              cannot approve, sign or pay anything.
             </p>
             {problem ? (
               <Alert role="alert" variant="danger" className="mt-4">

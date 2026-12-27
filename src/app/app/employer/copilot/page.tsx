@@ -85,7 +85,13 @@ export default async function CopilotPage({ searchParams }: PageProps<"/app/empl
       <Card className="divide-y xl:sticky xl:top-20">
         <AiPanel
           organisationId={organisationId}
-          provider={provider && { company: provider.company, product: provider.product }}
+          provider={
+            provider && {
+              company: provider.company,
+              product: provider.product,
+              keeps: provider.keeps,
+            }
+          }
           enabled={enabled}
           owner={owner}
         />

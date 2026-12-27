@@ -46,9 +46,10 @@ earlier email accounts, and undoing that.
 **WalletConnect (optional).** Set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` to let people scan a code with a
 phone wallet.
 
-**AI (optional).** The copilot's checks work without it. To ask in your own words, set `ANTHROPIC_API_KEY` to a
-key from [platform.claude.com](https://platform.claude.com), which costs money per question; set a spending
-limit there. An owner then turns AI on in the copilot. [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md) says what is
+**AI (optional).** The copilot's checks work without it. To ask in your own words, set one
+key: `GROQ_API_KEY` from [console.groq.com](https://console.groq.com/keys), free for some 20 to 30 questions a
+day, or `ANTHROPIC_API_KEY` from [platform.claude.com](https://platform.claude.com), which costs money per
+question; set a spending limit there. An owner then turns AI on in the copilot. [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md) says what is
 sent.
 
 **Invitations** name a wallet address. Send the link yourself: CONFPAY does not email it.

@@ -31,6 +31,7 @@ export function anthropicProvider(
     id: "anthropic",
     company: "Anthropic",
     product: "Claude",
+    keeps: "Anthropic may keep requests for up to 30 days.",
     model,
     begin({ system, tools, history, message }): ModelTurn {
       // Only ever added to: Claude's thinking is valid in the conversation that produced it.
