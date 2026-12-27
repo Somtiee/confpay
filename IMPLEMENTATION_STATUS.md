@@ -1,6 +1,7 @@
 # Implementation status
 
-Updated 27 December 2026, after Prompt 10 (email through Gmail).
+Updated 27 December 2026, after the full audit (Prompt 11). What the audit changed and found is in
+[UPDATED_IMPLEMENTATION_STATUS.md](./UPDATED_IMPLEMENTATION_STATUS.md).
 
 ## Built
 
@@ -51,7 +52,7 @@ Updated 27 December 2026, after Prompt 10 (email through Gmail).
 | Payslips made from checked payroll payments, with PDF         | Done; amounts encrypted by our server                                                      |
 | Receipts as PDF, with and without the amount                  | Done                                                                                       |
 | Announcements to everyone, employees or contractors           | Done; in the app, and by email if wanted                                                   |
-| Gmail: connect, test, check, disconnect                       | Done against a stand-in for Google; **not yet run with a real account**                    |
+| Gmail: connect, test, check, disconnect                       | Done; the project owner connected a real account and received emails                       |
 | Emails: invitations, reminders, approvals, payments, payslips | Done; queue, retries, limits, log. No amounts, one recipient each                          |
 | Email choices, for organisations and for each person          | Done                                                                                       |
 | Copilot: drafts of announcements and invitation notes         | Done; a person reads and sends them                                                        |
@@ -60,7 +61,7 @@ Updated 27 December 2026, after Prompt 10 (email through Gmail).
 | Optional, confirmed email address                             | Done; with Google, or a code sent by the organisation's Gmail; offered in both onboardings |
 | Cancelling a payment, also after it was authorised            | Done; refused once anything is being sent                                                  |
 | Contract toolchain                                            | Done; local and live-fork tests pass                                                       |
-| CI                                                            | Written; runs on GitHub                                                                    |
+| CI                                                            | Runs on every push                                                                         |
 
 ### How it was checked
 
@@ -70,7 +71,7 @@ Updated 27 December 2026, after Prompt 10 (email through Gmail).
   on a local copy: connecting (also in the onboarding, and with the box for sending left empty), a test, invitations, an address confirmed by code and by Google, a reminder, announcements, a copilot
   draft posted by a person, lost access, reconnecting and disconnecting. The changed pages were checked with
   axe-core at 320, 390 and 1280 pixels, and before the database update as well. The emails were looked at in
-  Chromium in both themes. **Not checked: a real Google account, and how Gmail, Outlook or Apple Mail show them.**
+  Chromium in both themes. The project owner then used a real Google account on the hosted site; some of the first emails went to spam. **Not checked: how Outlook or Apple Mail show them.**
 
 - **The employee portal** ran in a browser against a local copy of the stack and the real test network: a new
   person went from an invitation to their portal, changed their pay wallet and had it approved; another opened
@@ -108,7 +109,7 @@ Updated 27 December 2026, after Prompt 10 (email through Gmail).
   The browser runs for sign-in, onboarding, roles, the workforce, payroll and the copilot passed again. The new
   pages, dialogs and details were checked with axe-core from 320 to 1280 pixels in both themes; one page
   that was too wide at 320 was fixed.
-- `pnpm check` runs 599 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- `pnpm check` runs 798 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.
@@ -149,9 +150,6 @@ Updated 27 December 2026, after Prompt 10 (email through Gmail).
 
 ## Blockers
 
-- **Email on the hosted site** needs three things only the project owner can do: run
-  `20270104000000_mail.sql`, make a Google client, and put its two values into Vercel. Until then the site
-  works as before.
 - **Google's verification is not done.** Before it, only accounts listed as test users can connect, for 7 days
   at a time. What Google wants is in [docs/GMAIL.md](./docs/GMAIL.md#what-google-still-has-to-approve).
 
@@ -167,7 +165,6 @@ Updated 27 December 2026, after Prompt 10 (email through Gmail).
 - What confidentiality does not cover is in [docs/CONFIDENTIALITY.md](./docs/CONFIDENTIALITY.md#8-what-remains).
 - No payment has been made on a phone or from a smart-contract treasury. The project owner has made one on
   the hosted site with a real browser wallet.
-- No Content Security Policy yet. INTEGRATIONS.md lists what it must allow.
 - No browser end-to-end tests in the repository.
 - `@reown/appkit`, inside WalletConnect, pins zod 3.22.4, which has a high-severity advisory
   (GHSA-mrhx-c7xc-m3w5): oversized input can exhaust memory. It runs only in the visitor's own browser,

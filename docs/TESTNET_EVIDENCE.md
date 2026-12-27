@@ -175,3 +175,22 @@ service. The wallet is scripted and signs for real; the people are made up.
 
 A phone or a smart-contract treasury. The project owner has since paid someone on the hosted site with a real
 wallet extension; that transaction is not listed here because it is theirs.
+
+## The audit
+
+On 27 December 2026, between 20:38 and 21:08 UTC, with the Content Security Policy that is now in force for everything made
+through the app's screens. What it showed is in [PRIVACY_VERIFICATION.md](../PRIVACY_VERIFICATION.md) and
+[QA_REPORT.md](../QA_REPORT.md).
+
+| What                                               | Block     | Transaction                                                          |
+| -------------------------------------------------- | --------- | -------------------------------------------------------------------- |
+| Shield 600.00                                      | 150983725 | `0x0776b7a22be8309718d7fc8b230e0844f5e2c812c44e74eb4f097edb7b70fefe` |
+| **Confidential payment 250.75**, taken apart       | 150983775 | `0xcf727ddf15c0429362fe5182e4ea3fd5ee77279a7c4c34b1c5ab37eb7c62f0cb` |
+| **Confidential payment 250.75**, second run        | 150983944 | `0x60bdadbffddeb20e598e6bc44c4f942904c8d2b4665890212ddcc73af6a587c8` |
+| **Pay run**, 0.11, declined first                  | 150984718 | `0x3c94df4fcb7aaea0d67d6f715f5c81d0a593c2ef267a2fb3b18384ba84ae383e` |
+| **Pay run**, 0.12, answer lost, found by itself    | 150984788 | `0x58ced79d77618616f9c6460e21f2109c20f69063a9a644e6646054641fab3912` |
+| **Pay run**, 0.13                                  | 150985109 | `0x26ee154552eff169a433b641346ccedc0ebc2b2b4c854f6fd13e0805558f6889` |
+| Unshield 3.00, first step                          | 150987464 | `0x041ec1c990ae52c05d34bd2579c2cbfd0e74cbed348f2b2796fa4e31a8399c0a` |
+| Its second step, reverted: someone else was faster | 150987494 | `0x9902e3c52d22596545d85ef4ce22b453ccc070dee4835fdfb9dfd60426c5faa0` |
+| Unshield 2.00, first step                          | 150987583 | `0xe40f52554bc73bc3993c211c3193b3eab5144fd4b52c73b46e90a06b8062a8a2` |
+| Unshield 2.00, second step                         | 150987613 | `0x92493717e2f6f2bd7f256e8bbf3cbf16641cbf09d89c9e3d522a3853ba4d223b` |

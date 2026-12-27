@@ -108,11 +108,15 @@ public on a blockchain whatever we do. Logs hold codes and no values.
 
 ## Known limits
 
+All of them, by severity: [KNOWN_LIMITATIONS.md](./KNOWN_LIMITATIONS.md). What an internal review tried and
+fixed: [SECURITY_AUDIT.md](./SECURITY_AUDIT.md). The ones that matter most:
+
 - A wallet can keep an old request open. If someone confirms it together with a new one, both pay. The page
   asks them to look before trying again, and says so if it happens; no website can stop it.
 - Whoever controls the running server can read what it encrypts, and whoever operates the database can read
   names and amounts entered for payments.
-- There is no Content Security Policy yet, no key rotation, and no way for a person to delete an account.
+- The Content Security Policy still allows scripts written into a page. There is no key rotation, and no way
+  for a person to delete an account.
 - A person with the right to prepare payroll can prepare a wrong one, with or without the copilot. Review
   and separate approval are there for that.
 - A model may misread a request or describe a result badly. The cards show what the records say; read those
