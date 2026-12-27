@@ -22,6 +22,7 @@ import { Avatar, Person } from "@/components/product/person";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { controlStyles, Field } from "@/components/ui/field";
+import { PageButtons, PagedList, usePages } from "@/components/ui/paged-list";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs } from "@/components/ui/tabs";
@@ -288,17 +289,29 @@ export function PeoplePicker({
       (kind === "all" || person.classification === kind) &&
       `${person.name} ${person.detail}`.toLowerCase().includes(wanted),
   );
+  const { shown: visible, setPage, bar } = usePages(shown, 12);
   const payable = shown.filter(({ payState }) => PAY_STATES[payState].reason === null);
   const allChosen = payable.length > 0 && payable.every(({ workerId }) => selected.has(workerId));
   return (
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <Tabs label="Who to show" tabs={KINDS} value={kind} onValueChange={setKind} />
+        <Tabs
+          label="Who to show"
+          tabs={KINDS}
+          value={kind}
+          onValueChange={(next) => {
+            setKind(next);
+            setPage(1);
+          }}
+        />
         <SearchField
           label="Search people"
           placeholder="Name or role"
           value={query}
-          onValueChange={setQuery}
+          onValueChange={(next) => {
+            setQuery(next);
+            setPage(1);
+          }}
           className="flex-1 sm:min-w-44"
         />
       </div>
@@ -312,29 +325,32 @@ export function PeoplePicker({
           disabled={payable.length === 0}
           onClick={() => onToggle(payable, !allChosen)}
         >
-          {allChosen ? "Clear these" : "Choose all who can be paid"}
+          {allChosen ? `Clear these ${payable.length}` : "Choose all who can be paid"}
         </Button>
       </div>
-      <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-        <AnimatePresence initial={false} mode="popLayout">
-          {shown.map((person) => (
-            <motion.li
-              key={person.workerId}
-              layout
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={glide}
-            >
-              <PersonOption
-                person={person}
-                checked={selected.has(person.workerId)}
-                onChange={(add) => onToggle([person], add)}
-              />
-            </motion.li>
-          ))}
-        </AnimatePresence>
-      </ul>
+      <div data-paged>
+        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+          <AnimatePresence initial={false} mode="popLayout">
+            {visible.map((person) => (
+              <motion.li
+                key={person.workerId}
+                layout
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={glide}
+              >
+                <PersonOption
+                  person={person}
+                  checked={selected.has(person.workerId)}
+                  onChange={(add) => onToggle([person], add)}
+                />
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ul>
+        <PageButtons {...bar} label="Pages of people" className="mt-3 px-0 sm:px-0" />
+      </div>
       {shown.length === 0 ? (
         <EmptyState compact icon={UsersRound} title="Nobody here">
           <p>Nobody matches this search.</p>
@@ -405,7 +421,7 @@ function ChoosePeople({
             <p className="mt-0.5 text-sm text-muted-foreground">
               They expect to be paid, so the reason stays on record.
             </p>
-            <ul className="mt-3 divide-y rounded-md border">
+            <PagedList className="mt-3 divide-y rounded-md border">
               {leftOut.map((line) => (
                 <li
                   key={line.workerId}
@@ -428,7 +444,7 @@ function ChoosePeople({
                   </Button>
                 </li>
               ))}
-            </ul>
+            </PagedList>
           </motion.section>
         ) : null}
       </AnimatePresence>
@@ -508,7 +524,7 @@ function SetAmounts({
     );
   }
   return (
-    <ul className="divide-y">
+    <PagedList size={20} className="divide-y">
       {lines.map((line) => (
         <AmountRow
           key={line.workerId}
@@ -519,7 +535,7 @@ function SetAmounts({
           onChange={(changed) => onChange(line.workerId, changed)}
         />
       ))}
-    </ul>
+    </PagedList>
   );
 }
 
@@ -659,7 +675,7 @@ function Review({
     <div>
       {issues.length > 0 ? <IssueList issues={issues} /> : null}
       {comparison ? <div className="border-b p-4 sm:p-5">{comparison}</div> : null}
-      <ul className="divide-y">
+      <PagedList size={20} className="divide-y">
         {lines.map((line) => {
           const read = readAllocation(line, decimals);
           const parts = [
@@ -698,7 +714,7 @@ function Review({
             </li>
           );
         })}
-      </ul>
+      </PagedList>
       {children ? <div className="border-t p-4 sm:p-5">{children}</div> : null}
     </div>
   );
@@ -708,7 +724,11 @@ function Review({
 export function IssueList({ issues }: { issues: RunReview["issues"] }) {
   const sorted = [...issues].sort((a, b) => a.level.localeCompare(b.level));
   return (
-    <ul className="space-y-2 border-b p-4 text-sm sm:p-5">
+    <PagedList
+      size={6}
+      className="space-y-2 border-b p-4 text-sm sm:p-5"
+      barClassName="border-t-0 border-b"
+    >
       {sorted.map(({ workerId, name, level, message }) => (
         <li
           key={`${workerId}${message}`}
@@ -727,7 +747,7 @@ export function IssueList({ issues }: { issues: RunReview["issues"] }) {
           </span>
         </li>
       ))}
-    </ul>
+    </PagedList>
   );
 }
 

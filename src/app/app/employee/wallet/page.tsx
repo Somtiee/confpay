@@ -7,6 +7,7 @@ import { ConfidentialProvider } from "@/blockchain/providers";
 import { PageHeading } from "@/components/page-heading";
 import { SettingsSection } from "@/components/settings-section";
 import { Card, CardHeader } from "@/components/ui/card";
+import { PagedList } from "@/components/ui/paged-list";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { employeeModules } from "@/config/modules";
 import { employersOf } from "@/features/access/access";
@@ -161,7 +162,7 @@ const ChangeHistory = ({ history }: { history: Awaited<ReturnType<typeof getPayo
   history.length === 0 ? (
     <p className="text-sm text-muted-foreground">You have not chosen a wallet yet.</p>
   ) : (
-    <ol className="divide-y text-sm *:first:pt-0">
+    <PagedList size={5} className="divide-y text-sm *:first:pt-0">
       {history.map(({ id, address, from, until, verifiedAt }) => (
         <li key={id} className="py-3">
           <p className="font-mono text-xs break-all">{address}</p>
@@ -173,5 +174,5 @@ const ChangeHistory = ({ history }: { history: Awaited<ReturnType<typeof getPayo
           </p>
         </li>
       ))}
-    </ol>
+    </PagedList>
   );

@@ -5,6 +5,7 @@ import { memberName } from "@/features/people/queries";
 import type { Attempt } from "./execution-state";
 import { latestTransfer, type PaymentState, type TransferState } from "./progress";
 import type { RunKind } from "@/features/payroll/runs";
+import { type Page, readPage } from "@/lib/pages";
 import { requireSupabase } from "@/server/supabase/client";
 import type { ReceivedState } from "@/server/supabase/database.types";
 
@@ -148,8 +149,49 @@ async function loadPayments(
 }
 
 /** The organisation's payments, newest first. Row level security keeps them to the employer side. */
-export const getPayments = (organisationId: string, limit = 50) =>
+export const getPayments = (organisationId: string, limit: number) =>
   loadPayments(organisationId, { limit });
+
+/**
+ * One page of everyone the organisation has prepared a payment for, newest first. Counted in
+ * people: a pay run is one payment to many.
+ */
+export async function getPaymentPage(
+  organisationId: string,
+  {
+    page,
+    size,
+    recipientId,
+  }: { page: number; size: number; /** One person's only. */ recipientId?: string },
+): Promise<Page<{ payment: Payment; item: PaymentItem }>> {
+  const supabase = await requireSupabase();
+  const found = await readPage(
+    page,
+    size,
+    (from, to) => {
+      const query = supabase
+        .from("payment_items")
+        .select("id, request_id, payment_requests!inner(created_at)", { count: "exact" })
+        .eq("payment_requests.organisation_id", organisationId);
+      return (recipientId ? query.eq("recipient_id", recipientId) : query)
+        .order("payment_requests(created_at)", { ascending: false })
+        .order("request_id")
+        .order("id")
+        .range(from, to);
+    },
+    "Could not load the payments",
+  );
+  const ids = [...new Set(found.rows.map(({ request_id }) => request_id))];
+  const payments = ids.length > 0 ? await loadPayments(organisationId, { ids, limit: size }) : [];
+  return {
+    ...found,
+    rows: found.rows.flatMap(({ id, request_id }) => {
+      const payment = payments.find((one) => one.id === request_id);
+      const item = payment?.items.find((one) => one.id === id);
+      return payment && item ? [{ payment, item }] : [];
+    }),
+  };
+}
 
 export async function getPayment(organisationId: string, id: string): Promise<Payment | null> {
   return (await loadPayments(organisationId, { ids: [id], limit: 1 }))[0] ?? null;
@@ -224,32 +266,6 @@ export async function getExecution(requestIds: readonly string[]): Promise<Execu
     });
   }
   return { attempts, lookedAt: reconciler.data?.[0]?.answered_at ?? null };
-}
-
-/** What one person has been paid or is waiting for, newest first. */
-export async function getPaymentsTo(organisationId: string, userId: string, limit = 12) {
-  const { data, error } = await (
-    await requireSupabase()
-  )
-    .from("payment_items")
-    .select("request_id, payment_requests!inner(organisation_id, created_at)")
-    .eq("recipient_id", userId)
-    .eq("payment_requests.organisation_id", organisationId)
-    .limit(500);
-  if (error) throw new Error("Could not load the payments", { cause: error });
-  if (data.length === 0) return [];
-  const payments = await loadPayments(organisationId, {
-    ids: data
-      .sort((a, b) => b.payment_requests.created_at.localeCompare(a.payment_requests.created_at))
-      .slice(0, limit)
-      .map(({ request_id }) => request_id),
-    limit,
-  });
-  return payments.flatMap((payment) =>
-    payment.items
-      .filter(({ recipientId }) => recipientId === userId)
-      .map((item) => ({ payment, item })),
-  );
 }
 
 export type ReceivedPayment = {

@@ -1,27 +1,29 @@
 import "server-only";
 import { cache } from "react";
+import { readPage } from "@/lib/pages";
 import { requireSupabase } from "@/server/supabase/client";
 import { about } from "./about";
 
+/** What someone was told, newest first. */
 export async function getNotifications(
   organisationId: string,
-  {
-    limit = 30,
-    unread = false,
-    before,
-  }: { limit?: number; unread?: boolean; /** Only older ones than this. */ before?: number } = {},
+  { page = 1, size, unread = false }: { page?: number; size: number; unread?: boolean },
 ) {
-  let query = (await requireSupabase())
-    .from("notifications")
-    .select("id, kind, details, created_at, read_at")
-    .or(about(organisationId))
-    .order("id", { ascending: false })
-    .limit(limit);
-  if (unread) query = query.is("read_at", null);
-  if (before) query = query.lt("id", before);
-  const { data, error } = await query;
-  if (error) throw new Error("Could not load your notifications", { cause: error });
-  return data;
+  const supabase = await requireSupabase();
+  return readPage(
+    page,
+    size,
+    (from, to) => {
+      const query = supabase
+        .from("notifications")
+        .select("id, kind, details, created_at, read_at", { count: "exact" })
+        .or(about(organisationId));
+      return (unread ? query.is("read_at", null) : query)
+        .order("id", { ascending: false })
+        .range(from, to);
+    },
+    "Could not load your notifications",
+  );
 }
 
 export const countUnread = cache(async (organisationId: string): Promise<number> => {

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { glide, settle } from "@/components/motion/transitions";
 import { Button } from "@/components/ui/button";
+import { PageButtons, usePages } from "@/components/ui/paged-list";
 import { SearchField } from "@/components/ui/search-field";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Tabs } from "@/components/ui/tabs";
@@ -80,13 +81,18 @@ export function TransactionCentre({
     `${payee.name} ${payee.address} ${run}`.toLowerCase().includes(wanted),
   );
 
+  const { shown: visible, setPage, bar } = usePages(shown, 10);
+
   return (
-    <div>
+    <div data-paged>
       <div className="flex flex-col gap-3 border-b p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
         <Tabs
           label="Show payments"
           value={filter}
-          onValueChange={setFilter}
+          onValueChange={(next) => {
+            setFilter(next);
+            setPage(1);
+          }}
           tabs={FILTERS.map(({ value, label }) => ({
             value,
             label: (
@@ -103,13 +109,16 @@ export function TransactionCentre({
           label="Search payments"
           placeholder="Name, address or run"
           value={query}
-          onValueChange={setQuery}
+          onValueChange={(next) => {
+            setQuery(next);
+            setPage(1);
+          }}
           className="lg:w-64"
         />
       </div>
       <ul className="divide-y">
         <AnimatePresence initial={false} mode="popLayout">
-          {shown.map((transaction) => (
+          {visible.map((transaction) => (
             <motion.li
               key={transaction.id}
               layout="position"
@@ -144,6 +153,7 @@ export function TransactionCentre({
           ))}
         </AnimatePresence>
       </ul>
+      <PageButtons {...bar} label="Pages of payments" />
       {shown.length === 0 ? (
         <p className="flex items-center justify-center gap-2 px-5 py-14 text-sm text-muted-foreground">
           <Search aria-hidden className="size-4" /> No payment matches that.

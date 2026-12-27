@@ -1,26 +1,45 @@
 import "server-only";
 import { type MemberRole, ROLE_DETAILS } from "@/features/access/roles";
 import { shortAddress } from "@/lib/address";
+import { type Page, readPage } from "@/lib/pages";
 import { requireSupabase } from "@/server/supabase/client";
 import type { Database } from "@/server/supabase/database.types";
 
 export type Entry = Database["public"]["Tables"]["audit_log"]["Row"];
 
-export async function getActivity(
-  organisationId: string,
-  limit: number,
-  /** Only what happened to one person. */
-  subjectId?: string,
-): Promise<Entry[]> {
-  const query = (await requireSupabase())
+export async function getActivity(organisationId: string, limit: number): Promise<Entry[]> {
+  const { data, error } = await (
+    await requireSupabase()
+  )
     .from("audit_log")
     .select()
     .eq("organisation_id", organisationId)
     .order("id", { ascending: false })
     .limit(limit);
-  const { data, error } = await (subjectId ? query.eq("subject_id", subjectId) : query);
   if (error) throw new Error("Could not load the activity", { cause: error });
   return data;
+}
+
+/** One page of everything that was done, or of what happened to one person. */
+export async function getActivityPage(
+  organisationId: string,
+  { page, size, subjectId }: { page: number; size: number; subjectId?: string },
+): Promise<Page<Entry>> {
+  const supabase = await requireSupabase();
+  return readPage(
+    page,
+    size,
+    (from, to) => {
+      const query = supabase
+        .from("audit_log")
+        .select("*", { count: "exact" })
+        .eq("organisation_id", organisationId);
+      return (subjectId ? query.eq("subject_id", subjectId) : query)
+        .order("id", { ascending: false })
+        .range(from, to);
+    },
+    "Could not load the activity",
+  );
 }
 
 const roleName = (role: string | undefined) =>

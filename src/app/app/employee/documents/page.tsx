@@ -4,6 +4,7 @@ import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { PapersNav } from "@/components/workspace/employee-sections";
 import { employeeModules } from "@/config/modules";
 import { DocumentList } from "@/features/documents/document-list";
@@ -11,33 +12,38 @@ import { getDocuments } from "@/features/documents/queries";
 import { OWN_KINDS } from "@/features/documents/schema";
 import { UploadDialog } from "@/features/documents/upload-dialog";
 import { getOwnEmployment } from "@/features/workforce/queries";
+import { pageFrom } from "@/lib/pages";
 import { requireWorkspace } from "@/server/auth/session";
 import { sealingConfigured } from "@/server/sealed";
 
 const { documents: page } = employeeModules;
 
+const SIZE = 10;
+
 export const metadata: Metadata = { title: page.label };
 
-export default async function EmployeeDocumentsPage() {
+export default async function EmployeeDocumentsPage({
+  searchParams,
+}: PageProps<"/app/employee/documents">) {
   const { session, membership } = await requireWorkspace("employee");
   const { organisationId, organisationName } = membership;
-  const [all, record] = await Promise.all([
-    getDocuments(organisationId),
+  const pages = await searchParams;
+  const load = (themselves: boolean, asked: string | string[] | undefined) =>
+    getDocuments(
+      organisationId,
+      { payslips: "none", addedBy: { user: session.userId, themselves } },
+      pageFrom(asked),
+      SIZE,
+    );
+  const [theirs, own, record] = await Promise.all([
+    load(false, pages.page),
+    load(true, pages.sent),
     getOwnEmployment(organisationId),
   ]);
-  const documents = all
-    .filter(({ kind }) => kind !== "payslip")
-    .map((document) => ({ ...document, manages: false }));
   const groups = [
-    {
-      title: `From ${organisationName}`,
-      inside: documents.filter(({ createdBy }) => createdBy !== session.userId),
-    },
-    {
-      title: "From you",
-      inside: documents.filter(({ createdBy }) => createdBy === session.userId),
-    },
-  ].filter(({ inside }) => inside.length > 0);
+    { id: "page", other: "sent", title: `From ${organisationName}`, found: theirs },
+    { id: "sent", other: "page", title: "From you", found: own },
+  ].filter(({ found }) => found.total > 0);
 
   return (
     <>
@@ -75,10 +81,24 @@ export default async function EmployeeDocumentsPage() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {groups.map(({ title, inside }) => (
-            <Card key={title}>
+          {groups.map(({ id, other, title, found }) => (
+            <Card key={id} id={id}>
               <CardHeader title={title} className="border-b pb-3" />
-              <DocumentList organisationId={organisationId} documents={inside} />
+              <DocumentList
+                organisationId={organisationId}
+                documents={found.rows.map((document) => ({ ...document, manages: false }))}
+              />
+              <PageLinks
+                {...found}
+                size={SIZE}
+                label={`Pages: ${title}`}
+                href={(to) =>
+                  pageHref(page.href, id, to, {
+                    name: id,
+                    keep: { [other]: pages[other]?.toString() },
+                  })
+                }
+              />
             </Card>
           ))}
         </div>

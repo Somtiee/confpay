@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, SlidersHorizontal, UsersRound, X } from "lucide-react";
+import { SlidersHorizontal, UsersRound, X } from "lucide-react";
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageButtons } from "@/components/ui/paged-list";
 import { SearchField } from "@/components/ui/search-field";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -110,7 +111,6 @@ export function DirectoryView({
   );
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const first = (filters.page - 1) * PAGE_SIZE + 1;
   return (
     <>
       <WorkforceDirectory
@@ -163,47 +163,28 @@ export function DirectoryView({
           </EmptyState>
         }
       />
-      {total > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground sm:px-5">
-          <p role="status" className="tabular-nums">
-            {entries.length === 0
-              ? `${total} found`
-              : pages === 1
-                ? `${total} ${total === 1 ? "person" : "people"}`
-                : `${first} to ${first + entries.length - 1} of ${total}`}
-          </p>
-          {narrowed ? (
+      {narrowed || (total > 0 && pages === 1) ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground empty:hidden sm:px-5">
+          {pages === 1 ? (
+            <p role="status">
+              {total} {total === 1 ? "person" : "people"}
+            </p>
+          ) : null}
+          {narrowed && total > 0 ? (
             <Button variant="ghost" size="sm" onClick={clear}>
               <X aria-hidden /> Clear filters
             </Button>
           ) : null}
-          {pages > 1 ? (
-            <nav aria-label="Pages" className="ml-auto flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Previous page"
-                disabled={filters.page <= 1 || busy}
-                onClick={() => show({ page: filters.page - 1 })}
-              >
-                <ArrowLeft aria-hidden />
-              </Button>
-              <span className="tabular-nums">
-                {filters.page} / {pages}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Next page"
-                disabled={filters.page >= pages || busy}
-                onClick={() => show({ page: filters.page + 1 })}
-              >
-                <ArrowRight aria-hidden />
-              </Button>
-            </nav>
-          ) : null}
         </div>
       ) : null}
+      <PageButtons
+        page={filters.page}
+        size={PAGE_SIZE}
+        total={total}
+        busy={busy}
+        label="Pages of people"
+        onPage={(page) => show({ page })}
+      />
     </>
   );
 }

@@ -10,17 +10,20 @@ import { SAMPLE_TOKEN, samplePayrollHistory } from "@/components/showcase/sample
 import { Card, CardHeader } from "@/components/ui/card";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { employerModules } from "@/config/modules";
 import { getPaidRuns, type PaidRun } from "@/features/payroll/queries";
 import { byDepartment, byMonth, forChart } from "@/features/payroll/report";
 import { ReportDownload } from "@/features/payroll/report-download";
 import { kindLabel } from "@/features/payroll/runs";
 import { formatDate } from "@/lib/format-date";
+import { cutPage, pageFrom } from "@/lib/pages";
 import { formatTokenAmount } from "@/lib/token-amount";
 import { requireWorkspace } from "@/server/auth/session";
 
 const { reports } = employerModules;
 const { symbol, decimals } = payrollToken;
+const SIZE = 10;
 const money = (amount: bigint) => formatTokenAmount(amount, decimals);
 
 export const metadata: Metadata = { title: reports.label };
@@ -74,7 +77,7 @@ const COLUMNS: Column<PaidRun>[] = [
   },
 ];
 
-export default async function ReportsPage() {
+export default async function ReportsPage({ searchParams }: PageProps<"/app/employer/reports">) {
   const { membership } = await requireWorkspace("employer");
   const runs = await getPaidRuns(membership.organisationId);
 
@@ -107,6 +110,7 @@ export default async function ReportsPage() {
   const departments = byDepartment(runs);
   const largest = departments[0]!.amount;
   const newest = [...runs].reverse();
+  const listed = cutPage(newest, pageFrom((await searchParams).page), SIZE);
 
   return (
     <>
@@ -187,16 +191,17 @@ export default async function ReportsPage() {
           </ul>
         </Card>
       </div>
-      <Card className="mt-4 overflow-hidden">
+      <Card id="runs" className="mt-4 overflow-hidden">
         <CardHeader title="Runs" />
         <div className="mt-2 border-t">
           <DataTable
             caption="Runs that have been paid"
             columns={COLUMNS}
-            rows={newest}
+            rows={listed.rows}
             rowKey={({ id }) => id}
           />
         </div>
+        <PageLinks {...listed} size={SIZE} href={(to) => pageHref(reports.href, "runs", to)} />
       </Card>
       <p className="mt-4 text-sm text-muted-foreground">
         These are your payroll team&apos;s own records. On the blockchain the amounts are encrypted.

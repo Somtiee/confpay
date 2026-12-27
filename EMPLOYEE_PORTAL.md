@@ -17,7 +17,7 @@ Nobody needs an email address, and nothing asks for Gmail. A wallet says who som
 | `/payslips`, `/[id]` | A payslip for each pay run, on the page and as a PDF; files the employer shared                  |
 | `/documents`         | Contracts, statements and other files, both ways                                                 |
 | `/wallet`            | Confidential balance, sign-in wallet, pay wallet, approval for each employer, history, change it |
-| `/notifications`     | All or unread, older ones, mark one or all as read, announcements                                |
+| `/notifications`     | All or unread, in pages, mark one or all as read, announcements                                  |
 | `/employment`        | What the employer has on record, without pay                                                     |
 | `/settings`          | Details, optional contact email, what to be told about, where you are signed in                  |
 

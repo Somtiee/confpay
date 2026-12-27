@@ -3,6 +3,7 @@ import { ActionButton } from "@/components/action-button";
 import { SettingsSection } from "@/components/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PagedList } from "@/components/ui/paged-list";
 import { endDevice } from "@/features/preferences/actions";
 import type { Device } from "@/features/preferences/queries";
 import { SessionLength } from "@/features/preferences/session-length";
@@ -27,7 +28,7 @@ export function SessionSettings({
       title="Signed-in devices"
       description="Everywhere your account is open now. End one you do not know, then check your sign-in wallets."
     >
-      <ul className="-mt-2 mb-5 divide-y border-b text-sm">
+      <PagedList size={5} className="-mt-2 mb-5 divide-y border-b text-sm">
         {devices.map(({ sessionId, wallet, since, until }) => (
           <li key={sessionId} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
             <MonitorSmartphone aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -51,7 +52,7 @@ export function SessionSettings({
             )}
           </li>
         ))}
-      </ul>
+      </PagedList>
       <SessionLength hours={hours} />
       <SignOutForm action={signOutEverywhere}>
         <Button variant="danger" className="mt-5">

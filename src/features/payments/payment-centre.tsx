@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ListFilter, SearchX } from "lucide-react";
+import { ChevronRight, ListFilter, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { payrollToken } from "@/blockchain/network";
@@ -12,11 +12,11 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field } from "@/components/ui/field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { PageButtons, usePages } from "@/components/ui/paged-list";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useHideWhenAway } from "@/features/money/use-hide-when-away";
 import { shortAddress } from "@/lib/address";
 import { formatDate } from "@/lib/format-date";
-import { cn } from "@/lib/utils";
 import type { ReceivedPayment } from "./queries";
 import { filterPayments, paymentKindLabel, type PaymentFilter, RECEIVED, SORTS } from "./received";
 import { OpenAmounts, useAmounts } from "./received-payments";
@@ -48,7 +48,6 @@ export function PaymentCentre({
     sort: "newest",
   };
   const [filter, setFilter] = useState(everything);
-  const [page, setPage] = useState(0);
   const [filtering, setFiltering] = useState(false);
   const [open, setOpen] = useState(false);
   useHideWhenAway(open, () => setOpen(false));
@@ -56,20 +55,19 @@ export function PaymentCentre({
 
   const change = (part: Partial<PaymentFilter>) => {
     setFilter((before) => ({ ...before, ...part }));
-    setPage(0);
+    setPage(1);
   };
   const nameOf = (id: string) =>
     employers.find((employer) => employer.id === id)?.name ?? "A former employer";
   const found = filterPayments(payments, filter);
-  const pages = Math.max(1, Math.ceil(found.length / PAGE));
-  const shown = found.slice(page * PAGE, (page + 1) * PAGE);
+  const { shown, setPage, bar } = usePages(found, PAGE);
   const { values, problem } = useAmounts(shown, open);
   const used = [filter.state, filter.kind, filter.from, filter.to].filter(Boolean).length;
   const several = filter.organisation === "";
   const wallets = [...new Set(shown.map(({ to }) => to.toLowerCase()))];
 
   return (
-    <Card>
+    <Card data-paged>
       <div className="flex flex-col gap-4 border-b p-4 sm:p-5">
         <div className="flex flex-wrap items-end gap-3">
           {employers.length > 1 ? (
@@ -215,38 +213,7 @@ export function PaymentCentre({
           </ul>
         </>
       )}
-      <div
-        className={cn(
-          "flex items-center justify-between gap-3 border-t px-4 py-3 text-sm text-muted-foreground sm:px-5",
-          found.length === 0 && "hidden",
-        )}
-      >
-        <p aria-live="polite">
-          {page * PAGE + 1} to {page * PAGE + shown.length} of {found.length}
-        </p>
-        {pages > 1 ? (
-          <div className="flex gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Previous page"
-              disabled={page === 0}
-              onClick={() => setPage(page - 1)}
-            >
-              <ChevronLeft aria-hidden />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Next page"
-              disabled={page + 1 >= pages}
-              onClick={() => setPage(page + 1)}
-            >
-              <ChevronRight aria-hidden />
-            </Button>
-          </div>
-        ) : null}
-      </div>
+      <PageButtons {...bar} label="Pages of payments" />
     </Card>
   );
 }

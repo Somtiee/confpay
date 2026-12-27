@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { payrollToken } from "@/blockchain/network";
 import { Person } from "@/components/product/person";
+import { PageButtons, usePages } from "@/components/ui/paged-list";
 import { UpgradeNotice } from "@/components/workspace/upgrade-notice";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ import { ReadinessCard, useReadiness, useSigner } from "./readiness-card";
 import { LIVE, lookForTransfer, type Sendable, usePaymentSender } from "./use-payment-sender";
 
 const { symbol, decimals } = payrollToken;
+const PEOPLE = 20;
 /** Side by side where there is room for the table, in two lines a person where there is not. */
 const COLUMNS =
   "gap-x-4 @2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)_minmax(0,1.1fr)_9.5rem_5rem]";
@@ -75,6 +77,14 @@ export function CommandCentre({
   const [confirming, setConfirming] = useState<Payee[] | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
   const stop = useRef(false);
+  const { shown: visible, setPage, bar } = usePages(payees, PEOPLE);
+  const [followed, setFollowed] = useState<string | null>(null);
+  // Whoever is being paid stays in view, whichever page they are on.
+  if (live && live.item !== followed) {
+    setFollowed(live.item);
+    const at = payees.findIndex(({ item }) => item.id === live.item);
+    if (at >= 0) setPage(Math.floor(at / PEOPLE) + 1);
+  }
 
   // A link to one person's payment, such as from the transactions page, opens it.
   useEffect(() => {
@@ -283,7 +293,7 @@ export function CommandCentre({
             <span />
           </div>
           <ul aria-label="People to pay" className="divide-y">
-            {payees.map((payee) => {
+            {visible.map((payee) => {
               const { key, detail, item, attempts } = payee;
               const step = live?.item === item.id ? live.step : null;
               const hash = currentAttempt(attempts)?.hash;
@@ -328,6 +338,7 @@ export function CommandCentre({
               );
             })}
           </ul>
+          <PageButtons {...bar} label="Pages of people" />
         </div>
         {current ? (
           <p className="flex gap-2.5 border-t bg-subtle/60 px-5 py-3.5 text-xs text-muted-foreground sm:px-6">

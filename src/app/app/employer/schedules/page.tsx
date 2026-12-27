@@ -13,6 +13,7 @@ import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { employerModules } from "@/config/modules";
 import { runsWorkforce } from "@/features/access/roles";
 import { type CalendarEvent, PayCalendar } from "@/features/payroll/pay-calendar";
@@ -29,9 +30,12 @@ import {
 import { addDays, describeRule } from "@/features/payroll/recurrence";
 import { runDisplay } from "@/features/payroll/runs";
 import { formatDate, formatMoment } from "@/lib/format-date";
+import { cutPage, pageFrom } from "@/lib/pages";
 import { requireWorkspace } from "@/server/auth/session";
 
 const { schedules } = employerModules;
+
+const SIZE = 10;
 
 export const metadata: Metadata = { title: schedules.label };
 
@@ -40,7 +44,8 @@ export default async function SchedulesPage({
 }: PageProps<"/app/employer/schedules">) {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
-  const showArchived = (await searchParams).show === "archived";
+  const { show, page } = await searchParams;
+  const showArchived = show === "archived";
   const [plans, archived, calendar, upcoming, { lastRan, working }, owners] = await Promise.all([
     getPlans(organisationId),
     getPlans(organisationId, true),
@@ -109,7 +114,7 @@ export default async function SchedulesPage({
       </Link>
     </Button>
   ) : undefined;
-  const listed = showArchived ? archived : plans;
+  const listed = cutPage(showArchived ? archived : plans, pageFrom(page), SIZE);
 
   return (
     <>
@@ -133,7 +138,7 @@ export default async function SchedulesPage({
         </p>
       ) : null}
 
-      {listed.length === 0 && !showArchived ? (
+      {listed.total === 0 && !showArchived ? (
         <Card>
           <EmptyState icon={schedules.icon} title="No schedules yet" action={create}>
             <p>
@@ -143,8 +148,8 @@ export default async function SchedulesPage({
           </EmptyState>
         </Card>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {listed.map((plan) => (
+        <ul id="schedules" className="grid gap-4 md:grid-cols-2">
+          {listed.rows.map((plan) => (
             <li key={plan.id}>
               <Link href={`/app/employer/schedules/${plan.id}`} className="block h-full rounded-lg">
                 <Card interactive className="flex h-full flex-col gap-4 p-5">
@@ -197,6 +202,17 @@ export default async function SchedulesPage({
           ))}
         </ul>
       )}
+      <PageLinks
+        {...listed}
+        size={SIZE}
+        label="Pages of schedules"
+        className="mt-3 border-t-0 px-0 sm:px-0"
+        href={(to) =>
+          pageHref(schedules.href, "schedules", to, {
+            keep: { show: showArchived ? "archived" : undefined },
+          })
+        }
+      />
       {archived.length > 0 ? (
         <Link
           href={showArchived ? schedules.href : `${schedules.href}?show=archived`}

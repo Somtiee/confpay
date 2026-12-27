@@ -20,6 +20,7 @@ Updated 27 December 2026, after Prompt 09 (employee portal).
 | Team, workforce, organisation settings, activity log          | Done                                                                               |
 | Employer and employee workspaces                              | Done: separate layouts and routes under `/app`                                     |
 | Employment records, search, filters, sorting, paging          | Done; searched in the database                                                     |
+| Pages in every list that can grow                             | Done; one control (`page-bar`, `paged-list`), read a page at a time where possible |
 | Inviting one person or a CSV file, preview and error file     | Done; bound to a wallet, everyone or no one, up to 500                             |
 | Invitations: waiting, expired, accepted, cancelled, again     | Done                                                                               |
 | Person page: edit, suspend, end, remove, history              | Done                                                                               |

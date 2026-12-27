@@ -53,7 +53,7 @@ export async function getPayoutHistory(userId: string) {
     .eq("purpose", "payout")
     .eq("user_id", userId)
     .order("id", { ascending: false })
-    .limit(20);
+    .limit(200);
   if (error) throw new Error("Could not load your earlier wallets", { cause: error });
   return data.map((row) => ({
     id: row.id,

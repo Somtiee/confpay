@@ -20,6 +20,9 @@ const { transactions, payments } = employerModules;
 
 export const metadata: Metadata = { title: transactions.label };
 
+/** Where a payment stands is worked out here, so the filters need them all at hand. */
+const LATEST = 500;
+
 const FAILURES: Partial<Record<TransactionRecord["status"], TransactionRecord["failure"]>> = {
   underfunded: {
     title: "Another amount moved",
@@ -38,7 +41,7 @@ const FAILURES: Partial<Record<TransactionRecord["status"], TransactionRecord["f
 
 export default async function TransactionsPage() {
   const { membership } = await requireWorkspace("employer");
-  const list = await getPayments(membership.organisationId, 100);
+  const list = await getPayments(membership.organisationId, LATEST);
   const records = list.flatMap((payment) =>
     payment.items.map((item): TransactionRecord => {
       const { status, stage } = progressOf(payment, item.transfer);
@@ -75,6 +78,16 @@ export default async function TransactionsPage() {
           <p className="border-t px-5 py-4 text-sm text-muted-foreground">
             Amounts here are your payroll team&apos;s own records. On the blockchain they are
             encrypted.
+            {list.length === LATEST ? (
+              <>
+                {" "}
+                These are the latest {LATEST} payments. Older ones are under{" "}
+                <Link href={payments.href} className="underline underline-offset-4">
+                  {payments.label.toLowerCase()}
+                </Link>
+                .
+              </>
+            ) : null}
           </p>
         </Card>
       ) : (

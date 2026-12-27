@@ -18,6 +18,7 @@ import { settle } from "@/components/motion/transitions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { type Column, DataTable } from "@/components/ui/data-table";
+import { PageButtons, PagedList, usePages } from "@/components/ui/paged-list";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs } from "@/components/ui/tabs";
 import { CopyLink } from "@/features/people/copy-link";
@@ -236,6 +237,7 @@ function CheckList({
   const bad = list.filter((entry) => entry.issues.length > 0);
   const [only, setOnly] = useState<"all" | "bad">(bad.length > 0 ? "bad" : "all");
   const shown = only === "bad" && bad.length > 0 ? bad : list;
+  const { shown: visible, setPage, bar } = usePages(shown, 20);
   const ignored = columns.filter(({ field }) => field === null);
 
   const report = () =>
@@ -358,7 +360,10 @@ function CheckList({
           <Tabs
             label="Which people to show"
             value={only}
-            onValueChange={setOnly}
+            onValueChange={(next) => {
+              setOnly(next);
+              setPage(1);
+            }}
             tabs={[
               { value: "bad", label: `Problems ${bad.length}` },
               { value: "all", label: `Everyone ${people.length}` },
@@ -372,13 +377,14 @@ function CheckList({
           {ignored.map(({ title }) => title || "a column without a title").join(", ")}.
         </Alert>
       ) : null}
-      <div className={cn("border-t transition-opacity", busy && "opacity-55")}>
+      <div data-paged className={cn("border-t transition-opacity", busy && "opacity-55")}>
         <DataTable
           caption="People in this file"
           columns={tableColumns}
-          rows={shown}
+          rows={visible}
           rowKey={({ row }) => String(row)}
         />
+        <PageButtons {...bar} label="Pages of people" />
       </div>
       <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] flex flex-wrap justify-between gap-2 rounded-b-lg border-t bg-surface p-4 sm:px-6 lg:bottom-0">
         <Button variant="ghost" onClick={onBack} disabled={busy}>
@@ -447,7 +453,7 @@ function Finished({ added }: { added: readonly Added[] }): ReactNode {
           <Link href="/app/employer/workforce">Open the workforce</Link>
         </Button>
       </div>
-      <ul className="mt-6 divide-y border-t">
+      <PagedList className="mt-6 divide-y border-t">
         {added.map(({ name, wallet, link }) => (
           <li key={wallet} className="flex items-center justify-between gap-3 py-3 text-sm">
             <span className="min-w-0">
@@ -459,7 +465,7 @@ function Finished({ added }: { added: readonly Added[] }): ReactNode {
             <CopyLink link={link} variant="ghost" size="sm" aria-label={`Copy link for ${name}`} />
           </li>
         ))}
-      </ul>
+      </PagedList>
     </div>
   );
 }

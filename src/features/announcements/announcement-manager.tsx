@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ActionButton } from "@/components/action-button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { removeAnnouncement } from "./actions";
@@ -7,10 +8,13 @@ import type { Announcement } from "./queries";
 /** What was announced, for those who may take it back. */
 export const AnnouncementManager = ({
   announcements,
+  pages,
 }: {
   announcements: readonly Announcement[];
+  /** The way to the others. */
+  pages: ReactNode;
 }) => (
-  <Card className="mt-4">
+  <Card id="announcements" className="mt-4">
     <CardHeader title="Announcements" hint="Everyone who is paid here can read these" />
     <AnnouncementList
       announcements={announcements}
@@ -26,5 +30,6 @@ export const AnnouncementManager = ({
         </ActionButton>
       )}
     />
+    {pages}
   </Card>
 );

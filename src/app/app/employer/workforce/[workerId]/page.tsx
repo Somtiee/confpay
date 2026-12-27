@@ -11,6 +11,7 @@ import { Avatar } from "@/components/product/person";
 import { Badge } from "@/components/ui/badge";
 import { CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { BackLink } from "@/components/workspace/back-link";
 import { employerModules } from "@/config/modules";
@@ -21,7 +22,7 @@ import {
   ROLE_DETAILS,
   runsWorkforce,
 } from "@/features/access/roles";
-import { getActivity } from "@/features/activity/activity";
+import { getActivityPage } from "@/features/activity/activity";
 import { ActivityList } from "@/features/activity/activity-list";
 import { DocumentList } from "@/features/documents/document-list";
 import { getDocuments } from "@/features/documents/queries";
@@ -29,7 +30,7 @@ import { isAboutPay, PERSON_KINDS } from "@/features/documents/schema";
 import { UploadDialog } from "@/features/documents/upload-dialog";
 import { PAY_FREQUENCIES } from "@/features/organisation/schema";
 import { progressOf } from "@/features/payments/progress";
-import { getPaymentsTo } from "@/features/payments/queries";
+import { getPaymentPage } from "@/features/payments/queries";
 import { revokeInvitation } from "@/features/people/actions";
 import { CopyLink } from "@/features/people/copy-link";
 import { invitationLink } from "@/features/people/invitation-link";
@@ -46,6 +47,7 @@ import {
 import { WorkerEditor } from "@/features/workforce/worker-editor";
 import { EligibilitySwitch, WorkerStatusDialog } from "@/features/workforce/worker-status";
 import { formatDate } from "@/lib/format-date";
+import { cutPage, pageFrom } from "@/lib/pages";
 import { requireWorkspace } from "@/server/auth/session";
 import { sealingConfigured } from "@/server/sealed";
 
@@ -53,7 +55,15 @@ const { workforce, payments: paymentsModule } = employerModules;
 
 export const metadata: Metadata = { title: "Person" };
 
-export default async function WorkerPage({ params }: { params: Promise<{ workerId: string }> }) {
+/** This page holds several lists, each on a page of its own. */
+const LISTS = ["payments", "documents", "history"] as const;
+const SIZE = 6;
+const NONE = cutPage([], 1, SIZE);
+
+export default async function WorkerPage({
+  params,
+  searchParams,
+}: PageProps<"/app/employer/workforce/[workerId]">) {
   const { session, membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
   const { workerId } = await params;
@@ -62,12 +72,26 @@ export default async function WorkerPage({ params }: { params: Promise<{ workerI
   if (!worker) redirect(workforce.href);
 
   const { userId, name, status } = worker;
+  const pages = await searchParams;
+  const pageOf = (list: (typeof LISTS)[number]) => ({ page: pageFrom(pages[list]), size: SIZE });
+  const linkTo = (list: (typeof LISTS)[number]) => (to: number) =>
+    pageHref(`${workforce.href}/${workerId}`, list, to, {
+      name: list,
+      keep: Object.fromEntries(
+        LISTS.filter((other) => other !== list && pageFrom(pages[other]) > 1).map((other) => [
+          other,
+          String(pageFrom(pages[other])),
+        ]),
+      ),
+    });
   const [settings, summary, payments, documents, activity] = await Promise.all([
     getOrganisationSettings(organisationId),
     getWorkforceSummary(organisationId),
-    userId ? getPaymentsTo(organisationId, userId) : [],
-    getDocuments(organisationId, { workerId }),
-    readsAuditLog(role) && userId ? getActivity(organisationId, 10, userId) : [],
+    userId ? getPaymentPage(organisationId, { recipientId: userId, ...pageOf("payments") }) : NONE,
+    getDocuments(organisationId, { workerId }, pageOf("documents").page, SIZE),
+    readsAuditLog(role) && userId
+      ? getActivityPage(organisationId, { subjectId: userId, ...pageOf("history") })
+      : NONE,
   ]);
   // Nobody but an owner changes their own record. The database holds to that as well.
   const edits = runsWorkforce(role) && (role === "owner" || userId !== session.userId);
@@ -215,14 +239,14 @@ export default async function WorkerPage({ params }: { params: Promise<{ workerI
               />
             </AnimatedCard>
           ) : null}
-          <AnimatedCard index={3}>
+          <AnimatedCard index={3} id="payments">
             <CardHeader
               title="Payments"
-              hint={payments.length > 0 ? "Open one to see your record of the amount" : undefined}
+              hint={payments.total > 0 ? "Open one to see your record of the amount" : undefined}
             />
-            {payments.length > 0 ? (
+            {payments.total > 0 ? (
               <ul className="mt-2 divide-y border-t">
-                {payments.map(({ payment, item }) => (
+                {payments.rows.map(({ payment, item }) => (
                   <li key={item.id}>
                     <Link
                       href={`${paymentsModule.href}/${payment.id}` as Route}
@@ -244,8 +268,14 @@ export default async function WorkerPage({ params }: { params: Promise<{ workerI
                 <p>Each payment to {name} will be listed here with where it stands.</p>
               </EmptyState>
             )}
+            <PageLinks
+              {...payments}
+              size={SIZE}
+              label="Pages of payments"
+              href={linkTo("payments")}
+            />
           </AnimatedCard>
-          <AnimatedCard index={4}>
+          <AnimatedCard index={4} id="documents">
             <CardHeader
               title="Documents"
               action={
@@ -259,11 +289,17 @@ export default async function WorkerPage({ params }: { params: Promise<{ workerI
                 ) : null
               }
             />
-            {documents.length > 0 ? (
+            {documents.total > 0 ? (
               <div className="mt-2 border-t">
                 <DocumentList
                   organisationId={organisationId}
-                  documents={documents.map((document) => ({ ...document, manages: edits }))}
+                  documents={documents.rows.map((document) => ({ ...document, manages: edits }))}
+                />
+                <PageLinks
+                  {...documents}
+                  size={SIZE}
+                  label="Pages of documents"
+                  href={linkTo("documents")}
                 />
               </div>
             ) : (
@@ -276,10 +312,16 @@ export default async function WorkerPage({ params }: { params: Promise<{ workerI
               </EmptyState>
             )}
           </AnimatedCard>
-          {activity.length > 0 ? (
-            <AnimatedCard index={5}>
+          {activity.total > 0 ? (
+            <AnimatedCard index={5} id="history">
               <CardHeader title="History" className="pb-2" />
-              <ActivityList entries={activity} />
+              <ActivityList entries={activity.rows} />
+              <PageLinks
+                {...activity}
+                size={SIZE}
+                label="Pages of history"
+                href={linkTo("history")}
+              />
             </AnimatedCard>
           ) : null}
         </div>

@@ -5,6 +5,7 @@ import { type DragEvent, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { controlStyles } from "@/components/ui/field";
+import { PageButtons, usePages } from "@/components/ui/paged-list";
 import { downloadCsv } from "@/lib/csv";
 import { formatTokenAmount } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ import {
 import type { Candidate } from "./queries";
 import type { RunInput } from "./schema";
 
+const ROWS = 10;
 const MAX_BYTES = 1024 * 1024;
 type Source = NonNullable<RunInput["source"]>;
 type Opened = { file: AmountsFile; mapping: Mapping; name: string; hash: string };
@@ -197,9 +199,15 @@ function CheckRows({
   onAgain: (file: File) => void;
   onUse: () => void;
 }) {
+  const { shown, start, setPage, bar } = usePages(rows, ROWS);
   const incomplete = mappingProblem(mapping);
   const issues = checkRows(rows, people, { symbol, decimals });
-  const bad = issues.filter((own) => own.some(({ level }) => level === "problem")).length;
+  const wrongAt = issues.flatMap((own, at) =>
+    own.some(({ level }) => level === "problem") ? [at] : [],
+  );
+  const bad = wrongAt.length;
+  /** The next one that needs fixing on another page, going round. */
+  const elsewhere = wrongAt.find((at) => at >= start + ROWS) ?? wrongAt.find((at) => at < start);
   const total = rows.reduce((sum, row) => {
     const read = readAllocation(row, decimals);
     return read.ok ? sum + totalOf(read.allocation) : sum;
@@ -270,107 +278,120 @@ function CheckRows({
                 : "People who are not in this file keep the amount they had."}
             </span>
           </p>
-          <ul className="divide-y rounded-md border">
-            {rows.map((row, index) => {
-              const own = issues[index]!;
-              const wrong = own.some(({ level }) => level === "problem");
-              const read = readAllocation(row, decimals);
-              return (
-                <li key={row.number} className="space-y-2.5 p-3.5 text-sm">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block truncate font-medium">
-                        {(row.workerId && nameOf.get(row.workerId)) || row.who || "Nobody"}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        Row {row.number}
-                        {row.note ? `, ${row.note}` : ""}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-2">
-                      {read.ok ? (
-                        <span className="tabular-nums">
-                          {formatTokenAmount(totalOf(read.allocation), decimals)}
+          {elsewhere !== undefined ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPage(Math.floor(elsewhere / ROWS) + 1)}
+            >
+              Go to a problem on another page
+            </Button>
+          ) : null}
+          <div data-paged className="rounded-md border">
+            <ul className="divide-y">
+              {shown.map((row, position) => {
+                const index = start + position;
+                const own = issues[index]!;
+                const wrong = own.some(({ level }) => level === "problem");
+                const read = readAllocation(row, decimals);
+                return (
+                  <li key={row.number} className="space-y-2.5 p-3.5 text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">
+                          {(row.workerId && nameOf.get(row.workerId)) || row.who || "Nobody"}
                         </span>
-                      ) : null}
-                      {own.length === 0 ? (
-                        <Check aria-label="Good to go" className="size-4 text-success" />
-                      ) : null}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Take out row ${row.number}`}
-                        disabled={rows.length === 1}
-                        onClick={() => onRows(rows.filter((_, at) => at !== index))}
-                      >
-                        <Trash2 aria-hidden />
-                      </Button>
-                    </span>
-                  </div>
-                  {own.length > 0 ? (
-                    <ul className="space-y-1">
-                      {own.map(({ level, message }) => (
-                        <li
-                          key={message}
-                          className={level === "problem" ? "text-danger" : "text-warning"}
-                        >
-                          {message}.
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  {wrong ? (
-                    <div className="grid gap-2 sm:grid-cols-3">
-                      <select
-                        aria-label={`Who row ${row.number} is for`}
-                        value={row.workerId ?? ""}
-                        onChange={(event) =>
-                          // The file named someone else, so its wallet says nothing about them.
-                          change(index, { workerId: event.target.value || null, wallet: "" })
-                        }
-                        className={cn(controlStyles, "h-10")}
-                      >
-                        <option value="">Choose a person</option>
-                        {people.map((person) => (
-                          <option key={person.id} value={person.id}>
-                            {person.name}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        aria-label={`Amount in row ${row.number}`}
-                        inputMode="decimal"
-                        placeholder="Amount"
-                        value={row.base}
-                        onChange={(event) => change(index, { base: event.target.value })}
-                        className={cn(controlStyles, "h-10 text-right tabular-nums")}
-                      />
-                      {row.bonus || row.adjustment ? (
-                        <input
-                          aria-label={`Reason in row ${row.number}`}
-                          placeholder="Reason for the extra"
-                          maxLength={200}
-                          value={row.note}
-                          onChange={(event) => change(index, { note: event.target.value })}
-                          className={cn(controlStyles, "h-10")}
-                        />
-                      ) : null}
-                      {row.asset && row.asset.toLowerCase() !== symbol.toLowerCase() ? (
+                        <span className="text-xs text-muted-foreground">
+                          Row {row.number}
+                          {row.note ? `, ${row.note}` : ""}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2">
+                        {read.ok ? (
+                          <span className="tabular-nums">
+                            {formatTokenAmount(totalOf(read.allocation), decimals)}
+                          </span>
+                        ) : null}
+                        {own.length === 0 ? (
+                          <Check aria-label="Good to go" className="size-4 text-success" />
+                        ) : null}
                         <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-10"
-                          onClick={() => change(index, { asset: symbol })}
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Take out row ${row.number}`}
+                          disabled={rows.length === 1}
+                          onClick={() => onRows(rows.filter((_, at) => at !== index))}
                         >
-                          Pay in {symbol} instead
+                          <Trash2 aria-hidden />
                         </Button>
-                      ) : null}
+                      </span>
                     </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
+                    {own.length > 0 ? (
+                      <ul className="space-y-1">
+                        {own.map(({ level, message }) => (
+                          <li
+                            key={message}
+                            className={level === "problem" ? "text-danger" : "text-warning"}
+                          >
+                            {message}.
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {wrong ? (
+                      <div className="grid gap-2 sm:grid-cols-3">
+                        <select
+                          aria-label={`Who row ${row.number} is for`}
+                          value={row.workerId ?? ""}
+                          onChange={(event) =>
+                            // The file named someone else, so its wallet says nothing about them.
+                            change(index, { workerId: event.target.value || null, wallet: "" })
+                          }
+                          className={cn(controlStyles, "h-10")}
+                        >
+                          <option value="">Choose a person</option>
+                          {people.map((person) => (
+                            <option key={person.id} value={person.id}>
+                              {person.name}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          aria-label={`Amount in row ${row.number}`}
+                          inputMode="decimal"
+                          placeholder="Amount"
+                          value={row.base}
+                          onChange={(event) => change(index, { base: event.target.value })}
+                          className={cn(controlStyles, "h-10 text-right tabular-nums")}
+                        />
+                        {row.bonus || row.adjustment ? (
+                          <input
+                            aria-label={`Reason in row ${row.number}`}
+                            placeholder="Reason for the extra"
+                            maxLength={200}
+                            value={row.note}
+                            onChange={(event) => change(index, { note: event.target.value })}
+                            className={cn(controlStyles, "h-10")}
+                          />
+                        ) : null}
+                        {row.asset && row.asset.toLowerCase() !== symbol.toLowerCase() ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-10"
+                            onClick={() => change(index, { asset: symbol })}
+                          >
+                            Pay in {symbol} instead
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+            <PageButtons {...bar} label="Pages of rows" />
+          </div>
         </>
       )}
 

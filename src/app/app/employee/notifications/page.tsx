@@ -5,6 +5,7 @@ import { PageHeading } from "@/components/page-heading";
 import { type Notification, NotificationCentre } from "@/components/product/notification-centre";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { employeeModules } from "@/config/modules";
 import { AnnouncementList } from "@/features/announcements/announcement-list";
 import { getAnnouncements } from "@/features/announcements/queries";
@@ -13,42 +14,31 @@ import { MarkAllRead } from "@/features/notifications/mark-all-read";
 import { countUnread, getNotifications } from "@/features/notifications/queries";
 import { getOwnWallets, getPayoutWallet } from "@/features/wallets/queries";
 import { getOwnEmployment } from "@/features/workforce/queries";
+import { pageFrom } from "@/lib/pages";
 import { cn } from "@/lib/utils";
 import { requireWorkspace } from "@/server/auth/session";
 
 const { notifications, settings, wallet: walletPage } = employeeModules;
-const PAGE = 20;
+const SIZE = 15;
+const ANNOUNCED = 5;
 
 export const metadata: Metadata = { title: notifications.label };
 
 export default async function EmployeeNotificationsPage({
   searchParams,
-}: {
-  searchParams: Promise<{ show?: string; before?: string }>;
-}) {
+}: PageProps<"/app/employee/notifications">) {
   const { session, membership } = await requireWorkspace("employee");
   const { organisationId, organisationName } = membership;
-  const { show, before } = await searchParams;
+  const { show, page, said } = await searchParams;
   const unread = show === "unread";
-  const from = Number(before);
-  const older = Number.isSafeInteger(from) && from > 0;
-  const [wallet, own, found, waiting, record, announcements] = await Promise.all([
+  const [wallet, own, told, waiting, record, announcements] = await Promise.all([
     getPayoutWallet(session.userId),
     getOwnWallets(session.userId),
-    // One more than fits, to know whether there are older ones.
-    getNotifications(organisationId, {
-      limit: PAGE + 1,
-      unread,
-      ...(older ? { before: from } : {}),
-    }),
+    getNotifications(organisationId, { page: pageFrom(page), size: SIZE, unread }),
     countUnread(organisationId),
     getOwnEmployment(organisationId),
-    getAnnouncements(organisationId, 5),
+    getAnnouncements(organisationId, pageFrom(said), ANNOUNCED),
   ]);
-  const told = found.slice(0, PAGE);
-  const last = told.at(-1);
-  const at = (query: Record<string, string>) =>
-    `${notifications.href}?${new URLSearchParams(query)}` as Route;
   const todo: (Notification | false)[] = [
     wallet === null && {
       id: "pay-wallet",
@@ -85,7 +75,7 @@ export default async function EmployeeNotificationsPage({
             { label: "All", href: notifications.href, chosen: !unread },
             {
               label: waiting > 0 ? `Unread (${waiting})` : "Unread",
-              href: at({ show: "unread" }),
+              href: `${notifications.href}?show=unread` as Route,
               chosen: unread,
             },
           ].map(({ label, href, chosen }) => (
@@ -108,8 +98,21 @@ export default async function EmployeeNotificationsPage({
       </div>
       <Card>
         <NotificationCentre
-          todo={unread || older ? [] : todo.filter((entry) => entry !== false)}
-          news={toEntries(told, "employee")}
+          todo={unread || told.page > 1 ? [] : todo.filter((entry) => entry !== false)}
+          news={toEntries(told.rows, "employee")}
+          newsTotal={told.total}
+          newsPages={
+            <PageLinks
+              {...told}
+              size={SIZE}
+              label="Pages of notifications"
+              href={(to) =>
+                pageHref(notifications.href, "news", to, {
+                  keep: { show: unread ? "unread" : undefined, said: said?.toString() },
+                })
+              }
+            />
+          }
           action={<MarkAllRead organisationId={organisationId} shown={waiting > 0} />}
           quiet={
             unread
@@ -117,31 +120,22 @@ export default async function EmployeeNotificationsPage({
               : "You will hear here when you are paid or something about you changes."
           }
         />
-        {older || found.length > PAGE ? (
-          <div className="flex justify-between gap-3 border-t p-3">
-            {older ? (
-              <Button asChild variant="ghost" size="sm">
-                <Link href={unread ? at({ show: "unread" }) : notifications.href}>
-                  Back to the newest
-                </Link>
-              </Button>
-            ) : (
-              <span />
-            )}
-            {found.length > PAGE && last ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href={at({ ...(unread ? { show: "unread" } : {}), before: String(last.id) })}>
-                  Older
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
       </Card>
-      {announcements.length > 0 ? (
-        <Card className="mt-4">
+      {announcements.total > 0 ? (
+        <Card id="announcements" className="mt-4">
           <CardHeader title={`Announcements from ${organisationName}`} hint="Everyone gets these" />
-          <AnnouncementList announcements={announcements} />
+          <AnnouncementList announcements={announcements.rows} />
+          <PageLinks
+            {...announcements}
+            size={ANNOUNCED}
+            label="Pages of announcements"
+            href={(to) =>
+              pageHref(notifications.href, "announcements", to, {
+                name: "said",
+                keep: { show: unread ? "unread" : undefined, page: page?.toString() },
+              })
+            }
+          />
         </Card>
       ) : null}
     </>

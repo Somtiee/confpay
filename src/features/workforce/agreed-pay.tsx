@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { PagedList } from "@/components/ui/paged-list";
 import { useToast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/format-date";
 import { submitAction } from "@/lib/submit-action";
@@ -70,7 +71,7 @@ export function AgreedPay({
               {labelOf(PAY_UNITS, current.unit)}, from {formatDate(current.from)}
             </p>
             {earlier.length > 0 ? (
-              <ul aria-label="Earlier" className="mt-4 space-y-1.5 border-t pt-3">
+              <PagedList size={6} label="Earlier" className="mt-4 space-y-1.5 border-t pt-3">
                 {earlier.map((entry) => (
                   <li key={entry.recordedAt} className="flex justify-between gap-3">
                     <span className="text-muted-foreground">From {formatDate(entry.from)}</span>
@@ -82,7 +83,7 @@ export function AgreedPay({
                     </span>
                   </li>
                 ))}
-              </ul>
+              </PagedList>
             ) : null}
           </motion.div>
         ) : (

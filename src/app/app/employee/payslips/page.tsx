@@ -6,6 +6,7 @@ import { SamplePayslip } from "@/components/showcase/sample-payslip";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { PapersNav } from "@/components/workspace/employee-sections";
 import { employeeModules } from "@/config/modules";
 import { DocumentList } from "@/features/documents/document-list";
@@ -13,20 +14,27 @@ import { getDocuments } from "@/features/documents/queries";
 import { cycleOf } from "@/features/payslips/cycle";
 import { getPayslips } from "@/features/payslips/queries";
 import { formatDate } from "@/lib/format-date";
+import { cutPage, pageFrom } from "@/lib/pages";
 import { requireWorkspace } from "@/server/auth/session";
 
 const { payslips } = employeeModules;
 
+const SIZE = 10;
+
 export const metadata: Metadata = { title: payslips.label };
 
-export default async function PayslipsPage() {
+export default async function PayslipsPage({ searchParams }: PageProps<"/app/employee/payslips">) {
   const { membership } = await requireWorkspace("employee");
   const { organisationId, organisationName } = membership;
-  const [own, documents] = await Promise.all([
+  const pages = await searchParams;
+  const [all, documents] = await Promise.all([
     getPayslips(organisationId),
-    getDocuments(organisationId, { kind: "payslip" }),
+    getDocuments(organisationId, { payslips: "only" }, pageFrom(pages.files), SIZE),
   ]);
-  const none = own.length === 0 && documents.length === 0;
+  const own = cutPage(all, pageFrom(pages.page), SIZE);
+  const linkTo = (name: "page" | "files", id: string, other: "page" | "files") => (to: number) =>
+    pageHref(payslips.href, id, to, { name, keep: { [other]: pages[other]?.toString() } });
+  const none = own.total === 0 && documents.total === 0;
   return (
     <>
       <PageHeading title={payslips.label}>
@@ -43,11 +51,11 @@ export default async function PayslipsPage() {
           </EmptyState>
         </Card>
       ) : null}
-      {own.length > 0 ? (
-        <Card>
+      {own.total > 0 ? (
+        <Card id="payslips">
           <CardHeader title="Your payslips" hint="Made from the approved payroll record" />
           <ul className="mt-2 divide-y border-t">
-            {own.map((slip) => (
+            {own.rows.map((slip) => (
               <li key={slip.id} className="flex items-center gap-1 pr-2 text-sm sm:pr-3">
                 <Link
                   href={`/app/employee/payslips/${slip.id}`}
@@ -79,10 +87,16 @@ export default async function PayslipsPage() {
               </li>
             ))}
           </ul>
+          <PageLinks
+            {...own}
+            size={SIZE}
+            label="Pages of payslips"
+            href={linkTo("page", "payslips", "files")}
+          />
         </Card>
       ) : null}
-      {documents.length > 0 ? (
-        <Card className="mt-4">
+      {documents.total > 0 ? (
+        <Card id="files" className="mt-4">
           <CardHeader
             title={`Files from ${organisationName}`}
             hint="Payslips they made themselves and shared with you"
@@ -90,9 +104,15 @@ export default async function PayslipsPage() {
           <div className="mt-2 border-t">
             <DocumentList
               organisationId={organisationId}
-              documents={documents.map((document) => ({ ...document, manages: false }))}
+              documents={documents.rows.map((document) => ({ ...document, manages: false }))}
             />
           </div>
+          <PageLinks
+            {...documents}
+            size={SIZE}
+            label="Pages of files"
+            href={linkTo("files", "files", "page")}
+          />
         </Card>
       ) : null}
       {none ? (

@@ -216,6 +216,22 @@ describe("paying", () => {
     ]);
   });
 
+  it("turns to the page of whoever is being paid", async () => {
+    // Twenty to a page, so Ben is on the second.
+    const others = Array.from({ length: 24 }, (_, index) => {
+      const one = payee("ada", [paid]);
+      return { ...one, key: `p${index}`, item: { ...one.item, id: `p${index}`, name: "Paid" } };
+    });
+    // A wallet that waits for its owner, as they do.
+    world.wallet.pay.mockReturnValue(new Promise(() => {}));
+    const user = show([...others, payee("ben")]);
+    expect(screen.queryByText("Ben")).not.toBeInTheDocument();
+    await payEveryone(user);
+    expect(await screen.findByText("21 to 25 of 25")).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "People to pay" });
+    expect(within(list).getByText("Ben")).toBeInTheDocument();
+  });
+
   it("asks once, however often the button is pressed", async () => {
     const user = show([payee("ada")]);
     await user.click(await button("Review and pay Ada"));

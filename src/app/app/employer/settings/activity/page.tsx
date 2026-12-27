@@ -1,26 +1,37 @@
 import type { Metadata } from "next";
 import { Card } from "@/components/ui/card";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { readsAuditLog } from "@/features/access/roles";
-import { getActivity } from "@/features/activity/activity";
+import { getActivityPage } from "@/features/activity/activity";
 import { ActivityList } from "@/features/activity/activity-list";
+import { pageFrom } from "@/lib/pages";
 import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Activity" };
 
-const LIMIT = 100;
+const SIZE = 20;
 
-export default async function ActivityPage() {
+export default async function ActivityPage({
+  searchParams,
+}: PageProps<"/app/employer/settings/activity">) {
   const { membership } = await requireWorkspace("employer", readsAuditLog);
-  const entries = await getActivity(membership.organisationId, LIMIT);
+  const entries = await getActivityPage(membership.organisationId, {
+    page: pageFrom((await searchParams).page),
+    size: SIZE,
+  });
   return (
     <>
       <p className="mb-5 text-muted-foreground">
         Changes to roles, invitations, wallets and payment control, newest first. Entries cannot be
         edited or deleted in CONFPAY.
-        {entries.length === LIMIT ? ` The last ${LIMIT} are shown.` : ""}
       </p>
-      <Card>
-        <ActivityList entries={entries} />
+      <Card id="activity">
+        <ActivityList entries={entries.rows} />
+        <PageLinks
+          {...entries}
+          size={SIZE}
+          href={(to) => pageHref("/app/employer/settings/activity", "activity", to)}
+        />
       </Card>
     </>
   );

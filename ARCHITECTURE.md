@@ -37,6 +37,10 @@ contracts/             Foundry package
 tests/database/        Migrations and RLS policies run against in-process Postgres
 ```
 
+Lists come in pages. `lib/pages.ts` asks the database for one page and its count, and `PageLinks` gives each
+page an address. Lists that are needed whole, such as the people in a pay run, are paged on screen with
+`usePages`. Only lists of what is signed for in one go are shown in full.
+
 ESLint enforces the `env` and `components/ui` rules. `server-only` breaks the build if server code is
 imported into the browser bundle.
 

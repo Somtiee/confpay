@@ -6,6 +6,7 @@ import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PagedList } from "@/components/ui/paged-list";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { employeeModules } from "@/config/modules";
 import { ROLE_DETAILS } from "@/features/access/roles";
@@ -118,7 +119,11 @@ export default async function EmploymentPage() {
                 <summary className="cursor-pointer text-muted-foreground">
                   Earlier wallets ({earlier.length})
                 </summary>
-                <ul className="mt-2 space-y-1.5">
+                <PagedList
+                  size={5}
+                  barClassName="mt-2 border-t-0 px-0 sm:px-0"
+                  className="mt-2 space-y-1.5"
+                >
                   {earlier.map(({ id, address, from, until }) => (
                     <li key={id} className="flex flex-wrap justify-between gap-x-3">
                       <span className="font-mono text-xs" title={address}>
@@ -129,7 +134,7 @@ export default async function EmploymentPage() {
                       </span>
                     </li>
                   ))}
-                </ul>
+                </PagedList>
               </details>
             ) : null}
           </div>

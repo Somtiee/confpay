@@ -25,7 +25,7 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 export const toEntries = (
-  rows: Awaited<ReturnType<typeof getNotifications>>,
+  rows: Awaited<ReturnType<typeof getNotifications>>["rows"],
   workspace: Workspace,
 ): Notification[] =>
   rows.map(({ id, kind, details, created_at, read_at }) => {

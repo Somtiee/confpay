@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Classification } from "@/features/workforce/fields";
 import { shortAddress } from "@/lib/address";
+import { type Page, readPage } from "@/lib/pages";
 import { openPlanAmounts, openRunAmounts } from "@/server/payroll/amounts";
 import { getBatches } from "@/server/payroll/execution";
 import { requireSupabase } from "@/server/supabase/client";
@@ -239,39 +240,80 @@ export const RUN_FILTERS = {
 } as const satisfies Record<string, readonly RunStatus[]>;
 export type RunFilter = keyof typeof RUN_FILTERS;
 
-export async function getRuns(
+type RunRow = Pick<
+  Database["public"]["Tables"]["payroll_runs"]["Row"],
+  | "id"
+  | "name"
+  | "kind"
+  | "status"
+  | "submitted_at"
+  | "pay_date"
+  | "late"
+  | "plan_id"
+  | "created_at"
+> & { payroll_run_items: { excluded_reason: string | null }[] };
+
+const toRunSummary = (row: RunRow): RunSummary => ({
+  id: row.id,
+  name: row.name,
+  kind: row.kind,
+  status: row.status,
+  submittedAt: row.submitted_at,
+  payDate: row.pay_date,
+  late: row.late,
+  planId: row.plan_id,
+  people: row.payroll_run_items.filter(({ excluded_reason }) => !excluded_reason).length,
+  createdAt: row.created_at,
+});
+
+/** One page of the runs, the latest pay date first. */
+export async function getRunPage(
   organisationId: string,
   {
     filter,
     planId,
-    from,
-    limit = 50,
-  }: { filter?: RunFilter; planId?: string; from?: string; limit?: number } = {},
+    page,
+    size,
+  }: { filter?: RunFilter; planId?: string; page: number; size: number },
+): Promise<Page<RunSummary>> {
+  const supabase = await requireSupabase();
+  const found = await readPage(
+    page,
+    size,
+    (from, to) => {
+      let query = supabase
+        .from("payroll_runs")
+        .select(RUN_COLUMNS, { count: "exact" })
+        .eq("organisation_id", organisationId);
+      if (filter) query = query.in("status", RUN_FILTERS[filter]);
+      if (planId) query = query.eq("plan_id", planId);
+      return query
+        .order("pay_date", { ascending: false })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to);
+    },
+    "Could not load the pay runs",
+  );
+  return { ...found, rows: found.rows.map(toRunSummary) };
+}
+
+/** The latest runs, for pages that work something out from them. */
+export async function getRuns(
+  organisationId: string,
+  { from, limit }: { from?: string; limit: number },
 ): Promise<RunSummary[]> {
   let query = (await requireSupabase())
     .from("payroll_runs")
     .select(RUN_COLUMNS)
     .eq("organisation_id", organisationId);
-  if (filter) query = query.in("status", RUN_FILTERS[filter]);
-  if (planId) query = query.eq("plan_id", planId);
   if (from) query = query.gte("pay_date", from);
   const { data, error } = await query
     .order("pay_date", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw new Error("Could not load the pay runs", { cause: error });
-  return data.map((row) => ({
-    id: row.id,
-    name: row.name,
-    kind: row.kind,
-    status: row.status,
-    submittedAt: row.submitted_at,
-    payDate: row.pay_date,
-    late: row.late,
-    planId: row.plan_id,
-    people: row.payroll_run_items.filter(({ excluded_reason }) => !excluded_reason).length,
-    createdAt: row.created_at,
-  }));
+  return data.map(toRunSummary);
 }
 
 /** How many runs there are in each state. */

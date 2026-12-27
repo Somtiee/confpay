@@ -12,6 +12,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
+import { PagedList } from "@/components/ui/paged-list";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { BackLink } from "@/components/workspace/back-link";
 import { employerModules } from "@/config/modules";
@@ -285,7 +286,7 @@ async function Locked({
             <CardHeader
               title={`${included.length} ${included.length === 1 ? "person" : "people"} to pay`}
             />
-            <ul className="mt-2 divide-y">
+            <PagedList className="mt-2 divide-y">
               {included.map((item) => {
                 const amount = carried.get(item.id)?.item.amount;
                 const known = item.allocation ? totalOf(item.allocation) : amount;
@@ -306,7 +307,7 @@ async function Locked({
                   </li>
                 );
               })}
-            </ul>
+            </PagedList>
             {!prepares && isEditable(run) ? (
               <p className="border-t px-5 py-4 text-sm text-muted-foreground">
                 This run is still being prepared by people who may read pay.
@@ -317,7 +318,7 @@ async function Locked({
         {left.length > 0 ? (
           <Card>
             <CardHeader title="Left out of this run" />
-            <ul className="mt-2 divide-y">
+            <PagedList className="mt-2 divide-y">
               {left.map((item) => (
                 <li
                   key={item.id}
@@ -327,7 +328,7 @@ async function Locked({
                   <StatusBadge tone="neutral">Left out</StatusBadge>
                 </li>
               ))}
-            </ul>
+            </PagedList>
           </Card>
         ) : null}
       </div>
@@ -416,7 +417,7 @@ function Records({ run }: { run: PayRun }) {
   return (
     <Card>
       <CardHeader title="History" />
-      <ol className="space-y-3.5 px-5 pt-2 pb-5 text-sm">
+      <PagedList size={8} className="space-y-3.5 px-5 pt-2 pb-5 text-sm">
         {entries.map(({ id, at, icon: Icon, title, actor }) => (
           <li key={id} className="flex gap-3">
             <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -429,7 +430,7 @@ function Records({ run }: { run: PayRun }) {
             </span>
           </li>
         ))}
-      </ol>
+      </PagedList>
       {run.batches.length > 0 ? (
         <dl className="space-y-2 border-t px-5 py-4 text-xs text-muted-foreground">
           {run.batches.map((batch) => (

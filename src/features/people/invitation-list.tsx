@@ -1,5 +1,6 @@
 import { ActionButton } from "@/components/action-button";
 import { Badge } from "@/components/ui/badge";
+import { PagedList } from "@/components/ui/paged-list";
 import { type MemberRole, ROLE_DETAILS } from "@/features/access/roles";
 import { formatDate } from "@/lib/format-date";
 import { shortAddress } from "@/lib/address";
@@ -19,7 +20,7 @@ export function InvitationList({
   // Rendered per request, so "now" is the time of the visit.
   const now = new Date();
   return (
-    <ul className="divide-y">
+    <PagedList className="divide-y">
       {invitations.map(({ id, wallet, role, expiresAt }) => {
         const expired = new Date(expiresAt) <= now;
         return (
@@ -55,6 +56,6 @@ export function InvitationList({
           </li>
         );
       })}
-    </ul>
+    </PagedList>
   );
 }

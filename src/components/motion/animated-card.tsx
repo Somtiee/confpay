@@ -13,13 +13,16 @@ export function AnimatedCard({
   index = 0,
   children,
   className,
+  id,
 }: {
   index?: number;
+  id?: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <motion.div
+      id={id}
       data-reveal
       initial={{ opacity: 0, y: 18, scale: 0.985 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { PageHeading } from "@/components/page-heading";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardHeader } from "@/components/ui/card";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { BackLink } from "@/components/workspace/back-link";
 import { employerModules } from "@/config/modules";
 import { preparesPayroll, runsWorkforce } from "@/features/access/roles";
@@ -18,7 +19,7 @@ import {
   getCandidates,
   getPayCalendar,
   getPlan,
-  getRuns,
+  getRunPage,
   todayIn,
 } from "@/features/payroll/queries";
 import { countApprovers } from "@/features/payroll/readiness";
@@ -26,11 +27,17 @@ import { describeRule } from "@/features/payroll/recurrence";
 import { RunList } from "@/features/payroll/run-list";
 import { getOrganisationSettings } from "@/features/workforce/queries";
 import { formatDate, formatMoment } from "@/lib/format-date";
+import { pageFrom } from "@/lib/pages";
 import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Schedule" };
 
-export default async function PlanPage({ params }: PageProps<"/app/employer/schedules/[planId]">) {
+const SIZE = 10;
+
+export default async function PlanPage({
+  params,
+  searchParams,
+}: PageProps<"/app/employer/schedules/[planId]">) {
   const { session, membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
   const id = z.uuid().safeParse((await params).planId);
@@ -41,12 +48,17 @@ export default async function PlanPage({ params }: PageProps<"/app/employer/sche
   ]);
   if (!plan) notFound();
   const prepares = preparesPayroll(role, settings);
-  const [calendar, people, owners, approvers, runs] = await Promise.all([
+  const [calendar, people, owners, approvers, runs, latest] = await Promise.all([
     getPayCalendar(organisationId),
     getCandidates(organisationId),
     getPlanOwners(organisationId),
     countApprovers(organisationId),
-    getRuns(organisationId, { planId: plan.id, limit: 12 }),
+    getRunPage(organisationId, {
+      planId: plan.id,
+      page: pageFrom((await searchParams).page),
+      size: SIZE,
+    }),
+    getRunPage(organisationId, { planId: plan.id, page: 1, size: SIZE }),
   ]);
   const editing = prepares && plan.status !== "archived" && !plan.unreadable;
 
@@ -76,16 +88,23 @@ export default async function PlanPage({ params }: PageProps<"/app/employer/sche
         <NextSteps
           prepared={formatMoment(plan.nextRunAt, calendar.timeZone)}
           waiting={
-            runs.findLast(({ status }) => status !== "completed" && status !== "cancelled") ?? null
+            latest.rows.findLast(
+              ({ status }) => status !== "completed" && status !== "cancelled",
+            ) ?? null
           }
         />
       ) : null}
-      {runs.length > 0 ? (
-        <Card className="mb-4 overflow-hidden">
+      {runs.total > 0 ? (
+        <Card id="runs" className="mb-4 overflow-hidden">
           <CardHeader title="Its runs" hint="Changes below count for runs not prepared yet" />
           <div className="mt-2 border-t">
-            <RunList runs={runs} caption={`Runs of ${plan.name}`} />
+            <RunList runs={runs.rows} caption={`Runs of ${plan.name}`} />
           </div>
+          <PageLinks
+            {...runs}
+            size={SIZE}
+            href={(to) => pageHref(`${employerModules.schedules.href}/${plan.id}`, "runs", to)}
+          />
         </Card>
       ) : null}
       {editing ? (

@@ -12,24 +12,29 @@ import { samplePayment } from "@/components/showcase/sample-data";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { employerModules } from "@/config/modules";
 import { HoldingsPanel } from "@/features/money/holdings-panel";
 import { TokenFacts } from "@/features/money/token-facts";
 import { getPayrollReadiness } from "@/features/payroll/readiness";
 import { progressOf } from "@/features/payments/progress";
-import { getPayments } from "@/features/payments/queries";
+import { getPaymentPage } from "@/features/payments/queries";
 import { mayPrepare } from "@/features/payments/roles";
 import { formatDate } from "@/lib/format-date";
+import { pageFrom } from "@/lib/pages";
 import { requireWorkspace } from "@/server/auth/session";
 
 const { payments } = employerModules;
 
+const SIZE = 10;
+
 export const metadata: Metadata = { title: payments.label };
 
-export default async function PaymentsPage() {
+export default async function PaymentsPage({ searchParams }: PageProps<"/app/employer/payments">) {
   const { membership } = await requireWorkspace("employer");
-  const [recent, { organisation, approvals, checks }] = await Promise.all([
-    getPayments(membership.organisationId, 20),
+  const { page } = await searchParams;
+  const [list, { organisation, approvals, checks }] = await Promise.all([
+    getPaymentPage(membership.organisationId, { page: pageFrom(page), size: SIZE }),
     getPayrollReadiness(membership.organisationId),
   ]);
   const [treasury, signers] = checks;
@@ -106,34 +111,38 @@ export default async function PaymentsPage() {
         ))}
       </div>
 
-      <Card className="mt-4">
+      <Card id="payments" className="mt-4">
         <CardHeader title="Payments" hint="Newest first, with the step each one is at" />
-        {recent.length === 0 ? (
+        {list.total === 0 ? (
           <EmptyState compact icon={payments.icon} title="No payments yet">
             <p>Prepare one, have it approved, then send it from the treasury wallet.</p>
           </EmptyState>
         ) : (
           <ul className="mt-2 divide-y border-t">
-            {recent.flatMap((payment) =>
-              payment.items.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={`/app/employer/payments/${payment.id}` as Route}
-                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3.5 text-sm transition-colors hover:bg-muted/60"
-                  >
-                    <Person name={item.name} detail={payment.reference} />
-                    <span className="flex items-center gap-4">
-                      <span className="text-muted-foreground max-sm:hidden">
-                        {formatDate(payment.createdAt)}
-                      </span>
-                      <PaymentStatusBadge status={progressOf(payment, item.transfer).status} />
+            {list.rows.map(({ payment, item }) => (
+              <li key={item.id}>
+                <Link
+                  href={`/app/employer/payments/${payment.id}` as Route}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3.5 text-sm transition-colors hover:bg-muted/60"
+                >
+                  <Person name={item.name} detail={payment.reference} />
+                  <span className="flex items-center gap-4">
+                    <span className="text-muted-foreground max-sm:hidden">
+                      {formatDate(payment.createdAt)}
                     </span>
-                  </Link>
-                </li>
-              )),
-            )}
+                    <PaymentStatusBadge status={progressOf(payment, item.transfer).status} />
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         )}
+        <PageLinks
+          {...list}
+          size={SIZE}
+          label="Pages of payments"
+          href={(to) => pageHref(payments.href, "payments", to)}
+        />
       </Card>
 
       <TokenFacts

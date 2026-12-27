@@ -3,6 +3,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PagedList } from "@/components/ui/paged-list";
 import { UnreadLink } from "@/features/notifications/unread-link";
 import { cn } from "@/lib/utils";
 
@@ -23,13 +24,22 @@ export function NotificationCentre({
   todo,
   news,
   log = [],
+  newsTotal = news.length,
+  newsPages,
+  logTotal = log.length,
+  logPages,
   action,
   quiet,
 }: {
   todo: readonly Notification[];
+  /** One page of it. */
   news: readonly Notification[];
+  newsTotal?: number;
+  newsPages?: ReactNode;
   /** What anyone did, for those who may read that. */
   log?: readonly Notification[];
+  logTotal?: number;
+  logPages?: ReactNode;
   /** Beside the news, such as marking it as read. */
   action?: ReactNode;
   /** Said when there is nothing in any. */
@@ -44,35 +54,55 @@ export function NotificationCentre({
   }
   return (
     <div className="divide-y">
-      <Group title="Needs you" entries={todo} urgent />
-      <Group title="For you" entries={news} action={action} />
-      <Group title="In your organisation" entries={log} />
+      <Group title="Needs you" entries={todo} total={todo.length} urgent />
+      <Group
+        title="For you"
+        id="news"
+        entries={news}
+        total={newsTotal}
+        pages={newsPages}
+        action={action}
+      />
+      <Group
+        title="In your organisation"
+        id="log"
+        entries={log}
+        total={logTotal}
+        pages={logPages}
+      />
     </div>
   );
 }
 
 function Group({
   title,
+  id,
   entries,
+  total,
+  pages,
   urgent = false,
   action,
 }: {
   title: string;
+  id?: string;
+  total: number;
+  /** The way to its other pages. Without, they are all here and it does that by itself. */
+  pages?: ReactNode;
   entries: readonly Notification[];
   urgent?: boolean;
   action?: ReactNode;
 }) {
   if (entries.length === 0) return null;
   return (
-    <section className="py-2">
+    <section id={id} className="pt-2">
       <div className="flex min-h-9 items-center justify-between gap-3 px-5 pt-2">
         <h2 className="flex items-center gap-2 font-sans text-xs font-semibold text-muted-foreground">
           {title}
-          <span className="tabular-nums">{entries.length}</span>
+          <span className="tabular-nums">{total}</span>
         </h2>
         {action}
       </div>
-      <ul>
+      <PagedList size={pages === undefined ? 8 : entries.length} className="pb-2">
         {entries.map(({ id, icon: Icon, title: heading, body, time, href, unread }, index) => {
           const content = (
             <>
@@ -127,7 +157,8 @@ function Group({
             </li>
           );
         })}
-      </ul>
+      </PagedList>
+      {pages}
     </section>
   );
 }

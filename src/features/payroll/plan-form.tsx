@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
+import { PagedList } from "@/components/ui/paged-list";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
@@ -202,7 +203,7 @@ export function PlanForm({
                 <BadgeDollarSign aria-hidden /> Use agreed pay
               </Button>
             </div>
-            <ul className="divide-y border-t">
+            <PagedList size={20} className="divide-y border-t">
               {members.map(({ workerId, base }, index) => {
                 const person = byId.get(workerId);
                 if (!person) return null;
@@ -234,7 +235,7 @@ export function PlanForm({
                   </li>
                 );
               })}
-            </ul>
+            </PagedList>
             <p className="border-t px-5 py-4 text-sm text-muted-foreground">
               Leave an amount empty when it changes each time. The run then waits for you to fill it
               in. Bonuses and adjustments are added in the run itself.

@@ -1,6 +1,7 @@
 import { ShieldCheck, ShieldQuestion, WalletMinimal } from "lucide-react";
 import { ActionButton } from "@/components/action-button";
 import { CardHeader } from "@/components/ui/card";
+import { PagedList } from "@/components/ui/paged-list";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { shortAddress } from "@/lib/address";
 import { formatDate } from "@/lib/format-date";
@@ -71,7 +72,11 @@ export function PayoutCard({
             <summary className="cursor-pointer text-muted-foreground">
               Earlier wallets ({earlier.length})
             </summary>
-            <ul className="mt-2 space-y-1.5">
+            <PagedList
+              size={5}
+              barClassName="mt-2 border-t-0 px-0 sm:px-0"
+              className="mt-2 space-y-1.5"
+            >
               {earlier.map(({ id: entry, address, from, until }) => (
                 <li key={entry} className="flex flex-wrap justify-between gap-x-3">
                   <span className="font-mono text-xs" title={address}>
@@ -82,7 +87,7 @@ export function PayoutCard({
                   </span>
                 </li>
               ))}
-            </ul>
+            </PagedList>
           </details>
         ) : null}
       </div>

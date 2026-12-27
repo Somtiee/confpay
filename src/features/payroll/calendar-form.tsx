@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { PagedList } from "@/components/ui/paged-list";
 import { useToast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/format-date";
 import { submitAction } from "@/lib/submit-action";
@@ -135,7 +136,7 @@ export function CalendarForm({
             </Button>
           </div>
           {holidays.length > 0 ? (
-            <ul className="max-h-80 divide-y overflow-y-auto rounded-md border">
+            <PagedList size={8} className="divide-y rounded-md border">
               {holidays.map((holiday) => (
                 <li
                   key={holiday.day}
@@ -155,7 +156,7 @@ export function CalendarForm({
                   </Button>
                 </li>
               ))}
-            </ul>
+            </PagedList>
           ) : (
             <p className="text-sm text-muted-foreground">No days off yet.</p>
           )}

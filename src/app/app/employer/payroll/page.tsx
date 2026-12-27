@@ -13,19 +13,21 @@ import { FinancialMetricCard } from "@/components/product/financial-metric-card"
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { employerModules } from "@/config/modules";
 import { preparesPayroll } from "@/features/access/roles";
 import { CopilotHints } from "@/features/copilot/copilot-hints";
 import {
   countRuns,
   getPlans,
-  getRuns,
+  getRunPage,
   RUN_FILTERS,
   type RunFilter,
 } from "@/features/payroll/queries";
 import { RunList } from "@/features/payroll/run-list";
 import { getOrganisationSettings } from "@/features/workforce/queries";
 import { formatDate } from "@/lib/format-date";
+import { pageFrom } from "@/lib/pages";
 import { cn } from "@/lib/utils";
 import { requireWorkspace } from "@/server/auth/session";
 
@@ -33,6 +35,7 @@ const { payroll, schedules } = employerModules;
 
 export const metadata: Metadata = { title: payroll.label };
 
+const SIZE = 10;
 const TABS = [
   { value: "all", label: "All" },
   { value: "open", label: "In preparation" },
@@ -44,10 +47,10 @@ const TABS = [
 export default async function PayrollPage({ searchParams }: PageProps<"/app/employer/payroll">) {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
-  const { show } = await searchParams;
+  const { show, page } = await searchParams;
   const filter = typeof show === "string" && show in RUN_FILTERS ? (show as RunFilter) : undefined;
   const [runs, counts, plans, settings] = await Promise.all([
-    getRuns(organisationId, filter ? { filter } : {}),
+    getRunPage(organisationId, { page: pageFrom(page), size: SIZE, ...(filter && { filter }) }),
     countRuns(organisationId),
     getPlans(organisationId),
     getOrganisationSettings(organisationId),
@@ -138,7 +141,7 @@ export default async function PayrollPage({ searchParams }: PageProps<"/app/empl
           </EmptyState>
         </Card>
       ) : (
-        <Card className="overflow-hidden">
+        <Card id="runs" className="overflow-hidden">
           <nav
             aria-label="Filter runs"
             className="flex scrollbar-none gap-1 overflow-x-auto border-b px-3 py-2.5"
@@ -163,13 +166,19 @@ export default async function PayrollPage({ searchParams }: PageProps<"/app/empl
               );
             })}
           </nav>
-          {runs.length > 0 ? (
-            <RunList runs={runs} caption="Pay runs" />
+          {runs.total > 0 ? (
+            <RunList runs={runs.rows} caption="Pay runs" />
           ) : (
             <EmptyState compact icon={payroll.icon} title="Nothing here">
               <p>No run is at this stage now.</p>
             </EmptyState>
           )}
+          <PageLinks
+            {...runs}
+            size={SIZE}
+            label="Pages of runs"
+            href={(to) => pageHref(payroll.href, "runs", to, { keep: { show: filter } })}
+          />
         </Card>
       )}
       {active.length > 0 ? (

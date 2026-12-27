@@ -20,6 +20,7 @@ import { PageHeading } from "@/components/page-heading";
 import { type Notification, NotificationCentre } from "@/components/product/notification-centre";
 import type { PaymentStatus } from "@/components/product/payment-status";
 import { Card } from "@/components/ui/card";
+import { pageHref, PageLinks } from "@/components/ui/page-bar";
 import { employerModules } from "@/config/modules";
 import {
   managesOrganisation,
@@ -27,13 +28,13 @@ import {
   runsWorkforce,
   workspaceOf,
 } from "@/features/access/roles";
-import { describe, getActivity } from "@/features/activity/activity";
+import { describe, getActivityPage } from "@/features/activity/activity";
 import { AnnouncementDialog } from "@/features/announcements/announcement-dialog";
 import { AnnouncementManager } from "@/features/announcements/announcement-manager";
 import { getAnnouncements } from "@/features/announcements/queries";
 import { MarkAllRead } from "@/features/notifications/mark-all-read";
 import { toEntries } from "@/features/notifications/entries";
-import { getNotifications } from "@/features/notifications/queries";
+import { countUnread, getNotifications } from "@/features/notifications/queries";
 import { progressOf } from "@/features/payments/progress";
 import { getOpenPayments, getPayments } from "@/features/payments/queries";
 import { getRuns } from "@/features/payroll/queries";
@@ -41,6 +42,7 @@ import { getPayrollReadiness } from "@/features/payroll/readiness";
 import { runDisplay, type RunStatus } from "@/features/payroll/runs";
 import { getOpenInvitations } from "@/features/people/queries";
 import { formatDate, formatDateTime } from "@/lib/format-date";
+import { cutPage, pageFrom } from "@/lib/pages";
 import { requireWorkspace } from "@/server/auth/session";
 import { databaseHas } from "@/server/supabase/upgrade";
 import type { PayState } from "@/server/supabase/database.types";
@@ -100,9 +102,26 @@ const RUNS_TO_PAY: readonly RunStatus[] = [
   "failed",
 ];
 
-export default async function NotificationsPage() {
+const SIZE = 10;
+const NONE = cutPage([], 1, SIZE);
+const ANNOUNCED = 5;
+const HREF = employerModules.notifications.href;
+/** This page holds several lists, each on a page of its own. */
+const LISTS = ["page", "log", "said"] as const;
+
+export default async function NotificationsPage({
+  searchParams,
+}: PageProps<"/app/employer/notifications">) {
   const { membership } = await requireWorkspace("employer");
   const { organisationId, role } = membership;
+  const pages = await searchParams;
+  const linkTo = (list: (typeof LISTS)[number], id: string) => (to: number) =>
+    pageHref(HREF, id, to, {
+      name: list,
+      keep: Object.fromEntries(
+        LISTS.filter((other) => other !== list).map((other) => [other, pages[other]?.toString()]),
+      ),
+    });
   // The code can be one update ahead of the database.
   const announces = runsWorkforce(role) && (await databaseHas("announcements"));
   const [
@@ -113,15 +132,19 @@ export default async function NotificationsPage() {
     activity,
     payments,
     told,
+    unread,
     runs,
   ] = await Promise.all([
-    announces ? getAnnouncements(organisationId) : [],
+    announces ? getAnnouncements(organisationId, pageFrom(pages.said), ANNOUNCED) : NONE,
     getPayrollReadiness(organisationId),
     getOpenPayments(organisationId),
     getOpenInvitations(organisationId),
-    readsAuditLog(role) ? getActivity(organisationId, 15) : [],
+    readsAuditLog(role)
+      ? getActivityPage(organisationId, { page: pageFrom(pages.log), size: SIZE })
+      : NONE,
     getPayments(organisationId, 30),
-    getNotifications(organisationId),
+    getNotifications(organisationId, { page: pageFrom(pages.page), size: SIZE }),
+    countUnread(organisationId),
     getRuns(organisationId, { limit: 100 }),
   ]);
   const now = new Date();
@@ -237,11 +260,27 @@ export default async function NotificationsPage() {
       <Card>
         <NotificationCentre
           todo={todo.filter((entry) => entry !== false)}
-          news={toEntries(told, "employer")}
-          action={
-            <MarkAllRead organisationId={organisationId} shown={told.some((row) => !row.read_at)} />
+          news={toEntries(told.rows, "employer")}
+          newsTotal={told.total}
+          newsPages={
+            <PageLinks
+              {...told}
+              size={SIZE}
+              label="Pages of notifications"
+              href={linkTo("page", "news")}
+            />
           }
-          log={activity.map((entry) => ({
+          action={<MarkAllRead organisationId={organisationId} shown={unread > 0} />}
+          logTotal={activity.total}
+          logPages={
+            <PageLinks
+              {...activity}
+              size={SIZE}
+              label="Pages of activity"
+              href={linkTo("log", "log")}
+            />
+          }
+          log={activity.rows.map((entry) => ({
             id: String(entry.id),
             icon: entry.action.startsWith("invitation") ? UserPlus : Activity,
             title: describe(entry),
@@ -250,7 +289,19 @@ export default async function NotificationsPage() {
           quiet="Approvals, missing wallets and expired invitations will show up here."
         />
       </Card>
-      {announcements.length > 0 ? <AnnouncementManager announcements={announcements} /> : null}
+      {announcements.total > 0 ? (
+        <AnnouncementManager
+          announcements={announcements.rows}
+          pages={
+            <PageLinks
+              {...announcements}
+              size={ANNOUNCED}
+              label="Pages of announcements"
+              href={linkTo("said", "announcements")}
+            />
+          }
+        />
+      ) : null}
     </>
   );
 }

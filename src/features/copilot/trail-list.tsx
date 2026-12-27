@@ -1,6 +1,7 @@
 import { BadgeCheck, Sparkles } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
+import { PagedList } from "@/components/ui/paged-list";
 import { formatDateTime } from "@/lib/format-date";
 import type { TrailEntry } from "@/server/copilot/store";
 
@@ -14,11 +15,11 @@ export function TrailList({ entries, userId }: { entries: readonly TrailEntry[];
     );
   }
   return (
-    <ul
-      // Scrolls, so the keyboard has to be able to get in.
-      tabIndex={0}
-      aria-label="What the copilot did"
-      className="mt-3 -mr-2 max-h-96 space-y-3.5 overflow-y-auto overscroll-contain rounded-md pr-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    <PagedList
+      size={6}
+      label="What the copilot did"
+      className="mt-3 space-y-3.5"
+      barClassName="mt-3 px-0 sm:px-0"
     >
       {entries.map(({ id, at, byModel, who, userId: whose, what, run }) => {
         const Icon = byModel ? Sparkles : BadgeCheck;
@@ -45,6 +46,6 @@ export function TrailList({ entries, userId }: { entries: readonly TrailEntry[];
           </li>
         );
       })}
-    </ul>
+    </PagedList>
   );
 }

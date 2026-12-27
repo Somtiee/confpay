@@ -9,6 +9,7 @@ import { ActionButton } from "@/components/action-button";
 import { glide } from "@/components/motion/transitions";
 import { Avatar } from "@/components/product/person";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageButtons, usePages } from "@/components/ui/paged-list";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs } from "@/components/ui/tabs";
 import { ROLE_DETAILS } from "@/features/access/roles";
@@ -53,6 +54,7 @@ export function InvitationBoard({
       VIEWS.some((option) => option.value === value && option.states.some((s) => s === state)),
     );
   const shown = inView(view);
+  const { shown: visible, setPage, bar } = usePages(shown, 10);
 
   return (
     <div>
@@ -60,7 +62,10 @@ export function InvitationBoard({
         <Tabs
           label="Which invitations"
           value={view}
-          onValueChange={setView}
+          onValueChange={(next) => {
+            setView(next);
+            setPage(1);
+          }}
           tabs={VIEWS.map(({ value, label }) => ({
             value,
             label: (
@@ -83,89 +88,92 @@ export function InvitationBoard({
           </p>
         </EmptyState>
       ) : (
-        <ul className="divide-y">
-          <AnimatePresence initial={false} mode="popLayout">
-            {shown.map((invitation) => {
-              const { id, name, wallet, role, state, workerId, renewable } = invitation;
-              const { createdAt, expiresAt } = invitation;
-              const who = name ?? shortAddress(wallet);
-              return (
-                <motion.li
-                  key={id}
-                  layout="position"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={glide}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 text-sm sm:px-5"
-                >
-                  <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
-                    <Avatar name={who} />
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">
-                        {workerId ? (
-                          <Link
-                            href={`/app/employer/workforce/${workerId}` as Route}
-                            className="underline-offset-4 hover:underline"
-                          >
-                            {who}
-                          </Link>
-                        ) : (
-                          who
-                        )}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        <span className="font-mono" title={wallet}>
-                          {shortAddress(wallet)}
-                        </span>{" "}
-                        · {ROLE_DETAILS[role].label} · invited {formatDate(createdAt)}
-                      </p>
+        <div data-paged>
+          <ul className="divide-y">
+            <AnimatePresence initial={false} mode="popLayout">
+              {visible.map((invitation) => {
+                const { id, name, wallet, role, state, workerId, renewable } = invitation;
+                const { createdAt, expiresAt } = invitation;
+                const who = name ?? shortAddress(wallet);
+                return (
+                  <motion.li
+                    key={id}
+                    layout="position"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={glide}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 text-sm sm:px-5"
+                  >
+                    <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
+                      <Avatar name={who} />
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">
+                          {workerId ? (
+                            <Link
+                              href={`/app/employer/workforce/${workerId}` as Route}
+                              className="underline-offset-4 hover:underline"
+                            >
+                              {who}
+                            </Link>
+                          ) : (
+                            who
+                          )}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          <span className="font-mono" title={wallet}>
+                            {shortAddress(wallet)}
+                          </span>{" "}
+                          · {ROLE_DETAILS[role].label} · invited {formatDate(createdAt)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <StatusBadge tone={STATES[state].tone}>{STATES[state].label}</StatusBadge>
-                    {state === "waiting" ? (
-                      <span className="text-xs text-muted-foreground">
-                        until {formatDate(expiresAt)}
-                      </span>
-                    ) : null}
-                  </div>
-                  {manages && state !== "accepted" ? (
-                    <div className="flex flex-wrap items-center">
+                    <div className="flex items-center gap-2">
+                      <StatusBadge tone={STATES[state].tone}>{STATES[state].label}</StatusBadge>
                       {state === "waiting" ? (
-                        <CopyLink
-                          link={links[id]!}
-                          variant="ghost"
-                          size="sm"
-                          aria-label={`Copy link for ${who}`}
-                        />
+                        <span className="text-xs text-muted-foreground">
+                          until {formatDate(expiresAt)}
+                        </span>
                       ) : null}
-                      {workerId && renewable ? (
-                        <InviteAgainButton
-                          organisationId={organisationId}
-                          workerId={workerId}
-                          name={who}
-                          onDone={() => setView("open")}
-                        />
-                      ) : null}
-                      {state === "cancelled" ? null : (
-                        <ActionButton
-                          action={revokeInvitation.bind(null, id)}
-                          pendingLabel="Cancelling…"
-                          variant="ghost"
-                          size="sm"
-                          aria-label={`Cancel the invitation for ${who}`}
-                        >
-                          Cancel
-                        </ActionButton>
-                      )}
                     </div>
-                  ) : null}
-                </motion.li>
-              );
-            })}
-          </AnimatePresence>
-        </ul>
+                    {manages && state !== "accepted" ? (
+                      <div className="flex flex-wrap items-center">
+                        {state === "waiting" ? (
+                          <CopyLink
+                            link={links[id]!}
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Copy link for ${who}`}
+                          />
+                        ) : null}
+                        {workerId && renewable ? (
+                          <InviteAgainButton
+                            organisationId={organisationId}
+                            workerId={workerId}
+                            name={who}
+                            onDone={() => setView("open")}
+                          />
+                        ) : null}
+                        {state === "cancelled" ? null : (
+                          <ActionButton
+                            action={revokeInvitation.bind(null, id)}
+                            pendingLabel="Cancelling…"
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Cancel the invitation for ${who}`}
+                          >
+                            Cancel
+                          </ActionButton>
+                        )}
+                      </div>
+                    ) : null}
+                  </motion.li>
+                );
+              })}
+            </AnimatePresence>
+          </ul>
+          <PageButtons {...bar} label="Pages of invitations" />
+        </div>
       )}
     </div>
   );

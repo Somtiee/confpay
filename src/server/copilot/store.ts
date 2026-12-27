@@ -257,7 +257,7 @@ export async function settleDraft(
 
 // The trail ----------------------------------------------------------------------------------
 
-export async function getTrail(organisationId: string, limit = 30) {
+export async function getTrail(organisationId: string, limit = 200) {
   const { data, error } = await (
     await requireSupabase()
   )

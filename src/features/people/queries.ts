@@ -101,7 +101,7 @@ export async function getWorkforceInvitations(organisationId: string): Promise<I
     .in("role", ["employee", "contractor"])
     .not("wallet_address", "is", null)
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(1000);
   if (error) throw new Error("Could not load the invitations", { cause: error });
   const now = new Date();
   const latest = new Map(data.toReversed().map((row) => [row.worker_id, row.id]));

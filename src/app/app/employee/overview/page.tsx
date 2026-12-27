@@ -59,7 +59,7 @@ export default async function EmployeeOverviewPage() {
     getReceivedPayments(organisationId),
     getPaydays(organisationId),
     getPayslips(organisationId),
-    getNotifications(organisationId, { limit: 6 }),
+    getNotifications(organisationId, { size: 6 }),
     getOwnEmployment(organisationId),
   ]);
   const { ahead } = splitPaydays(paydays);
@@ -207,7 +207,7 @@ export default async function EmployeeOverviewPage() {
       </ul>
 
       <div className="mt-4 grid items-start gap-4 *:min-w-0 lg:grid-cols-[1.35fr_1fr]">
-        {told.length > 0 ? (
+        {told.rows.length > 0 ? (
           <AnimatedCard index={0}>
             <CardHeader
               title="What happened"
@@ -218,7 +218,7 @@ export default async function EmployeeOverviewPage() {
               }
             />
             <ul className="divide-y pb-1">
-              {toEntries(told, "employee").map(({ id, icon: Icon, title, body, href }) => (
+              {toEntries(told.rows, "employee").map(({ id, icon: Icon, title, body, href }) => (
                 <li key={id}>
                   <Link
                     href={href ?? notifications.href}

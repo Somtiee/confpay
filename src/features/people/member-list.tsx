@@ -1,5 +1,6 @@
 import { Avatar } from "@/components/product/person";
 import { Badge } from "@/components/ui/badge";
+import { PagedList } from "@/components/ui/paged-list";
 import {
   assignableRoles,
   type MemberRole,
@@ -24,7 +25,7 @@ export function MemberList({
   const choices = grantable.filter((role) => workspaceOf(role) === "employer");
 
   return (
-    <ul className="divide-y">
+    <PagedList className="divide-y">
       {members.map((member) => (
         <li key={member.userId} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
           <Avatar name={memberName(member)} />
@@ -58,6 +59,6 @@ export function MemberList({
           ) : null}
         </li>
       ))}
-    </ul>
+    </PagedList>
   );
 }
