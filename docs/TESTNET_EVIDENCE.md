@@ -144,6 +144,8 @@ The same day, at `confpay.vercel.app` with its own database: one payment of 1.15
 3. Sent, with the wallet's answer withheld and the browser closed. When the page was next opened, three
    minutes later, the scheduler had already found the transaction and settled it. The treasury's wallet then
    opened the amount, and only then did the page say paid. Nothing was sent again.
+4. The employee opened 1.15 with their own wallet; no response from the site contained the figure. A
+   colleague was kept off the payment, and the database gave them no request, amount, attempt or history.
 
 Transaction `0xda1bdb0e3d2ba06682793074335ecdd22d8c09336e1f4b62a77e09bb0077b65a`, block 150947454.
 
