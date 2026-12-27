@@ -72,7 +72,7 @@ automatically (`fallbacks`). This model requires Anthropic to keep requests for 
 **Groq** (`openai/gpt-oss-120b`) has a free plan without a card. Its
 [published limits](https://console.groq.com/docs/rate-limits) in December 2026 were 10 requests and 8,000 tokens
 a minute, and 100 requests and 200,000 tokens a day, **for the whole site**. A question takes about three
-requests of some 3,500 tokens, so expect 20 to 30 questions a day. The adapter waits up to 30 seconds for the
+requests of some 3,000 tokens, so expect 20 to 30 questions a day. The adapter waits up to a minute for the
 next minute's allowance, takes only the last three questions of a conversation along, and says so when the day's
 allowance is gone. By default Groq [keeps no requests](https://console.groq.com/docs/your-data), except up to 30
 days for faults and abuse; its account settings can turn that off too.

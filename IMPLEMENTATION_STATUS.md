@@ -64,7 +64,7 @@ Updated 27 December 2026, after Prompt 07 (AI Payout Copilot).
   administrator and auditor were each held to their part, and two employees got nothing of the runs
   through pages or the database's API. 16 pages were checked with axe-core at four sizes; an unnamed table
   column and 3 pixels of overflow at 320 were fixed.
-- **The copilot** (Prompt 07): 152 tests, described in [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md#how-it-is-tested).
+- **The copilot** (Prompt 07):  tests, described in [AI_ARCHITECTURE.md](./AI_ARCHITECTURE.md#how-it-is-tested).
   In a browser on a local copy of the stack, without AI, all eight checks ran on real records. With a
   scripted stand-in for each provider's API: an owner turned AI on, a typed request became a proposal, nothing
   was saved before the click, and one draft after it. The requests that reached the stand-in were searched for
@@ -73,7 +73,7 @@ Updated 27 December 2026, after Prompt 07 (AI Payout Copilot).
   runs for Prompts 01 to 06 passed again, and a pay run was approved by a second person, signed and paid to
   three people on BNB testnet. The page was checked with axe-core at four sizes in both themes; one list that
   the keyboard could not reach was fixed. How well a real model understands requests has not been measured.
-- `pnpm check` runs 511 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- `pnpm check` runs 514 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.

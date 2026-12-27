@@ -19,7 +19,8 @@ const staff = [person(1, "Ada Quill"), person(2, "Ben Marsh")];
 const plans = [plan(50, "Oslo contractors", [1, 2])];
 const pay = { 1: 100, 2: 200 };
 
-type Script = (Partial<ModelStep> | ModelError | ((answers: string) => Partial<ModelStep>))[];
+type Step = Partial<ModelStep> & { wait?: number };
+type Script = (Step | ModelError | ((answers: string) => Step))[];
 /** A stand-in for a model, which says and asks for exactly what a test tells it to. */
 function scripted(script: Script) {
   const heard: { message: string; system: string; answers: ToolAnswer[] } = {
@@ -37,7 +38,7 @@ function scripted(script: Script) {
       Object.assign(heard, { message, system });
       let at = 0;
       return {
-        async next({ answers = [], onText }) {
+        async next({ answers = [], onText, onWait }) {
           heard.answers.push(...answers);
           const entry = script[Math.min(at++, script.length - 1)]!;
           if (entry instanceof ModelError) throw entry;
@@ -45,6 +46,7 @@ function scripted(script: Script) {
             typeof entry === "function"
               ? entry(answers.map(({ content }) => content).join("\n"))
               : entry;
+          if (step.wait) onWait?.(step.wait);
           if (step.text) onText(step.text);
           return { text: "", calls: [], usage: { input: 100, output: 10 }, ...step };
         },
@@ -178,6 +180,19 @@ it.each<[ModelFailure, RegExp]>([
   const { result, end } = await ask([new ModelError(reason)]);
   expect(result).toMatchObject({ outcome: "failed", failure: reason });
   expect(end).toMatchObject({ ok: false, notice: expect.stringMatching(words) });
+});
+
+it("says that it waits for the AI company, and that the wait is over", async () => {
+  const { events } = await ask([{ wait: 30, text: "Hello." }]);
+  const waits = events.flatMap((event) =>
+    event.type === "step" ? [event.label, event.state] : [],
+  );
+  expect(waits).toEqual([
+    expect.stringMatching(/^Waiting 30 seconds/),
+    "running",
+    expect.stringMatching(/^Waiting 30 seconds/),
+    "done",
+  ]);
 });
 
 it("does not pass off an empty answer as one", async () => {

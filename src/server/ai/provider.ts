@@ -25,6 +25,8 @@ export interface ModelTurn {
   next(options: {
     answers?: readonly ToolAnswer[];
     onText: (delta: string) => void;
+    /** Told when it has to let some seconds pass first, because the company allows only so much. */
+    onWait?: (seconds: number) => void;
     signal: AbortSignal;
   }): Promise<ModelStep>;
 }

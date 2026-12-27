@@ -168,7 +168,7 @@ describe("when it does not work", () => {
     ["a refused key", { status: 401 }, "key_refused", 1],
     ["a request it cannot read", { status: 400 }, "unavailable", 1],
     ["too much at once", { status: 413 }, "too_long", 1],
-    ["no more for a while", { status: 429, after: "40" }, "busy", 1],
+    ["no more for a while", { status: 429, after: "90" }, "busy", 1],
     ["no more today", { status: 429, after: "860" }, "used_up", 1],
     ["a tool request that stays wrong", garbled, "unreadable", 3],
   ] as const)("says what %s means", async (_, reply, reason, asked) => {
@@ -177,7 +177,11 @@ describe("when it does not work", () => {
 
   it("asks again when that can help", async () => {
     const api = await serve(garbled, { status: 429, after: "0.05" }, answer);
-    expect((await begin(api).next(quiet)).text).toBe("Four.");
+    const waits: number[] = [];
+    const onWait = (seconds: number) => waits.push(seconds);
+    expect((await begin(api).next({ ...quiet, onWait })).text).toBe("Four.");
+    // Said to the person only when it is the limit that takes time.
+    expect(waits).toEqual([1]);
     const [first, second] = api.requests.map(({ body }) => body.temperature as number);
     expect(second).toBeLessThan(first!);
   });

@@ -11,13 +11,10 @@ import {
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 /** The free plan counts every word sent within a minute, so little of a long conversation goes along. */
 const REMEMBERED = 6;
-const LONGEST_ANSWER = 2_500;
+const LONGEST_ANSWER = 1_500;
 const PATIENCE = 45_000;
-/**
- * One question takes about three requests, which can be just more than a minute of the free plan
- * holds. Longer than this, someone is better off being told than waiting.
- */
-const LONGEST_WAIT = 30_000;
+/** One question can take a whole minute of the free plan, so the next one may have to sit out the rest. */
+const LONGEST_WAIT = 60_000;
 /** Told to come back later than this, it is not the minute's allowance that is gone but the day's. */
 const USED_UP = 2 * 60_000;
 const ATTEMPTS = 3;
@@ -86,7 +83,7 @@ export function groqProvider(
         function: { name, description, parameters },
       }));
       return {
-        async next({ answers = [], onText, signal }): Promise<ModelStep> {
+        async next({ answers = [], onText, onWait, signal }): Promise<ModelStep> {
           for (const { id, content } of answers) {
             messages.push({ role: "tool", tool_call_id: id, content });
           }
@@ -102,7 +99,7 @@ export function groqProvider(
             `${baseURL}/chat/completions`,
             apiKey,
             body,
-            onText,
+            { onText, onWait },
             signal,
           );
           messages.push({
@@ -131,7 +128,7 @@ async function ask(
   url: string,
   apiKey: string,
   body: object,
-  onText: (delta: string) => void,
+  { onText, onWait }: Pick<Parameters<ModelTurn["next"]>[0], "onText" | "onWait">,
   signal: AbortSignal,
 ) {
   let temperature = 1;
@@ -172,7 +169,8 @@ async function ask(
       // Their advice for a tool request that came out wrong: ask again, a little less freely.
       if (error.garbled) temperature -= 0.3;
       else {
-        await pause(wait, patience).catch((cause: unknown) => {
+        if (error.wait) onWait?.(Math.ceil(wait / 1000));
+        await pause(wait, signal).catch((cause: unknown) => {
           throw new ModelError("timeout", { cause });
         });
       }

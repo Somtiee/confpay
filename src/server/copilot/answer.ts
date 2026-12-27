@@ -152,7 +152,25 @@ export async function answer(
     let answers: ToolAnswer[] | undefined;
     for (let step = 0; ; step++) {
       if (step === MAX_STEPS) throw new ModelError("cut_off");
-      const reply = await turn.next({ ...(answers ? { answers } : {}), onText, signal });
+      let waited: (() => void) | undefined;
+      const reply = await turn
+        .next({
+          ...(answers ? { answers } : {}),
+          onText,
+          onWait: (seconds) => {
+            const show = (state: "running" | "done") =>
+              emit({
+                type: "step",
+                id: `wait-${step}`,
+                label: `Waiting ${seconds} seconds, the AI has a limit per minute`,
+                state,
+              });
+            show("running");
+            waited = () => show("done");
+          },
+          signal,
+        })
+        .finally(() => waited?.());
       usage.input += reply.usage.input;
       usage.output += reply.usage.output;
       if (reply.calls.length === 0) {
