@@ -39,6 +39,9 @@ export function progressOf(
   transfer: TransferState | null,
   now = new Date(),
 ): Progress {
+  const closed = payment.status === "rejected" || payment.status === "cancelled";
+  // An attempt that moved nothing does not matter any more once the payment is called off.
+  if (closed && maySend(transfer)) return { status: "closed", stage: 0 };
   if (transfer) {
     switch (transfer.status) {
       case "sending":
@@ -53,9 +56,6 @@ export function progressOf(
         return { status: "failed", stage: 4 };
     }
   }
-  if (payment.status === "rejected" || payment.status === "cancelled") {
-    return { status: "closed", stage: 0 };
-  }
   if (new Date(payment.expiresAt) <= now) return { status: "expired", stage: 0 };
   switch (payment.status) {
     case "pending":
@@ -64,6 +64,8 @@ export function progressOf(
       return { status: "awaiting-signature", stage: 0 };
     case "authorised":
       return { status: "ready", stage: 1 };
+    default:
+      return { status: "closed", stage: 0 };
   }
 }
 

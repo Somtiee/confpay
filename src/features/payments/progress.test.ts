@@ -41,6 +41,13 @@ it("follows the request until something is sent", () => {
   expect(progressOf(late, transfer("submitted"), now).status).toBe("confirming");
 });
 
+it("shows a cancelled payment as closed, whatever was tried before", () => {
+  const cancelled = { ...payment, status: "cancelled" } as const;
+  for (const tried of [null, transfer("failed"), transfer("short")]) {
+    expect(progressOf(cancelled, tried, now).status).toBe("closed");
+  }
+});
+
 it("looks at the live attempt, and offers another only when none is", () => {
   const failed = transfer("failed", { startedAt: "2026-12-26T11:30:00Z" });
   const live = transfer("sending", { startedAt: "2026-12-26T11:10:00Z" });

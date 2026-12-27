@@ -252,6 +252,53 @@ describe("sending", () => {
     await executor(team.owner, team.owner);
   });
 
+  const cancel = (by: Person, id: string) => as(by, "select cancel_payment($1)", [id]);
+  const statusOf = async (id: string) =>
+    (await as(team.owner, "select status from payment_requests where id = $1", [id]))[0];
+
+  it("cannot start once an authorised payment is cancelled", async () => {
+    const { request: id, item } = await authorised();
+    for (const other of [team.auditor, team.employee, await person("Stranger")]) {
+      await expect(cancel(other, id)).rejects.toThrow("not_allowed");
+    }
+    await cancel(team.owner, id);
+    expect(await statusOf(id)).toEqual({ status: "cancelled" });
+    await expect(start(team.owner, item)).rejects.toThrow("payment_not_authorised");
+    await expect(authorise(team.owner, id)).rejects.toThrow("payment_not_approved");
+    await expect(cancel(team.owner, id)).rejects.toThrow("payment_decided");
+    expect(
+      await as(
+        team.owner,
+        "select 1 from audit_log where action = 'payment.cancelled' and created_at > now() - interval '1 minute'",
+      ),
+    ).not.toEqual([]);
+  });
+
+  it("cannot be cancelled from the moment it starts, unless it moved nothing", async () => {
+    const { request: id, item } = await authorised();
+    const given = await start(team.owner, item);
+    await expect(cancel(team.owner, id)).rejects.toThrow("payment_sent");
+    await release(given);
+
+    const again = await start(team.owner, item);
+    const transaction = hash();
+    await record(again, transaction);
+    await expect(cancel(team.owner, id)).rejects.toThrow("payment_sent");
+    await settle(again, transaction);
+    await expect(cancel(team.owner, id)).rejects.toThrow("payment_sent");
+    await check(again, false);
+    await cancel(team.owner, id);
+
+    const paid = await authorised();
+    const whole = await start(team.owner, paid.item);
+    const last = hash();
+    await record(whole, last);
+    await settle(whole, last);
+    await check(whole, true);
+    await expect(cancel(team.owner, paid.request)).rejects.toThrow("payment_sent");
+    expect(await statusOf(paid.request)).toEqual({ status: "authorised" });
+  });
+
   it("is for the server, and only after someone appointed has authorised it", async () => {
     const { item } = await authorised();
     await expect(
@@ -389,6 +436,13 @@ describe("sending", () => {
 it("can be undone", async () => {
   const other = await migratedDatabase("20261229");
   const MIGRATION = "20261228000000_confidential_payments.sql";
+  await runFile(other, `rollback/${MIGRATION}`);
+  await runFile(other, `migrations/${MIGRATION}`);
+});
+
+it("can take back cancelling an authorised payment", async () => {
+  const other = await migratedDatabase("20261231");
+  const MIGRATION = "20261230000000_cancel_authorised_payments.sql";
   await runFile(other, `rollback/${MIGRATION}`);
   await runFile(other, `migrations/${MIGRATION}`);
 });

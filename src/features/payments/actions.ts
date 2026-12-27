@@ -72,6 +72,7 @@ const DECISIONS: Record<string, string> = {
   not_allowed: "Your role cannot do that with this payment.",
   payment_decided: "This payment has already been decided. Reload the page.",
   payment_expired: "This payment has expired. Prepare it again.",
+  payment_sent: "This payment has been sent or is being sent, so it can no longer be cancelled.",
   own_payment: "Your policy asks someone else to approve a payment you prepared.",
 };
 

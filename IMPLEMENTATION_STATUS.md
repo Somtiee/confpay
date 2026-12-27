@@ -37,6 +37,7 @@ Updated 26 December 2026, after Prompt 05 (workforce and organisation data).
 | Employee's payments and receipts, opened by their wallet  | Done; run on the live testnet                                         |
 | Transactions and payment status                           | Done; from records the server checked on chain                        |
 | Optional, confirmed email address                         | Done; needs an SMTP server to reach people outside the Supabase team  |
+| Cancelling a payment, also after it was authorised        | Done; refused once anything is being sent                             |
 | Contract toolchain                                        | Done; local and live-fork tests pass                                  |
 | CI                                                        | Written; runs on GitHub                                               |
 
@@ -48,7 +49,7 @@ Updated 26 December 2026, after Prompt 05 (workforce and organisation data).
   there: the colleague got nothing through pages or the database's API, the auditor could press nothing.
   The hosted site then made a payment too, with its own database.
 - Contract tests: 9 on a local chain and 1 on a fork, **both with simulated encryption**.
-- `pnpm check` runs 283 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- `pnpm check` runs 287 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.

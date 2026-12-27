@@ -3,6 +3,7 @@
 import { useConnection, useSwitchChain } from "wagmi";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useHydrated } from "@/lib/use-hydrated";
 import { chain } from "./network";
 import { walletError } from "./wallet-error";
 
@@ -56,7 +57,9 @@ export function NetworkStatus() {
 
 /** The same in a line, for the frame around the app. A disconnected wallet is not a problem there. */
 export function NetworkIndicator({ className }: { className?: string }) {
-  const { chainId } = useConnection();
+  const connection = useConnection();
+  // A part of the page that arrives late may find the wallet already back.
+  const chainId = useHydrated() ? connection.chainId : undefined;
   const [tone, label] =
     chainId === undefined
       ? (["idle", "Wallet not connected"] as const)

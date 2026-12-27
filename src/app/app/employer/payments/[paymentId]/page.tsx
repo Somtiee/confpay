@@ -48,7 +48,9 @@ export default async function PaymentPage({
     !payment.decidedBy.includes(session.userId) &&
     !ownPayment;
   const mayCancel =
-    (status === "pending" || status === "approved") &&
+    status !== "rejected" &&
+    status !== "cancelled" &&
+    items.every(({ transfer }) => maySend(transfer)) &&
     (manages || (mine && mayPrepare(membership.role)));
   const unsent = items.some(({ transfer }) => maySend(transfer));
   const total = items.reduce((sum, { amount }) => sum + amount, 0n);
@@ -145,14 +147,14 @@ export default async function PaymentPage({
                   </p>
                 )
               ) : null}
-              {mayDecide || mayCancel ? (
-                <DecisionButtons id={payment.id} mayDecide={mayDecide} mayCancel={mayCancel} />
-              ) : null}
               {status === "authorised" && !expired && unsent ? (
                 <p className="text-sm text-muted-foreground">
                   Can be sent until {formatDateTime(payment.expiresAt)}. The treasury wallet asks
                   you once more before anything leaves it, on {chain.name}.
                 </p>
+              ) : null}
+              {mayDecide || mayCancel ? (
+                <DecisionButtons id={payment.id} mayDecide={mayDecide} mayCancel={mayCancel} />
               ) : null}
             </div>
           </Card>

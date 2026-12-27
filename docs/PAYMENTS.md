@@ -40,6 +40,8 @@ When something goes wrong:
 - **The tab closed while sending:** the page asks what the wallet did. It accepts a transaction hash only
   if the chain shows this very payment, and "nothing was sent" only if the chain agrees.
 - **Closed after sending:** whoever opens the page next picks it up.
+- **Changed your mind after authorising:** the payment can be cancelled in CONFPAY for as long as nothing
+  is being sent or was sent for it. Cancelling and sending hold the same row, so only the first goes through.
 - **Cancelled or sped up in the wallet:** followed to the transaction that replaced it.
 
 ## Where the code is

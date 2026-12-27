@@ -20,6 +20,30 @@ export function DecisionButtons({
   mayDecide: boolean;
   mayCancel: boolean;
 }) {
+  const [cancelling, setCancelling] = useState(false);
+  if (cancelling) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          Cancel this payment? It can never be sent after that. To pay them later, prepare a new
+          one.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <ActionButton
+            variant="danger"
+            action={() => cancelPayment(id)}
+            onDone={() => setCancelling(false)}
+            pendingLabel="Cancelling…"
+          >
+            Yes, cancel it
+          </ActionButton>
+          <Button type="button" variant="ghost" autoFocus onClick={() => setCancelling(false)}>
+            Keep it
+          </Button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap gap-2">
       {mayDecide ? (
@@ -41,9 +65,9 @@ export function DecisionButtons({
         </>
       ) : null}
       {mayCancel ? (
-        <ActionButton variant="ghost" action={() => cancelPayment(id)} pendingLabel="Cancelling…">
+        <Button type="button" variant="ghost" onClick={() => setCancelling(true)}>
           Cancel payment
-        </ActionButton>
+        </Button>
       ) : null}
     </div>
   );
