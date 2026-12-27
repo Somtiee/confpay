@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { FooterWayIn } from "./footer-way-in";
 import { siteLinks } from "./site-links";
 
 const COLUMNS = [
@@ -12,6 +13,9 @@ const COLUMNS = [
     ],
   },
 ] as const;
+
+const LINK =
+  "flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground";
 
 export function SiteFooter() {
   return (
@@ -30,12 +34,13 @@ export function SiteFooter() {
             <ul className="mt-2">
               {links.map(({ href, label }) => (
                 <li key={href}>
-                  <Link
-                    href={href}
-                    className="flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {label}
-                  </Link>
+                  {href === "/sign-in" ? (
+                    <FooterWayIn className={LINK} />
+                  ) : (
+                    <Link href={href} className={LINK}>
+                      {label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

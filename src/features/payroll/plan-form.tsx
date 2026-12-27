@@ -86,7 +86,13 @@ export function PlanForm({
       if (!result) return;
       setProblem(result.ok ? null : result.message);
       if (!result.ok) return;
-      toast({ tone: "success", title: "Schedule saved" });
+      toast({
+        tone: "success",
+        title: "Schedule saved",
+        description: "Here is what happens next.",
+      });
+      // The form is long, and the next steps stand above it.
+      window.scrollTo({ top: 0 });
       if (plan.id === null) router.push(`/app/employer/schedules/${result.data}`);
       else router.refresh();
     });
@@ -147,6 +153,7 @@ export function PlanForm({
       <Card className="overflow-hidden">
         <SchedulePlanner
           today={today}
+          timeZone={calendar.timeZone}
           calendar={{
             workingDays: calendar.workingDays,
             holidays: new Set(calendar.holidays.map(({ day }) => day)),

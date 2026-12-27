@@ -54,12 +54,15 @@ const dayLabel = (day: number) => (day === 31 ? "Last day" : `Day ${day}`);
 export function SchedulePlanner({
   today,
   calendar,
+  timeZone,
   rule,
   onChange,
 }: {
   /** yyyy-mm-dd where the organisation is, from the server, so both sides agree on it. */
   today: string;
   calendar: WorkingCalendar;
+  /** Where midnight is counted. */
+  timeZone: string;
   rule: Rule;
   onChange: (rule: Rule) => void;
 }) {
@@ -178,7 +181,9 @@ export function SchedulePlanner({
                         <span className="block font-medium">{fullDate(payDate)}</span>
                         <span className="block text-xs text-muted-foreground">
                           {away === 0 ? "Today" : away === 1 ? "Tomorrow" : `In ${away} days`}
-                          {cutoffDate === payDate ? "" : `, prepared ${fullDate(cutoffDate)}`}
+                          {cutoffDate === payDate
+                            ? ", prepared at 00:00"
+                            : `, prepared ${fullDate(cutoffDate)}, 00:00`}
                         </span>
                       </span>
                     </motion.li>
@@ -187,6 +192,12 @@ export function SchedulePlanner({
               </AnimatePresence>
             </ol>
           )}
+          {next.length > 0 ? (
+            <p className="mt-5 border-t pt-4 text-xs text-muted-foreground">
+              Runs are prepared as the day begins, {timeZone.replaceAll("_", " ")} time. People are
+              paid when you approve and sign, so a pay date has no time of its own.
+            </p>
+          ) : null}
         </div>
       </div>
     </div>

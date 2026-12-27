@@ -8,6 +8,7 @@ import { BackLink } from "@/components/workspace/back-link";
 import { employerModules } from "@/config/modules";
 import { preparesPayroll, runsWorkforce } from "@/features/access/roles";
 import { typed } from "@/features/payroll/lines";
+import { NextSteps } from "@/features/payroll/next-steps";
 import { PlanActions } from "@/features/payroll/plan-actions";
 import { PlanForm } from "@/features/payroll/plan-form";
 import { getPlanOwners } from "@/features/payroll/plan-owners";
@@ -23,7 +24,7 @@ import { countApprovers } from "@/features/payroll/readiness";
 import { describeRule } from "@/features/payroll/recurrence";
 import { RunList } from "@/features/payroll/run-list";
 import { getOrganisationSettings } from "@/features/workforce/queries";
-import { formatDate, formatDateTime } from "@/lib/format-date";
+import { formatDate, formatMoment } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Schedule" };
@@ -54,7 +55,7 @@ export default async function PlanPage({ params }: PageProps<"/app/employer/sche
       <PageHeading title={plan.name} action={<PlanStatusBadge status={plan.status} />}>
         {describeRule(plan.rule)}.{" "}
         {plan.status === "active" && plan.nextPayDate && plan.nextRunAt
-          ? `Next pay date ${formatDate(plan.nextPayDate)}; its run is prepared ${formatDateTime(plan.nextRunAt)}.`
+          ? `Next pay date ${formatDate(plan.nextPayDate)}. Its run is prepared ${formatMoment(plan.nextRunAt, calendar.timeZone)}.`
           : plan.status === "paused"
             ? "Paused: no runs are prepared until you resume it."
             : null}
@@ -63,6 +64,14 @@ export default async function PlanPage({ params }: PageProps<"/app/employer/sche
         <div className="mb-6">
           <PlanActions plan={plan} mayPrepare={prepares} />
         </div>
+      ) : null}
+      {plan.status === "active" && plan.nextRunAt && prepares ? (
+        <NextSteps
+          prepared={formatMoment(plan.nextRunAt, calendar.timeZone)}
+          waiting={
+            runs.findLast(({ status }) => status !== "completed" && status !== "cancelled") ?? null
+          }
+        />
       ) : null}
       {runs.length > 0 ? (
         <Card className="mb-4 overflow-hidden">

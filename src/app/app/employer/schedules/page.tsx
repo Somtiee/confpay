@@ -1,4 +1,12 @@
-import { CalendarClock, ChevronRight, CircleCheck, Plus, TriangleAlert, Users } from "lucide-react";
+import {
+  CalendarClock,
+  ChevronRight,
+  CircleCheck,
+  Clock,
+  Plus,
+  TriangleAlert,
+  Users,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
@@ -20,7 +28,7 @@ import {
 } from "@/features/payroll/queries";
 import { addDays, describeRule } from "@/features/payroll/recurrence";
 import { runDisplay } from "@/features/payroll/runs";
-import { formatDate, formatDateTime } from "@/lib/format-date";
+import { formatDate, formatMoment } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
 
 const { schedules } = employerModules;
@@ -56,12 +64,22 @@ export default async function SchedulesPage({
         detail: runDisplay(run).label,
         href: `/app/employer/payroll/${run.id}` as Route,
       })),
-    ...upcoming.flatMap(({ planId, payDate, cutoffDate }) => {
+    ...upcoming.flatMap(({ planId, payDate, cutoffDate, runAt }) => {
       const title = nameOf.get(planId) ?? "Schedule";
       const href = `/app/employer/schedules/${planId}` as Route;
       const id = `${planId}${payDate}`;
       return [
-        { id, date: payDate, kind: "payday" as const, title, detail: "Planned", href },
+        {
+          id,
+          date: payDate,
+          kind: "payday" as const,
+          title,
+          detail:
+            cutoffDate === payDate
+              ? `Planned, prepared ${formatMoment(runAt, calendar.timeZone)}`
+              : "Planned",
+          href,
+        },
         ...(cutoffDate === payDate
           ? []
           : [
@@ -70,7 +88,7 @@ export default async function SchedulesPage({
                 date: cutoffDate,
                 kind: "prepare" as const,
                 title,
-                detail: `Run for ${formatDate(payDate)} is prepared`,
+                detail: `Run for ${formatDate(payDate)}, prepared ${formatMoment(runAt, calendar.timeZone)}`,
                 href,
               },
             ]),
@@ -107,9 +125,9 @@ export default async function SchedulesPage({
           )}
           <span>
             {working && lastRan
-              ? `The scheduler is working. It last looked for due runs at ${formatDateTime(lastRan)}.`
+              ? `The scheduler is working. It last looked for due runs at ${formatMoment(lastRan, calendar.timeZone)}.`
               : lastRan
-                ? `The scheduler has been quiet since ${formatDateTime(lastRan)}. Runs it missed are prepared as soon as it is back; until then, open a schedule and prepare the next run yourself.`
+                ? `The scheduler has been quiet since ${formatMoment(lastRan, calendar.timeZone)}. Runs it missed are prepared as soon as it is back; until then, open a schedule and prepare the next run yourself.`
                 : "The scheduler has not run yet. It starts within five minutes of the database update; if this stays, open a schedule and prepare runs yourself."}
           </span>
         </p>
@@ -162,6 +180,12 @@ export default async function SchedulesPage({
                     </div>
                     <ChevronRight aria-hidden className="ml-auto size-4 text-muted-foreground" />
                   </dl>
+                  {plan.status === "active" && plan.nextRunAt ? (
+                    <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Clock aria-hidden className="size-4 shrink-0" />
+                      Prepared {formatMoment(plan.nextRunAt, calendar.timeZone)}
+                    </p>
+                  ) : null}
                   <p className="text-xs text-muted-foreground">
                     Looked after by{" "}
                     {owners.find(({ value }) => value === plan.ownerId)?.label ??
@@ -190,12 +214,12 @@ export default async function SchedulesPage({
           holidays={calendar.holidays.map(({ day }) => day)}
         />
         <p className="border-t px-5 py-4 text-sm text-muted-foreground sm:px-6">
-          Dates follow {calendar.timeZone.replaceAll("_", " ")}.{" "}
+          Dates and times follow {calendar.timeZone.replaceAll("_", " ")}.{" "}
           <Link
             href="/app/employer/settings/calendar"
             className="text-accent-text underline underline-offset-4"
           >
-            Working days and days off
+            Time zone, working days and days off
           </Link>
         </p>
       </Card>

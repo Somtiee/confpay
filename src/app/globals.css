@@ -310,6 +310,10 @@
 }
 
 @layer base {
+  /* Someone signed in last time: say nothing until it is known whether they still are. */
+  [data-returning] [data-way-in="asking"] {
+    visibility: hidden;
+  }
   * {
     @apply border-border;
   }

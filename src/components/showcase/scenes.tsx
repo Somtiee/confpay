@@ -261,7 +261,13 @@ const sampleCalendar = {
 export function ScheduleScene() {
   const [rule, setRule] = useState(sampleRule);
   return (
-    <SchedulePlanner today="2026-12-14" calendar={sampleCalendar} rule={rule} onChange={setRule} />
+    <SchedulePlanner
+      today="2026-12-14"
+      calendar={sampleCalendar}
+      timeZone="UTC"
+      rule={rule}
+      onChange={setRule}
+    />
   );
 }
 

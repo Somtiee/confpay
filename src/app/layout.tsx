@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { themeScript } from "@/components/theme/theme";
 import { clientEnv } from "@/env/client";
+import { visitorScript } from "@/features/visitor/visitor";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,10 +27,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The theme script sets data-theme before React loads, so the attribute may differ.
+    // The scripts set data attributes before React loads, so those may differ.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + visitorScript }} />
         <noscript>
           <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
         </noscript>

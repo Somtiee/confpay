@@ -39,14 +39,21 @@ import { getActivity } from "@/features/activity/activity";
 import { ActivityList } from "@/features/activity/activity-list";
 import { progressOf } from "@/features/payments/progress";
 import { getOpenPayments, getPayments } from "@/features/payments/queries";
-import { countRuns, getPaidRuns, getPlans, getRuns, getUpcoming } from "@/features/payroll/queries";
+import {
+  countRuns,
+  getPaidRuns,
+  getPayCalendar,
+  getPlans,
+  getRuns,
+  getUpcoming,
+} from "@/features/payroll/queries";
 import { getPayrollReadiness } from "@/features/payroll/readiness";
 import { byMonth, forChart } from "@/features/payroll/report";
 import { RunList, RunStatusBadge } from "@/features/payroll/run-list";
 import { getOpenInvitations } from "@/features/people/queries";
 import { PAY_STATES } from "@/features/workforce/pay-state";
 import { shortAddress } from "@/lib/address";
-import { formatDate } from "@/lib/format-date";
+import { formatDate, formatMoment } from "@/lib/format-date";
 import { requireWorkspace } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: employerModules.overview.label };
@@ -67,6 +74,7 @@ export default async function EmployerOverviewPage() {
     plans,
     planned,
     paidRuns,
+    { timeZone },
   ] = await Promise.all([
     getPayrollReadiness(organisationId),
     getOpenInvitations(organisationId),
@@ -78,6 +86,7 @@ export default async function EmployerOverviewPage() {
     getPlans(organisationId),
     getUpcoming(organisationId, 3),
     getPaidRuns(organisationId, 12),
+    getPayCalendar(organisationId),
   ]);
   const manages = managesOrganisation(role);
   const treasury = organisation.treasury?.verifiedAt ? organisation.treasury.address : null;
@@ -113,7 +122,11 @@ export default async function EmployerOverviewPage() {
       name: planNames.get(planId) ?? "Schedule",
       payDate,
       href: `${schedules.href}/${planId}` as Route,
-      badge: <span className="text-xs text-muted-foreground">Prepared {formatDate(runAt)}</span>,
+      badge: (
+        <span className="text-xs text-muted-foreground">
+          Prepared {formatMoment(runAt, timeZone)}
+        </span>
+      ),
     })),
   ]
     .sort((a, b) => a.payDate.localeCompare(b.payDate))

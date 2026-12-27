@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Wallet } from "lucide-react";
+import { Menu } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,11 +10,15 @@ import { glide } from "@/components/motion/transitions";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useVisitor } from "@/features/visitor/visitor-provider";
 import { cn } from "@/lib/utils";
 import { siteLinks } from "./site-links";
+import { VisitorMenu } from "./visitor-menu";
+import { WalletConnectionButton } from "./wallet-connection-button";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const visitor = useVisitor();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
@@ -60,11 +64,13 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
-          <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href="/sign-in">
-              <Wallet aria-hidden /> Connect wallet
-            </Link>
-          </Button>
+          <WalletConnectionButton
+            variant="primary"
+            size="sm"
+            arrow={false}
+            className={cn("hidden sm:inline-flex", visitor && "sm:hidden lg:inline-flex")}
+          />
+          {visitor ? <VisitorMenu visitor={visitor} /> : null}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="Open menu" className="md:hidden">
@@ -92,9 +98,7 @@ export function SiteHeader() {
                 </ul>
               </nav>
               <div className="mt-auto grid gap-2">
-                <Button asChild variant="accent" size="lg">
-                  <Link href="/sign-in">Connect wallet</Link>
-                </Button>
+                <WalletConnectionButton arrow={false} />
               </div>
             </SheetContent>
           </Sheet>

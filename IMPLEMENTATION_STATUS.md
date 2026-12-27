@@ -62,7 +62,7 @@ Updated 27 December 2026, after Prompt 06 (payroll engine).
   administrator and auditor were each held to their part, and two employees got nothing of the runs
   through pages or the database's API. 16 pages were checked with axe-core at four sizes; an unnamed table
   column and 3 pixels of overflow at 320 were fixed.
-- `pnpm check` runs 361 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- `pnpm check` runs 366 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.
