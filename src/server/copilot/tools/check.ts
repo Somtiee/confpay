@@ -191,7 +191,10 @@ export const checkRecipientEligibility = defineTool({
     "Whether people could be paid today and, if not, what stands in the way. For some people by reference, for everyone of a kind, or for the whole workforce.",
   input: z.object({
     people: z.array(reference("person")).max(50).optional(),
-    kind: z.enum(["employee", "contractor"]).optional(),
+    kind: z
+      .enum(["employee", "contractor"])
+      .optional()
+      .describe("Leave out for everyone, which is one check and not two"),
   }),
   async run({ people: codes, kind }, context) {
     const chosen = codes?.length
@@ -225,7 +228,12 @@ export const checkWalletDestinations = defineTool({
   label: "Checking pay wallets",
   description:
     "Checks where people are paid: who has not chosen a pay wallet, whose wallet still has to be approved, whether an address is not valid, and whether two people share one. You never get an address.",
-  input: z.object({ kind: z.enum(["employee", "contractor"]).optional() }),
+  input: z.object({
+    kind: z
+      .enum(["employee", "contractor"])
+      .optional()
+      .describe("Leave out for everyone, which is one check and not two"),
+  }),
   async run({ kind }, context) {
     const staff = (await context.records.staff()).filter((person) => isTeam(person, kind));
     const about = staff.filter(({ payState }) => ["no_wallet", "unapproved"].includes(payState));

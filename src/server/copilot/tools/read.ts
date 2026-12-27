@@ -271,7 +271,10 @@ export const findPeopleTool = defineTool({
     "Finds people on the workforce list by part of a name, by kind, department, pay state or what their record lacks. The person sees the names; you get references. Use it to turn a name someone typed into a reference, and for requests such as 'show me the employees without a wallet'.",
   input: z.object({
     name: z.string().trim().min(1).max(80).optional().describe("Part of a name, as typed"),
-    kind: z.enum(["employee", "contractor"]).optional(),
+    kind: z
+      .enum(["employee", "contractor"])
+      .optional()
+      .describe("Leave out for everyone, which is one check and not two"),
     department: z.string().trim().min(1).max(80).optional(),
     pay_state: z
       .enum(["ready", "no_wallet", "unapproved", "excluded", "invited", "suspended"])
