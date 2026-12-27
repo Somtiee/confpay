@@ -135,8 +135,7 @@ Updated 27 December 2026, after Prompt 09 (employee portal).
 
 ## Blockers
 
-`supabase/migrations/20270103000000_employee_portal.sql` has to be run on the hosted database. Until then the
-employee portal there shows a notice; everything else works.
+None. All migrations have been run on the hosted database.
 
 ## Known gaps
 
