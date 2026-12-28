@@ -1,0 +1,160 @@
+1
+00:00:00,900 --> 00:00:04,196
+On a public blockchain, every payment shows its amount.
+
+2
+00:00:04,196 --> 00:00:07,742
+Put payroll there, and you publish what everyone earns.
+
+3
+00:00:08,120 --> 00:00:12,253
+A rival sees what you pay your best engineer, and offers a little more.
+
+4
+00:00:12,620 --> 00:00:17,298
+Colleagues compare salaries. One feels cheated. Another stops trying.
+
+5
+00:00:17,653 --> 00:00:21,260
+And anyone can watch your treasury, and see when it runs low.
+
+6
+00:00:22,800 --> 00:00:24,181
+This is CONFPAY.
+
+7
+00:00:24,553 --> 00:00:29,424
+A wallet-native confidential payroll and intelligent payout platform,
+
+8
+00:00:29,424 --> 00:00:32,207
+powered by Zama FHE on BNB Chain.
+
+9
+00:00:32,387 --> 00:00:37,675
+Employers run payroll in one workspace. Employees open their own pay in another.
+
+10
+00:00:37,987 --> 00:00:40,967
+Ada owns a small studio. There is no password.
+
+11
+00:00:40,967 --> 00:00:44,312
+One free signature from a wallet is the sign-in.
+
+12
+00:00:44,620 --> 00:00:48,092
+Ada sees the team, the schedules, and the next paydays.
+
+13
+00:00:48,092 --> 00:00:51,586
+Payroll is prepared on time, and never pays itself.
+
+14
+00:00:51,953 --> 00:00:57,503
+The payroll manager asks the copilot, in plain words, for the next contractor payroll.
+
+15
+00:00:57,820 --> 00:01:01,946
+It reads only records this person may see, compares two pay cycles,
+
+16
+00:01:01,946 --> 00:01:05,814
+and flags one contractor who would get fifty percent more.
+
+17
+00:01:06,020 --> 00:01:12,174
+It saves a draft. Told to approve and pay, it refuses. People approve. People sign.
+
+18
+00:01:12,553 --> 00:01:17,237
+Ada checks the run, approves it, and authorises it with an appointed wallet.
+
+19
+00:01:17,553 --> 00:01:19,760
+The treasury balance is sealed too.
+
+20
+00:01:19,760 --> 00:01:23,509
+A stranger sees that this wallet exists, not what it holds.
+
+21
+00:01:23,787 --> 00:01:28,452
+Now the treasury pays, in cUSDCMock, a confidential test token.
+
+22
+00:01:28,452 --> 00:01:34,111
+Each amount is encrypted in the browser, before the wallet signs anything.
+
+23
+00:01:34,387 --> 00:01:37,123
+With Zama's fully homomorphic encryption,
+
+24
+00:01:37,123 --> 00:01:40,865
+the token contract updates balances it can never read.
+
+25
+00:01:41,220 --> 00:01:44,821
+Three people. Three real transactions on BNB testnet.
+
+26
+00:01:44,821 --> 00:01:49,282
+Each one is checked against the chain before CONFPAY says paid.
+
+27
+00:01:49,587 --> 00:01:54,871
+If one is declined, payments stop there, and whoever was paid is never paid twice.
+
+28
+00:01:55,187 --> 00:01:57,777
+Here is the public record of one payment.
+
+29
+00:01:57,827 --> 00:02:00,338
+Sender, recipient and time are public.
+
+30
+00:02:00,338 --> 00:02:04,126
+The amount is not. The chain holds only a sealed handle.
+
+31
+00:02:05,287 --> 00:02:09,234
+Amara signs in with the invited wallet, sees the next payday,
+
+32
+00:02:09,234 --> 00:02:14,079
+and opens the balance with a signature. Only this wallet can decrypt it.
+
+33
+00:02:14,353 --> 00:02:17,025
+Each payment has its receipt and its payslip.
+
+34
+00:02:17,025 --> 00:02:21,937
+And when Amara tries the address of a colleague's payment, there is nothing to see.
+
+35
+00:02:22,420 --> 00:02:24,951
+CONFPAY adds no contract of its own.
+
+36
+00:02:24,951 --> 00:02:30,926
+It builds on the confidential token that Zama publishes, and wallets keep their own keys.
+
+37
+00:02:31,467 --> 00:02:34,493
+So the rival sees a transfer, but not the salary.
+
+38
+00:02:34,493 --> 00:02:39,090
+Colleagues see only their own pay. And the treasury balance stays sealed.
+
+39
+00:02:39,933 --> 00:02:43,661
+CONFPAY. Confidential payroll. Intelligent payouts.
+
+40
+00:02:44,211 --> 00:02:46,693
+What you pay people is no longer public.
+
