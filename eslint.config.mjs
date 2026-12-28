@@ -34,5 +34,11 @@ export default defineConfig([
       ],
     },
   },
-  globalIgnores([".next/**", "next-env.d.ts", "contracts/**", "coverage/**"]),
+  globalIgnores([
+    ".next/**",
+    "next-env.d.ts",
+    "contracts/**",
+    "coverage/**",
+    "video-production/**",
+  ]),
 ]);

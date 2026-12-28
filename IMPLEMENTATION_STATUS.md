@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated 27 December 2026, after the full audit (Prompt 11). What the audit changed and found is in
+Updated 28 December 2026, after the full audit (Prompt 11) and the filming of the videos (Prompt 12). What the audit changed and found is in
 [UPDATED_IMPLEMENTATION_STATUS.md](./UPDATED_IMPLEMENTATION_STATUS.md).
 
 ## Built
@@ -109,7 +109,7 @@ Updated 27 December 2026, after the full audit (Prompt 11). What the audit chang
   The browser runs for sign-in, onboarding, roles, the workforce, payroll and the copilot passed again. The new
   pages, dialogs and details were checked with axe-core from 320 to 1280 pixels in both themes; one page
   that was too wide at 320 was fixed.
-- `pnpm check` runs 799 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
+- `pnpm check` runs 804 tests. They cover wrong domain, chain, address, nonce and purpose, reused and
   expired requests, invalid signatures, and the wallet interface. The database suite applies the real
   migrations to in-process Postgres and covers cross-organisation access, escalation, invitations,
   payment approval, the workforce, agreed pay, documents, settings, every upgrade and its rollback.
@@ -155,8 +155,7 @@ Updated 27 December 2026, after the full audit (Prompt 11). What the audit chang
 
 ## Known gaps
 
-- On the hosted site one scheduled run for one person has been prepared and paid. Imports, partly paid runs
-  and corrections were tried on a local copy only.
+- Approving a new pay wallet, suspending someone, and the administrator and auditor roles were tried on a local copy only.
 - A free Supabase project pauses after a week without use, and the scheduler with it. Missed runs are
   prepared once it is back.
 - One wallet confirmation and 20 to 30 seconds per person.

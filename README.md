@@ -10,6 +10,7 @@
 **Pay a whole team on BNB Chain without showing the world what anyone earns.**
 
 [**Open the live app**](https://confpay.vercel.app) ·
+[Watch](#watch-it) ·
 [Try it yourself](#try-it-yourself) ·
 [How a payment works](#how-a-payment-works) ·
 [Proof on chain](#proof-on-chain) ·
@@ -30,10 +31,42 @@
 
 </div>
 
+## Watch it
+
+<table>
+  <tr>
+    <td width="33%"><a href="video-production/01-hackathon-demo"><img src="video-production/01-hackathon-demo/thumbnail.png" alt="Demo video"></a></td>
+    <td width="33%"><a href="video-production/02-product-tutorial"><img src="video-production/02-product-tutorial/thumbnail.png" alt="Tutorial video"></a></td>
+    <td width="33%"><a href="video-production/03-launch-trailer"><img src="video-production/03-launch-trailer/thumbnail.png" alt="Trailer"></a></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>The demo</b>, 3 minutes. The problem, a real payroll, and what the chain shows.</td>
+    <td valign="top"><b>The tutorial</b>, 16 minutes. Every step in 15 chapters, and what happens when things go wrong.</td>
+    <td valign="top"><b>The trailer</b>, 42 seconds, wide and upright.</td>
+  </tr>
+</table>
+
+The app in them is the live one, with invented people, test money and real transactions on BNB testnet. Judges: start
+with the [demo guide](./DEMO_GUIDE.md).
+
 ## The problem
 
-Pay salaries on a public blockchain and everyone can read them: colleagues, competitors, anyone with a
-block explorer. That one fact keeps payroll off chain.
+Pay salaries on a public blockchain and everyone can read them, for ever. That one fact keeps payroll off chain,
+because of situations like these:
+
+| What happens on an ordinary public chain                                                                                                                  | With CONFPAY                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Rivals poach your people.** A competitor reads what you pay your best engineer, and offers a little more                                                | The competitor can see that a payment was made, not what it was worth. There is no figure to outbid                                    |
+| **Colleagues compare pay.** One finds out that the person at the next desk earns more, and feels cheated. The other sees they are ahead, and stops trying | Each person opens their own pay, with their own wallet. Asking Zama for a colleague's figure is refused, and the portal never lists it |
+| **Strangers watch your treasury.** Suppliers, investors and rivals see how much is left, and when it runs low                                             | The confidential balance is stored encrypted. Only the treasury wallet can open it                                                     |
+| **Every contract becomes a benchmark.** A contractor looks up what another one was paid, and starts the negotiation from there                            | Each contract is settled on its own terms                                                                                              |
+| **High earners become targets.** Scammers sort the public list by amount and start at the top                                                             | There are no amounts to sort by. Addresses are still public, so people should keep using a wallet that is not tied to their name       |
+| **A pay rise or a cut is public news.** Two payments side by side show who was promoted, and who was not                                                  | Two payments look alike, whatever they are worth                                                                                       |
+
+What CONFPAY does **not** fix: anyone can still see which wallet paid which, when, and what was moved into or out of
+the confidential token. And the people who run payroll do see salaries, because someone has to prepare them.
+
+### How it fixes them
 
 CONFPAY encrypts the amount **before it leaves the payer's browser**, with
 [fully homomorphic encryption by Zama](https://docs.zama.org/protocol). The token adds and subtracts
@@ -50,6 +83,17 @@ prepares the work and cannot touch the money.
 | 🤖 **AI Payout Copilot**    | Answers questions, finds problems, drafts payroll. It has no tool that approves, signs or pays    |
 | 👛 **No passwords**         | A wallet signature signs people in. An email address is optional                                  |
 | 📱 **An employee portal**   | Balance, payments, paydays and payslips, on any screen, in light and dark                         |
+
+### Who it is for
+
+- **Companies and DAOs that pay in stablecoins** and do not want to publish their pay list.
+- **Teams spread over several countries**, with employees and contractors on different pay cycles.
+- **Finance and people teams** that need approvals, records and payslips, not only a wallet.
+- **Employees and contractors** who want to be paid on chain without telling the world what they earn.
+
+**Where it is going:** payroll on a public blockchain should be as discreet as payroll at a bank, and never depend
+on one person or on an AI to move money. What stands between today's version and real salaries is written down in
+[DEPLOYMENT_READINESS.md](./DEPLOYMENT_READINESS.md): an independent audit first.
 
 ## What stays private
 
@@ -362,6 +406,38 @@ Open http://localhost:3000. Every variable may stay empty; the public pages then
 </details>
 
 <details>
+<summary><b>All settings</b></summary>
+
+| Variable                                          | Needed for                     | Secret  |
+| ------------------------------------------------- | ------------------------------ | :-----: |
+| `NEXT_PUBLIC_SUPABASE_URL`, `..._PUBLISHABLE_KEY` | Sign-in and every record       |   No    |
+| `SUPABASE_SECRET_KEY`                             | Sign-in. Bypasses row security | **Yes** |
+| `DATA_ENCRYPTION_KEY`                             | Agreed pay, drafts, documents  | **Yes** |
+| `NEXT_PUBLIC_SITE_URL`                            | An address of your own         |   No    |
+| `NEXT_PUBLIC_BNB_TESTNET_RPC_URL`                 | Another BNB testnet server     |   No    |
+| `GROQ_API_KEY` or `ANTHROPIC_API_KEY`             | AI in the copilot              | **Yes** |
+| `COPILOT_MODEL`                                   | Another AI model               |   No    |
+| `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`     | Sending through Gmail          | **Yes** |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`            | Phone wallets                  |   No    |
+
+[`.env.example`](./.env.example) explains each one.
+
+</details>
+
+<details>
+<summary><b>Contracts and network</b></summary>
+
+**There is no contract to deploy.** CONFPAY uses the confidential token that Zama has already deployed on BNB Smart
+Chain testnet (chain ID 97), and takes the addresses from Zama's SDK and its
+[public registry](https://github.com/zama-ai/protocol-registry/blob/main/testnet.md). There is no mainnet address in the app's
+settings, and the server refuses a payment from any other chain.
+
+`contracts/` holds only tests: they check that the token behaves as CONFPAY assumes, on a local FHE stack and
+against the live testnet. `pnpm check:zama` compares every address with the chain.
+
+</details>
+
+<details>
 <summary><b>Deploy to Vercel</b></summary>
 
 1. Import the repository at [vercel.com/new](https://vercel.com/new) and keep the settings it detects.
@@ -393,4 +469,5 @@ Changed variables take effect with the next deployment. When an update brings a 
 | Product              | [Payroll](./docs/PAYROLL.md) · [Employee portal](./EMPLOYEE_PORTAL.md) · [AI copilot](./AI_ARCHITECTURE.md) · [Gmail](./docs/GMAIL.md) · [Design](./docs/DESIGN.md)                                                                   |
 | Engineering          | [Architecture](./ARCHITECTURE.md) · [Sign-in and wallets](./docs/AUTHENTICATION.md) · [Data classification](./docs/DATA_CLASSIFICATION.md) · [Integrations](./docs/INTEGRATIONS.md) · [Third-party notices](./THIRD_PARTY_NOTICES.md) |
 | Security and quality | [Security rules](./SECURITY.md) · [Internal security audit](./SECURITY_AUDIT.md) · [QA](./QA_REPORT.md) · [Performance](./PERFORMANCE_REPORT.md) · [Known limitations](./KNOWN_LIMITATIONS.md)                                        |
-| Status               | [After the audit](./UPDATED_IMPLEMENTATION_STATUS.md) · [Everything built](./IMPLEMENTATION_STATUS.md) · [Deployment readiness](./DEPLOYMENT_READINESS.md)                                                                            |
+| Hackathon            | [Demo guide](./DEMO_GUIDE.md) · [Submission](./HACKATHON_SUBMISSION.md) · [X thread](./submission/X_THREAD.md) · [Videos](./video-production/README.md)                                                                               |
+| Status               | [After the audit](./UPDATED_IMPLEMENTATION_STATUS.md) · [Everything built](./IMPLEMENTATION_STATUS.md) · [Deployment readiness](./DEPLOYMENT_READINESS.md) · [Release checklist](./RELEASE_CHECKLIST.md)                              |

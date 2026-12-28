@@ -1,13 +1,13 @@
 # QA report
 
-27 December 2026. Synthetic people and test money only. Defects found here have their full entry, with severity,
+27 December 2026, with the filming of 28 December added at the end. Synthetic people and test money only. Defects found here have their full entry, with severity,
 evidence, fix and test, in [SECURITY_AUDIT.md](./SECURITY_AUDIT.md).
 
 ## Automatic checks
 
 | Check                                   | Result                                                                      |
 | --------------------------------------- | --------------------------------------------------------------------------- |
-| Application tests                       | 799 passed, none skipped                                                    |
+| Application tests                       | 804 passed, none skipped                                                    |
 | Contract tests                          | 9 passed; 1 more on a fork of the live testnet                              |
 | TypeScript, ESLint, formatting          | Clean                                                                       |
 | Production build                        | Works                                                                       |
@@ -111,6 +111,23 @@ On https://confpay.vercel.app, version `a27697d`, 27 December 2026, 21:40 UTC, w
 The host's protection against robots had stopped the test browser between the declined and the sent attempt. It was
 repeated at 21:53 UTC on version `d133db7`, which differs only in documents. The amount is not in the transaction or its
 events.
+
+## Filming on the hosted site, 28 December 2026
+
+The tutorial was filmed on the live site with real MetaMask windows, as an owner, a payroll manager, an employee and a
+contractor. Each step, what was expected and what happened is in the
+[feature verification matrix](./video-production/02-product-tutorial/feature-verification-matrix.xlsx). Eleven people were
+paid, in three payrolls: [TESTNET_EVIDENCE.md](./docs/TESTNET_EVIDENCE.md#the-videos).
+
+Four defects came up. All are fixed, published and checked again on the live site. Tests now
+cover the first three and the flagged change; how the model words a run's name can only be watched, not tested:
+
+| Found                                                                                 | Now                                                   |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| MetaMask was offered another server address for the network than the one we use       | One address everywhere                                |
+| MetaMask was listed twice on the sign-in page                                         | Once                                                  |
+| The copilot compared a contractor payroll with one for everybody                      | It finds the last payroll of the same kind            |
+| It did not say that an agreed pay had changed, and mentioned a title nobody would see | It flags the change and names the run by its schedule |
 
 ## Not done
 

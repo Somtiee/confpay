@@ -6,3 +6,5 @@ coverage
 contracts/out
 contracts/cache
 licenses
+video-production/project-tools
+video-production/*/project-files

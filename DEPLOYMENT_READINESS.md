@@ -1,6 +1,6 @@
 # Deployment readiness
 
-27 December 2026, for https://confpay.vercel.app.
+28 December 2026, for https://confpay.vercel.app.
 
 **Ready as a testnet demonstration. Not ready for real money**, and not independently audited.
 
@@ -8,8 +8,8 @@
 | --------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
 | Application builds                      | Yes                      | Locally, on GitHub and at Vercel                                                    |
 | TypeScript and lint                     | Yes                      | [QA_REPORT.md](./QA_REPORT.md)                                                      |
-| Critical tests                          | Yes                      | 799 and 10 contract tests                                                           |
-| Real Zama transfers on BNB testnet      | Yes                      | Ten confidential payments during this audit alone                                   |
+| Critical tests                          | Yes                      | 804 and 10 contract tests                                                           |
+| Real Zama transfers on BNB testnet      | Yes                      | Eleven more on 28 December, on the hosted site                                      |
 | The person paid can open the amount     | Yes                      | [PRIVACY_VERIFICATION.md](./PRIVACY_VERIFICATION.md)                                |
 | No unauthorised financial access        | Yes, in everything tried | [SECURITY_AUDIT.md](./SECURITY_AUDIT.md)                                            |
 | Payments are carried out safely         | Yes, with M-01 open      | [KNOWN_LIMITATIONS.md](./KNOWN_LIMITATIONS.md)                                      |

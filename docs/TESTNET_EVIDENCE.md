@@ -209,3 +209,26 @@ of 4,250.00. The access control contract allows each amount to the payer and to 
 |                2,400.00 | 150990336 | `0xbc9022cdc9b3b0171ec45c028851b900983836c17169460672d9022cd2afce70` |
 |                2,900.00 | 150990408 | `0xee30197ccadc13cd4658345d37a7abb61e0661f807c290c45b59d678cacbf195` |
 |                1,850.00 | 150990480 | `0x2bbd3520264d5056a2b371e249da1c4519c70eb015fca54ad90a3adaa6293ba9` |
+
+## The videos
+
+Filmed on https://confpay.vercel.app on 28 December 2026, with real MetaMask windows and an invented company, "Baobab
+Studio". Times are UTC. Every transaction was read back from a BNB testnet node and succeeded, and the treasury opened each
+amount and found it complete.
+
+| What                                       | Amount from the records | Block     | Time  | Transaction                                                          |
+| ------------------------------------------ | ----------------------: | --------- | ----- | -------------------------------------------------------------------- |
+| Shielding. The chain shows this amount     |               16,000.00 | 151044146 | 04:13 | `0xb48574e100348eea91504cbcff129c5b4dce995d5142b1f6e321da0ad55c0f1c` |
+| Monthly payroll, Amara                     |                4,250.00 | 151045891 | 04:26 | `0xcbe9b71cd8212ae5c58b8ce7a8bebc1bf675cc65f2a06331c9e5144d17a9ecef` |
+| Monthly payroll, Kenji                     |                3,600.00 | 151045969 | 04:26 | `0x190c89e1cf680171790f446e3efe9995c0856997c99ca4a422f95cdabf2ae975` |
+| Monthly payroll, Lena                      |                2,400.00 | 151046044 | 04:27 | `0xdfad55916d557cc8453b78c5773211c186888faa8881442814f76280801202ec` |
+| Monthly payroll, Sofia                     |                1,850.00 | 151046119 | 04:27 | `0x585a21c7cd64e737a0e8642e9333f3d922e9a7bb2fe75ab001fcbaa5839286a2` |
+| Monthly payroll, Tunde                     |                2,900.00 | 151046196 | 04:28 | `0x3c8f27d5756b82092ead6fdc49279ef00b909263b8fd8e81bf4677e3a8eaa540` |
+| Contractors, Kenji                         |                1,800.00 | 151048882 | 04:48 | `0x2603968912869a665f56dfba90058d0ab4c2122286458f7372fe154d58466ca8` |
+| Contractors, Lena, after one was cancelled |                1,200.00 | 151049121 | 04:50 | `0x7e89b118a0e03fc68ff64b0f9a8d71cb4bc57b54efa0783942acd4bd913047d7` |
+| Contractors, Sofia                         |                  925.00 | 151049193 | 04:51 | `0x169a4d5849648771e321fa8d738d9d26785eb0a198410be2ffe0c6065665b05b` |
+| Drafted by the copilot, Kenji              |                1,800.00 | 151050502 | 05:00 | `0xda372fd641ca0d20f8aa4dcb6af0551011dae27e1939068ed0064193ec737edf` |
+| Drafted by the copilot, Lena               |                1,800.00 | 151050584 | 05:01 | `0xa3909b87b9d192f34e7eeb26f3af7bc4ded0dcf032e61b86b9e15953df065b9b` |
+| Drafted by the copilot, Sofia              |                  925.00 | 151050656 | 05:01 | `0x7870152b33f2d867cef46eb45e73fe93ca223bd83001d230569739d54d4e4a1a` |
+
+The payments' amounts were searched for in the transactions' data and events, and are not there.

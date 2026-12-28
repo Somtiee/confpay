@@ -3,6 +3,9 @@
 @import "@fontsource-variable/funnel-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* Films and their scripts hold no class names. */
+@source not "../../video-production";
+
 /*
  * Design tokens. Every colour names its job and carries a value for each theme; components never use
  * raw colours. light-dark() follows color-scheme, so any subtree can opt into a theme by setting
