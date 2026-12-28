@@ -12,7 +12,11 @@ export function ConnectWallet() {
   const connect = useConnect();
   const [chosen, setChosen] = useState<string | null>(null);
 
-  const found = connectors.filter(({ type, id }) => type === "injected" && id !== "injected");
+  // A wallet may announce itself more than once, as MetaMask does. It is still one wallet.
+  const found = connectors.filter(
+    ({ type, id }, i) =>
+      type === "injected" && id !== "injected" && connectors.findIndex((c) => c.id === id) === i,
+  );
   // Older wallets do not announce themselves. They are only offered when nothing else is there.
   const unnamed =
     found.length === 0 && "ethereum" in window
