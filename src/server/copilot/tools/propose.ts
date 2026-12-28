@@ -223,6 +223,11 @@ async function nextCycle(request: Input, context: ToolContext): Promise<ToolResu
             note: "It pays both employees and contractors. Never call it a payroll of one of them.",
           }
         : {}),
+      ...(request.title || request.reason
+        ? {
+            title_and_reason: "Not used. The run is named after its schedule: do not mention them.",
+          }
+        : {}),
       compared_with_last_time: cycle.previous
         ? { people_last_time: cycle.previous.people.length }
         : "there was no earlier payroll of this schedule",
