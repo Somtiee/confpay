@@ -276,6 +276,57 @@ describe("preparing the next cycle", () => {
     expect(second.outcome).toBe("proposed");
   });
 
+  it("says when agreed pay moved after the amount in the schedule was set", async () => {
+    const changes = [
+      { workerId: id(1), what: "pay" as const, at: "2027-01-05T00:00:00Z" },
+      { workerId: id(2), what: "pay" as const, at: "2026-12-05T00:00:00Z" },
+      { workerId: id(2), what: "wallet" as const, at: "2027-01-05T00:00:00Z" },
+    ];
+    const { cards } = await use("create_payroll_draft", { from: "schedule" }, { changes });
+    const found = draftIn(cards).findings.map(({ code, who }) => `${code} ${who}`);
+    expect(found).toEqual(["no_wallet Ben Marsh", "pay_changed Ada Quill"]);
+
+    const previous = [
+      { workerId: id(1), name: "Ada Quill", amount: units(4321) },
+      { workerId: id(2), name: "Ben Marsh", amount: units(8765) },
+    ];
+    const compared = await use("compare_payroll_cycles", {}, { changes, previous });
+    expect(compared.data).toMatchObject({
+      unusual_changes: 0,
+      agreed_pay_changed_after_the_amount_was_set: 1,
+    });
+
+    const world = { changes, previous, readPay: false };
+    const closed = await use("create_payroll_draft", { from: "schedule" }, world);
+    expect(JSON.stringify(closed.cards)).not.toMatch(/agreed pay/);
+  });
+
+  it("does not pass a mixed schedule off as a payroll of contractors", async () => {
+    const mixed = plan(52, "Everyone in Oslo", [1, 2, 3]);
+    const request = { from: "schedule", people: { group: "contractors" } };
+    const asked = await use("create_payroll_draft", request, { plans: [mixed] });
+    expect(asked.outcome).toBe("done");
+    expect(asked.data).toMatchObject({ status: "needs_an_answer", missing: "people" });
+    expect(asked.json).not.toContain("Everyone in Oslo");
+    expect(asked.cards).toMatchObject([
+      {
+        question:
+          "Everyone in Oslo pays 1 employee as well as 2 contractors. Which do you want to prepare?",
+        options: [
+          { task: { id: "prepare", subject: mixed.id } },
+          { label: "Only the contractors, in a run of their own" },
+        ],
+      },
+    ]);
+
+    const fits = await use("create_payroll_draft", request, { plans: [monthly] });
+    expect(fits.outcome).toBe("proposed");
+    const none = { from: "schedule", people: { group: "employees" } };
+    const refused = await use("create_payroll_draft", none, { plans: [monthly] });
+    expect(refused.outcome).not.toBe("proposed");
+    expect(refused.json).toMatch(/pays no employees/);
+  });
+
   it("finds unusual changes, missing people and people in another run", async () => {
     const previous = [
       { workerId: id(1), name: "Ada Quill", amount: units(2000) },

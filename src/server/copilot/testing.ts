@@ -1,7 +1,7 @@
 import type { StaffRecord } from "@/features/copilot/findings";
 import type { PayRun, Plan, RunSummary } from "@/features/payroll/queries";
 import type { Rule } from "@/features/payroll/recurrence";
-import type { Records } from "./records";
+import type { RecordChange, Records } from "./records";
 import { References } from "./references";
 import type { ToolContext } from "./tool";
 import type { Recorder } from "./run-tool";
@@ -94,6 +94,7 @@ type World = {
   runs?: RunSummary[];
   run?: PayRun;
   clashes?: number[];
+  changes?: RecordChange[];
   prepare?: boolean;
   readPay?: boolean;
   write?: boolean;
@@ -110,6 +111,7 @@ export function contextOf({
   runs = [],
   run: opened,
   clashes = [],
+  changes = [],
   prepare = true,
   readPay = true,
   write = true,
@@ -130,7 +132,11 @@ export function contextOf({
             ...found,
             members: found.memberIds.map((workerId) => {
               const amount = amountOf(workerId);
-              return { workerId, base: amount === null ? null : units(amount) };
+              return {
+                workerId,
+                setAt: "2027-01-01T00:00:00Z",
+                base: amount === null ? null : units(amount),
+              };
             }),
             unreadable: false,
           }
@@ -156,7 +162,7 @@ export function contextOf({
     }),
     paidRuns: async () => [],
     clashes: async () => new Set(clashes.map(id)),
-    changes: async () => [],
+    changes: async () => changes,
     agreedPay: async (ids) =>
       new Map(
         ids.map((workerId) => {

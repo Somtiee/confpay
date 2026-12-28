@@ -3,7 +3,13 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { payrollToken } from "@/blockchain/network";
 import type { Card, ChangeRow, DraftLine, Finding } from "@/features/copilot/cards";
-import { fromReview, headcountChange, paidTwice, sortFindings } from "@/features/copilot/findings";
+import {
+  fromReview,
+  headcountChange,
+  paidTwice,
+  payChanged,
+  sortFindings,
+} from "@/features/copilot/findings";
 import {
   type Line,
   readAllocation,
@@ -82,12 +88,21 @@ export async function cycleAhead(records: Records, plan: Plan) {
     ];
   });
   const previous = await records.previousOf(plan.id, next.payDate);
+  // The database compares the same two times once the cycle is a run.
+  const setAt = new Map(detail.members.map((member) => [member.workerId, member.setAt]));
+  const changes = await records.changes([...setAt.values()].sort()[0] ?? next.payDate);
   return {
     plan,
     payDate: next.payDate,
     cutoffDate: next.cutoffDate,
     lines,
     previous,
+    payChanged: new Set(
+      changes.flatMap(({ workerId, what, at }) => {
+        const set = setAt.get(workerId);
+        return what === "pay" && set && Date.parse(at) > Date.parse(set) ? [workerId] : [];
+      }),
+    ),
     unreadable: detail.unreadable,
     /** Changes when anything does that a person looked at before they confirmed. */
     fingerprint: createHash("sha256")
@@ -110,7 +125,15 @@ export async function inspect(
     payDate,
     lines,
     previous: last,
-  }: { kind: RunKind; payDate: string; lines: readonly Line[]; previous: Previous },
+    payChanged: changed,
+  }: {
+    kind: RunKind;
+    payDate: string;
+    lines: readonly Line[];
+    previous: Previous;
+    /** Whose agreed pay moved after their amount here was set. */
+    payChanged?: ReadonlySet<string> | undefined;
+  },
 ): Promise<{ review: RunReview; findings: Finding[] }> {
   // To someone who may not read pay every amount looks empty, which says nothing about the run.
   const previous = may.readPay ? last : null;
@@ -131,6 +154,11 @@ export async function inspect(
       ),
       ...paidTwice(twice.map(({ workerId, name }) => ({ id: workerId, name }))),
       ...(jump ? [jump] : []),
+      ...payChanged(
+        may.readPay
+          ? lines.filter(({ workerId, excluded }) => excluded === null && changed?.has(workerId))
+          : [],
+      ),
     ]),
   };
 }

@@ -53,7 +53,12 @@ const input = z.object({
   pay_date: z.string().refine(isIsoDate, "Use yyyy-mm-dd").optional(),
   people: z
     .object({
-      group: z.enum(["everyone", "employees", "contractors"]).optional(),
+      group: z
+        .enum(["everyone", "employees", "contractors"])
+        .optional()
+        .describe(
+          "Set it whenever the person says employees or contractors, for a schedule as well",
+        ),
       department: z.string().trim().min(1).max(80).optional(),
       only: z.array(reference("person")).min(1).max(MAX_PEOPLE).optional(),
       except: z.array(reference("person")).max(MAX_PEOPLE).optional(),
@@ -147,6 +152,28 @@ async function nextCycle(request: Input, context: ToolContext): Promise<ToolResu
   if (cycle.unreadable) throw new ToolProblem("The amounts of that schedule could not be opened.");
   if (cycle.lines.length === 0) throw new ToolProblem("Nobody is in that schedule yet.");
 
+  // They named one group, and the schedule pays the other one too.
+  const inside = {
+    employees: cycle.lines.filter(({ classification }) => classification === "employee").length,
+    contractors: cycle.lines.filter(({ classification }) => classification === "contractor").length,
+  };
+  const wanted = request.people?.group ?? (request.kind === "contractor" ? "contractors" : null);
+  if (wanted && wanted !== "everyone") {
+    const other = wanted === "employees" ? "contractors" : "employees";
+    if (inside[wanted] === 0) {
+      throw new ToolProblem(`That schedule pays no ${wanted}. Look for another one, or ask them.`);
+    }
+    if (inside[other] > 0) {
+      const pays = `pays ${count(inside[other], other.slice(0, -1))} as well as ${count(inside[wanted], wanted.slice(0, -1))}. Which do you want to prepare?`;
+      const question = ask(`${plan.name} ${pays}`, "people", [
+        { label: `Everyone in ${plan.name}`, task: { id: "prepare", subject: plan.id } },
+        { label: `Only the ${wanted}, in a run of their own` },
+      ]);
+      // The name of the schedule is for the person, not for the model.
+      return { ...question, data: { ...question.data, question: `This schedule ${pays}` } };
+    }
+  }
+
   const waiting = (await records.runs()).find((run) => run.planId === plan.id && isEditable(run));
   if (waiting && !request.after_prepared) {
     return {
@@ -191,6 +218,11 @@ async function nextCycle(request: Input, context: ToolContext): Promise<ToolResu
       employees: countOf(cycle.lines, "employee"),
       contractors: countOf(cycle.lines, "contractor"),
       people_left_out: leftOut,
+      ...(countOf(cycle.lines, "employee") > 0 && countOf(cycle.lines, "contractor") > 0
+        ? {
+            note: "It pays both employees and contractors. Never call it a payroll of one of them.",
+          }
+        : {}),
       compared_with_last_time: cycle.previous
         ? { people_last_time: cycle.previous.people.length }
         : "there was no earlier payroll of this schedule",

@@ -16,7 +16,7 @@ import {
 } from "@/features/copilot/findings";
 import { flagsOf, toLines } from "@/features/payroll/lines";
 import { checkRows, mappingProblem, readFile, toRows } from "@/features/payroll/import";
-import { readAllocation, reviewRun } from "@/features/payroll/allocation";
+import { readAllocation } from "@/features/payroll/allocation";
 import { isEditable, runDisplay } from "@/features/payroll/runs";
 import { readPeople, reviewPeople } from "@/features/workforce/import";
 import { FIELD_LABELS } from "@/features/workforce/fields";
@@ -71,6 +71,10 @@ const counted = (findings: readonly Finding[]) => {
   return { problems: errors, unusual: looks };
 };
 
+/** The database knows which amounts are older than the agreed pay they came from. */
+const changedIn = (run: PayRun) =>
+  new Set([...flagsOf(run)].flatMap(([id, flags]) => (flags.includes("pay_changed") ? [id] : [])));
+
 /** What the payroll checks say about a stored run. */
 export async function inspectRun(context: ToolContext, run: PayRun) {
   const lines = toLines(run);
@@ -79,23 +83,9 @@ export async function inspectRun(context: ToolContext, run: PayRun) {
     payDate: run.payDate,
     lines,
     previous: run.previous,
+    payChanged: changedIn(run),
   });
-  // The database knows which amounts are older than the agreed pay they came from.
-  const changed = reviewRun(lines, { decimals: TOKEN.decimals, flags: flagsOf(run) }).issues.filter(
-    ({ code }) => code === "pay_changed",
-  );
-  return sortFindings([
-    ...findings,
-    ...changed.map((issue): Finding => ({
-      code: issue.code,
-      level: "look",
-      who: issue.name,
-      href: personHref(issue.workerId),
-      what: "Has had a change of agreed pay since this amount was set",
-      why: "The amount here may be from before the change.",
-      fix: "Compare it with their agreed pay, and enter it again if it is out of date.",
-    })),
-  ]);
+  return findings;
 }
 
 const incomplete = (staff: readonly StaffRecord[]): Finding[] =>
@@ -323,6 +313,7 @@ export const comparePayrollCycles = defineTool({
       payDate,
       lines,
       previous,
+      payChanged: target.payChanged,
     });
     const rows = changeRows(lines, review, previous);
     const of = (kind: string) => rows.filter(({ change }) => change === kind).length;
@@ -330,8 +321,9 @@ export const comparePayrollCycles = defineTool({
     const unusual = review.changes.filter((c) => c.kind === "changed" && c.unusual).length;
     const before = previous.people.reduce((sum, { amount }) => sum + amount, 0n);
     const compared = findings.filter(({ code }) =>
-      ["unusual_change", "missing_person", "headcount"].includes(code),
+      ["unusual_change", "missing_person", "headcount", "pay_changed"].includes(code),
     );
+    const stale = findings.filter(({ code }) => code === "pay_changed").length;
     return {
       data: {
         compared: true,
@@ -343,9 +335,10 @@ export const comparePayrollCycles = defineTool({
         pay_went_up: changed.filter(({ percent }) => percent! >= 0).length,
         pay_went_down: changed.filter(({ percent }) => percent! < 0).length,
         unusual_changes: unusual,
+        agreed_pay_changed_after_the_amount_was_set: stale,
         total: review.total === before ? "same" : review.total > before ? "higher" : "lower",
       },
-      summary:
+      summary: `${
         rows.length === 0
           ? `${name} pays the same ${people(now)} the same as last time.`
           : `${name}: ${[
@@ -355,7 +348,8 @@ export const comparePayrollCycles = defineTool({
                 `${of("changed")} with another amount, ${unusual} of them unusual`,
             ]
               .filter(Boolean)
-              .join(", ")}.`,
+              .join(", ")}.`
+      }${stale > 0 ? ` The agreed pay of ${people(stale)} changed after the amount here was set.` : ""}`,
       cards: [
         {
           kind: "comparison",
@@ -377,6 +371,7 @@ type Cycle = {
   payDate: string;
   lines: ReturnType<typeof toLines>;
   previous: Previous;
+  payChanged: ReadonlySet<string>;
 };
 /** The run or cycle that was asked for, or else what is due first: prepared, planned, then past. */
 async function chooseCycle(
@@ -389,6 +384,7 @@ async function chooseCycle(
     payDate: run.payDate,
     lines: toLines(run),
     previous: run.previous,
+    payChanged: changedIn(run),
   });
   const next = async (planId: string): Promise<Cycle | null> => {
     const plan = (await records.schedules()).find(({ id }) => id === planId);

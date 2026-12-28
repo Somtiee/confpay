@@ -287,6 +287,16 @@ export const paidTwice = (people: readonly { id: string; name: string }[]): Find
     ...ISSUES.paid_twice,
   }));
 
+export const payChanged = (people: readonly { workerId: string; name: string }[]): Finding[] =>
+  people.map(({ workerId, name }) => ({
+    code: "pay_changed",
+    level: "look",
+    who: name,
+    href: personHref(workerId),
+    what: "Has had a change of agreed pay since this amount was set",
+    ...ISSUES.pay_changed,
+  }));
+
 /** For the model: what was found and how often, and nothing about who or how much. */
 export function tally(findings: readonly Finding[]) {
   const counts = new Map<string, { code: string; level: string; count: number; advice: string }>();

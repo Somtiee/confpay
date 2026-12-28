@@ -67,7 +67,7 @@ export async function getScheduler() {
 const RULE_COLUMNS =
   "frequency, starts_on, every, every_unit, first_day, second_day, month_rule, month_day, month_week, month_weekday, rolls, cutoff_days";
 const PLAN_COLUMNS =
-  `id, name, status, owner_id, required_approvals, separate_approver, next_pay_date, next_run_at, last_cycle, ${RULE_COLUMNS}, payroll_plan_members(worker_id)` as const;
+  `id, name, status, owner_id, required_approvals, separate_approver, next_pay_date, next_run_at, last_cycle, ${RULE_COLUMNS}, payroll_plan_members(worker_id, set_at)` as const;
 
 /** A stored rule. What does not apply to its kind gets a sensible value for when that changes. */
 const toRule = (row: RuleColumns): Rule => ({
@@ -140,8 +140,9 @@ export async function getPlan(organisationId: string, id: string) {
   const opened = await openPlanAmounts(id);
   return {
     ...toPlan(data),
-    members: data.payroll_plan_members.map(({ worker_id }) => ({
+    members: data.payroll_plan_members.map(({ worker_id, set_at }) => ({
       workerId: worker_id,
+      setAt: set_at,
       base: opened.amounts.get(worker_id)?.base ?? null,
     })),
     unreadable: opened.unreadable,
