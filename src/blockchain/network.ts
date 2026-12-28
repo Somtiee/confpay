@@ -1,12 +1,21 @@
 import { bscTestnet as zamaBscTestnet } from "@zama-fhe/sdk/chains";
+import { defineChain } from "viem";
 import { bscTestnet } from "viem/chains";
 
 /**
  * The only network CONFPAY runs on: BNB Smart Chain testnet, chain ID 97. Zama's contract addresses
  * and relayer URL come from the preset in its SDK, so they are never copied by hand.
  */
-export const chain = bscTestnet;
 export const zamaChain = zamaBscTestnet;
+
+/**
+ * A wallet that does not know the network yet gets this server's address with it. viem's own choice
+ * answers on port 8545, which many office networks block. This one is BNB Chain's too, on 443.
+ */
+export const chain = defineChain({
+  ...bscTestnet,
+  rpcUrls: { default: { http: [zamaChain.network] } },
+});
 
 /**
  * Zama's test token on BNB testnet, an ERC-7984 wrapper around a mock USDC that anyone can mint.
