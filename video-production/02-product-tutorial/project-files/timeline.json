@@ -1,0 +1,3727 @@
+{
+ "film": "CONFPAY_COMPLETE_PRODUCT_TUTORIAL",
+ "fps": 30,
+ "seconds": 972.7,
+ "beats": [
+  {
+   "beat": 0,
+   "start": 0.0,
+   "seconds": 9.567,
+   "chapter": 1,
+   "words": [
+    "Welcome to CONFPAY. This is the complete tutorial, from the first sign-in to an employee opening an encrypted salary."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      0,
+      287
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 1,
+   "start": 9.567,
+   "seconds": 9.0,
+   "chapter": null,
+   "words": [
+    "Everything was filmed in the real app, on BNB testnet, with invented people and test money. Long waits are sped up, and say so."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      287,
+      422
+     ],
+     "source_from": 0.83,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      422,
+      557
+     ],
+     "source_from": 231.58,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 2,
+   "start": 18.567,
+   "seconds": 7.533,
+   "chapter": null,
+   "words": [
+    "First, the problem. A public blockchain shows every amount to everyone. For payroll, that hurts in five ways."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      557,
+      783
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 3,
+   "start": 26.1,
+   "seconds": 10.467,
+   "chapter": null,
+   "words": [
+    "One. A rival company looks up what you pay your engineers, and offers a little more.",
+    "With CONFPAY, the rival can see that a payment was made, but not how much it was."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      783,
+      1097
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 4,
+   "start": 36.567,
+   "seconds": 9.867,
+   "chapter": null,
+   "words": [
+    "Two. Employees find out what their colleagues earn. Some grow jealous, others grow complacent.",
+    "With CONFPAY, each person can open only their own pay."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      1097,
+      1393
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 5,
+   "start": 46.433,
+   "seconds": 9.867,
+   "chapter": null,
+   "words": [
+    "Three. Strangers follow your treasury, and know when money is short.",
+    "With CONFPAY, the balance is stored encrypted, and only the treasury wallet can open it."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      1393,
+      1689
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 6,
+   "start": 56.3,
+   "seconds": 9.667,
+   "chapter": null,
+   "words": [
+    "Four. A contractor sees that someone else got more for the same work, and uses it against you.",
+    "With CONFPAY, each contract is settled on its own terms."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      1689,
+      1979
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 7,
+   "start": 65.967,
+   "seconds": 13.333,
+   "chapter": null,
+   "words": [
+    "Five. Criminals sort a public list by amount, and go for the highest earners.",
+    "With CONFPAY, there is no such list. Addresses and times do stay public, so this is confidentiality, not anonymity."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      1979,
+      2379
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 8,
+   "start": 79.3,
+   "seconds": 14.633,
+   "chapter": null,
+   "words": [
+    "Here is the exact line. Addresses, times and the token are public. Payment amounts and balances are encrypted. The payroll team also keeps its own records in CONFPAY, because someone has to prepare the payroll."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      2379,
+      2818
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 9,
+   "start": 93.933,
+   "seconds": 8.033,
+   "chapter": null,
+   "words": [
+    "There are two sides. Employers prepare, approve and pay. Employees and contractors see their own pay, and nothing else."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c14b",
+     "frames": [
+      2818,
+      2939
+     ],
+     "source_from": 53.47,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      2939,
+      3059
+     ],
+     "source_from": 14.3,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 10,
+   "start": 101.967,
+   "seconds": 3.333,
+   "chapter": 2,
+   "words": [
+    "Chapter two. Signing in with a wallet."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      3059,
+      3159
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 11,
+   "start": 105.3,
+   "seconds": 6.5,
+   "chapter": null,
+   "words": [
+    "Open the website, and choose Connect wallet. You do not need an email address, a password, or any money."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      3159,
+      3256
+     ],
+     "source_from": 0.83,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      3256,
+      3354
+     ],
+     "source_from": 2.33,
+     "speed": 1.36
+    }
+   ]
+  },
+  {
+   "beat": 12,
+   "start": 111.8,
+   "seconds": 10.333,
+   "chapter": null,
+   "words": [
+    "Pick your wallet. Here it is MetaMask, and it asks which account to share. CONFPAY never asks for a recovery phrase or a private key. Nobody honest does."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      3354,
+      3473
+     ],
+     "source_from": 6.28,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      3473,
+      3664
+     ],
+     "source_from": 9.19,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 13,
+   "start": 122.133,
+   "seconds": 10.1,
+   "chapter": null,
+   "words": [
+    "If the wallet is on another network, CONFPAY notices, and offers to switch. We want BNB Smart Chain testnet, where the money is only test money."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      3664,
+      3765
+     ],
+     "source_from": 13.06,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      3765,
+      3866
+     ],
+     "source_from": 18.59,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      3866,
+      3967
+     ],
+     "source_from": 26.71,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 14,
+   "start": 132.233,
+   "seconds": 9.567,
+   "chapter": null,
+   "words": [
+    "Now choose Sign in. The wallet shows a readable message. Signing it proves the wallet is yours. It is not a transaction, and it costs nothing."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      3967,
+      4037
+     ],
+     "source_from": 31.94,
+     "speed": 1.2
+    },
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      4037,
+      4185
+     ],
+     "source_from": 33.94,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c02",
+     "frames": [
+      4185,
+      4254
+     ],
+     "source_from": 47.36,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 15,
+   "start": 141.8,
+   "seconds": 5.467,
+   "chapter": null,
+   "words": [
+    "Two people can share a computer, each with a wallet. Amara signs out from the menu."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c02s",
+     "frames": [
+      4254,
+      4336
+     ],
+     "source_from": 4.52,
+     "speed": 1.1
+    },
+    {
+     "kind": "recording",
+     "source": "c02s",
+     "frames": [
+      4336,
+      4418
+     ],
+     "source_from": 27.2,
+     "speed": 2.42
+    }
+   ]
+  },
+  {
+   "beat": 16,
+   "start": 147.267,
+   "seconds": 10.733,
+   "chapter": null,
+   "words": [
+    "Another account is picked in the wallet, and signs its own message. Now it is Kenji. Switching the wallet alone never switches the person. A new signature does."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c02s",
+     "frames": [
+      4418,
+      4498
+     ],
+     "source_from": 44.99,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c02s",
+     "frames": [
+      4498,
+      4579
+     ],
+     "source_from": 52.17,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c02s",
+     "frames": [
+      4579,
+      4659
+     ],
+     "source_from": 64.08,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c02s",
+     "frames": [
+      4659,
+      4740
+     ],
+     "source_from": 72.38,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 17,
+   "start": 158.0,
+   "seconds": 3.6,
+   "chapter": 3,
+   "words": [
+    "Chapter three. Creating an organisation."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      4740,
+      4848
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 18,
+   "start": 161.6,
+   "seconds": 6.2,
+   "chapter": null,
+   "words": [
+    "A new wallet belongs to nobody yet. Ada creates an organisation called Baobab Studio."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03a",
+     "frames": [
+      4848,
+      4916
+     ],
+     "source_from": 1.83,
+     "speed": 1.32
+    },
+    {
+     "kind": "recording",
+     "source": "c03a",
+     "frames": [
+      4916,
+      5034
+     ],
+     "source_from": 7.83,
+     "speed": 4.5
+    }
+   ]
+  },
+  {
+   "beat": 19,
+   "start": 167.8,
+   "seconds": 5.8,
+   "chapter": null,
+   "words": [
+    "Next come the country, the pay cycle and the time zone, because a payday is a local date."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03a",
+     "frames": [
+      5034,
+      5121
+     ],
+     "source_from": 31.69,
+     "speed": 1.38
+    },
+    {
+     "kind": "recording",
+     "source": "c03a",
+     "frames": [
+      5121,
+      5208
+     ],
+     "source_from": 47.32,
+     "speed": 1.38
+    }
+   ]
+  },
+  {
+   "beat": 20,
+   "start": 173.6,
+   "seconds": 8.033,
+   "chapter": null,
+   "words": [
+    "The payment asset is cUSDCMock. It is a confidential test token published by Zama. It has no value."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03a",
+     "frames": [
+      5208,
+      5449
+     ],
+     "source_from": 53.15,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 21,
+   "start": 181.633,
+   "seconds": 6.4,
+   "chapter": null,
+   "words": [
+    "Ada invites Femi as payroll manager, by wallet address. Only that exact wallet can accept."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03a",
+     "frames": [
+      5449,
+      5545
+     ],
+     "source_from": 62.42,
+     "speed": 3.05
+    },
+    {
+     "kind": "recording",
+     "source": "c03a",
+     "frames": [
+      5545,
+      5641
+     ],
+     "source_from": 73.49,
+     "speed": 1.09
+    }
+   ]
+  },
+  {
+   "beat": 22,
+   "start": 188.033,
+   "seconds": 4.3,
+   "chapter": null,
+   "words": [
+    "Then Femi opens the link, and signs in with the invited wallet."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03e",
+     "frames": [
+      5641,
+      5706
+     ],
+     "source_from": 1.32,
+     "speed": 1.38
+    },
+    {
+     "kind": "recording",
+     "source": "c03e",
+     "frames": [
+      5706,
+      5770
+     ],
+     "source_from": 7.4,
+     "speed": 1.03
+    }
+   ]
+  },
+  {
+   "beat": 23,
+   "start": 192.333,
+   "seconds": 6.567,
+   "chapter": null,
+   "words": [
+    "Now the treasury. This is the wallet that pays, and it is never assumed to be the wallet you sign in with."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03b",
+     "frames": [
+      5770,
+      5836
+     ],
+     "source_from": 0.8,
+     "speed": 1.82
+    },
+    {
+     "kind": "recording",
+     "source": "c03b",
+     "frames": [
+      5836,
+      5902
+     ],
+     "source_from": 32.1,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c03b",
+     "frames": [
+      5902,
+      5967
+     ],
+     "source_from": 44.59,
+     "speed": 1.38
+    }
+   ]
+  },
+  {
+   "beat": 24,
+   "start": 198.9,
+   "seconds": 5.533,
+   "chapter": null,
+   "words": [
+    "It proves itself with its own signature. CONFPAY stores the address, never the key."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03b",
+     "frames": [
+      5967,
+      6050
+     ],
+     "source_from": 54.43,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c03b",
+     "frames": [
+      6050,
+      6133
+     ],
+     "source_from": 66.22,
+     "speed": 1.08
+    }
+   ]
+  },
+  {
+   "beat": 25,
+   "start": 204.433,
+   "seconds": 7.133,
+   "chapter": null,
+   "words": [
+    "The dashboard is ready. Under Organisation settings are the roles: owner, administrator, payroll manager."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03b",
+     "frames": [
+      6133,
+      6204
+     ],
+     "source_from": 80.71,
+     "speed": 1.27
+    },
+    {
+     "kind": "recording",
+     "source": "c03d",
+     "frames": [
+      6204,
+      6276
+     ],
+     "source_from": 5.42,
+     "speed": 1.0
+    },
+    {
+     "kind": "recording",
+     "source": "c03d",
+     "frames": [
+      6276,
+      6347
+     ],
+     "source_from": 10.43,
+     "speed": 1.27
+    }
+   ]
+  },
+  {
+   "beat": 26,
+   "start": 211.567,
+   "seconds": 10.667,
+   "chapter": null,
+   "words": [
+    "Payment control decides how many approvals a payment needs, and whether people may approve what they prepared. Baobab Studio says no: someone else always has to look."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03d",
+     "frames": [
+      6347,
+      6463
+     ],
+     "source_from": 15.51,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c03d",
+     "frames": [
+      6463,
+      6667
+     ],
+     "source_from": 18.35,
+     "speed": 1.02
+    }
+   ]
+  },
+  {
+   "beat": 27,
+   "start": 222.233,
+   "seconds": 6.9,
+   "chapter": null,
+   "words": [
+    "Last, the owner appoints who may authorise payments. Even an owner is not appointed automatically."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c03d",
+     "frames": [
+      6667,
+      6874
+     ],
+     "source_from": 26.23,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 28,
+   "start": 229.133,
+   "seconds": 3.733,
+   "chapter": 4,
+   "words": [
+    "Chapter four. Employees and contractors."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      6874,
+      6986
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 29,
+   "start": 232.867,
+   "seconds": 4.833,
+   "chapter": null,
+   "words": [
+    "On the workforce page, choose Invite someone to pay. Amara is an employee."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04a",
+     "frames": [
+      6986,
+      7051
+     ],
+     "source_from": 0.83,
+     "speed": 1.66
+    },
+    {
+     "kind": "recording",
+     "source": "c04a",
+     "frames": [
+      7051,
+      7131
+     ],
+     "source_from": 5.45,
+     "speed": 3.48
+    }
+   ]
+  },
+  {
+   "beat": 30,
+   "start": 237.7,
+   "seconds": 6.0,
+   "chapter": null,
+   "words": [
+    "Add the role, the department, and the agreed pay. The wallet address decides who can accept."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04a",
+     "frames": [
+      7131,
+      7244
+     ],
+     "source_from": 16.94,
+     "speed": 1.83
+    },
+    {
+     "kind": "recording",
+     "source": "c04a",
+     "frames": [
+      7244,
+      7311
+     ],
+     "source_from": 26.94,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 31,
+   "start": 243.7,
+   "seconds": 4.2,
+   "chapter": null,
+   "words": [
+    "For several people at once, import a list from a CSV file."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04b",
+     "frames": [
+      7311,
+      7437
+     ],
+     "source_from": 2.31,
+     "speed": 1.02
+    }
+   ]
+  },
+  {
+   "beat": 32,
+   "start": 247.9,
+   "seconds": 8.333,
+   "chapter": null,
+   "words": [
+    "CONFPAY checks each row before it saves anything. Here one wallet address is not valid, and one person is in the file twice."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04b",
+     "frames": [
+      7437,
+      7524
+     ],
+     "source_from": 11.95,
+     "speed": 1.03
+    },
+    {
+     "kind": "recording",
+     "source": "c04b",
+     "frames": [
+      7524,
+      7687
+     ],
+     "source_from": 34.29,
+     "speed": 1.01
+    }
+   ]
+  },
+  {
+   "beat": 33,
+   "start": 256.233,
+   "seconds": 4.633,
+   "chapter": null,
+   "words": [
+    "Correct or remove them, and only then are the invitations created."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04b",
+     "frames": [
+      7687,
+      7733
+     ],
+     "source_from": 40.6,
+     "speed": 1.5
+    },
+    {
+     "kind": "recording",
+     "source": "c04b",
+     "frames": [
+      7733,
+      7780
+     ],
+     "source_from": 46.77,
+     "speed": 1.4
+    },
+    {
+     "kind": "recording",
+     "source": "c04b",
+     "frames": [
+      7780,
+      7826
+     ],
+     "source_from": 58.76,
+     "speed": 1.57
+    }
+   ]
+  },
+  {
+   "beat": 34,
+   "start": 260.867,
+   "seconds": 7.033,
+   "chapter": null,
+   "words": [
+    "Now Amara's side. The link opens, but the invitation can only be accepted with the invited wallet."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04c",
+     "frames": [
+      7826,
+      7896
+     ],
+     "source_from": 1.0,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c04c",
+     "frames": [
+      7896,
+      7966
+     ],
+     "source_from": 34.6,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c04c",
+     "frames": [
+      7966,
+      8037
+     ],
+     "source_from": 42.06,
+     "speed": 1.06
+    }
+   ]
+  },
+  {
+   "beat": 35,
+   "start": 267.9,
+   "seconds": 9.967,
+   "chapter": null,
+   "words": [
+    "A few personal details follow. Then Amara sees exactly which wallet will be paid. That is the payment destination, and it was proven with a signature."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04c",
+     "frames": [
+      8037,
+      8154
+     ],
+     "source_from": 56.93,
+     "speed": 1.82
+    },
+    {
+     "kind": "recording",
+     "source": "c04c",
+     "frames": [
+      8154,
+      8336
+     ],
+     "source_from": 80.0,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 36,
+   "start": 277.867,
+   "seconds": 2.3,
+   "chapter": null,
+   "words": [
+    "And the employee portal opens."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04c",
+     "frames": [
+      8336,
+      8405
+     ],
+     "source_from": 133.33,
+     "speed": 1.22
+    }
+   ]
+  },
+  {
+   "beat": 37,
+   "start": 280.167,
+   "seconds": 9.333,
+   "chapter": null,
+   "words": [
+    "Kenji, a contractor, joined the same way. The list shows who can be paid, and each profile keeps the role, the agreed pay and the verified wallet."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04d",
+     "frames": [
+      8405,
+      8545
+     ],
+     "source_from": 0.81,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c04d",
+     "frames": [
+      8545,
+      8685
+     ],
+     "source_from": 8.83,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 38,
+   "start": 289.5,
+   "seconds": 7.133,
+   "chapter": null,
+   "words": [
+    "Pay can be changed at any time. It counts for the next payroll, and never rewrites one that was already approved."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04d",
+     "frames": [
+      8685,
+      8760
+     ],
+     "source_from": 17.76,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c04d",
+     "frames": [
+      8760,
+      8899
+     ],
+     "source_from": 23.7,
+     "speed": 2.5
+    }
+   ]
+  },
+  {
+   "beat": 39,
+   "start": 296.633,
+   "seconds": 5.833,
+   "chapter": null,
+   "words": [
+    "Someone leaves? Suspend the person, or end the employment. The payment history stays."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c04d",
+     "frames": [
+      8899,
+      9074
+     ],
+     "source_from": 57.87,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 40,
+   "start": 302.467,
+   "seconds": 3.867,
+   "chapter": 5,
+   "words": [
+    "Chapter five. The treasury and the test token."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      9074,
+      9190
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 41,
+   "start": 306.333,
+   "seconds": 7.033,
+   "chapter": null,
+   "words": [
+    "Confidential Payments shows the treasury wallet, with two balances. One is public, one is confidential."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      9190,
+      9401
+     ],
+     "source_from": 0.83,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 42,
+   "start": 313.367,
+   "seconds": 6.7,
+   "chapter": null,
+   "words": [
+    "First, free test tokens. One click, one transaction, and public test USDC arrives."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      9401,
+      9463
+     ],
+     "source_from": 4.83,
+     "speed": 1.46
+    },
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      9463,
+      9524
+     ],
+     "source_from": 8.05,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      9524,
+      9602
+     ],
+     "source_from": 15.44,
+     "speed": 1.15
+    }
+   ]
+  },
+  {
+   "beat": 43,
+   "start": 320.067,
+   "seconds": 5.967,
+   "chapter": null,
+   "words": [
+    "Now we shield them. Shielding swaps public tokens for the confidential kind, one for one."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      9602,
+      9781
+     ],
+     "source_from": 19.51,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 44,
+   "start": 326.033,
+   "seconds": 6.8,
+   "chapter": null,
+   "words": [
+    "It takes two confirmations: one allows the token contract to take the amount, one makes the deposit."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      9781,
+      9845
+     ],
+     "source_from": 40.89,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      9845,
+      9909
+     ],
+     "source_from": 51.15,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      9909,
+      9985
+     ],
+     "source_from": 53.53,
+     "speed": 17.37
+    }
+   ]
+  },
+  {
+   "beat": 45,
+   "start": 332.833,
+   "seconds": 12.4,
+   "chapter": null,
+   "words": [
+    "Be aware: the deposit itself is public. This is the record of our own sixteen thousand.",
+    "It has to be, because the tokens leave a public balance. What happens afterwards is encrypted."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      9985,
+      10357
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 46,
+   "start": 345.233,
+   "seconds": 10.7,
+   "chapter": null,
+   "words": [
+    "On the page, the confidential balance is a seal. To open it, the treasury wallet signs a permission, and Zama's network returns the number to this browser only."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      10357,
+      10446
+     ],
+     "source_from": 108.76,
+     "speed": 1.18
+    },
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      10446,
+      10536
+     ],
+     "source_from": 113.44,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      10536,
+      10589
+     ],
+     "source_from": 364.63,
+     "speed": 1.13
+    },
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      10589,
+      10678
+     ],
+     "source_from": 370.2,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 47,
+   "start": 355.933,
+   "seconds": 4.433,
+   "chapter": null,
+   "words": [
+    "If that ever fails, the app says so. It never invents a balance."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c05a",
+     "frames": [
+      10678,
+      10811
+     ],
+     "source_from": 371.4,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 48,
+   "start": 360.367,
+   "seconds": 3.1,
+   "chapter": 6,
+   "words": [
+    "Chapter six. Payroll plans."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      10811,
+      10904
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 49,
+   "start": 363.467,
+   "seconds": 6.5,
+   "chapter": null,
+   "words": [
+    "The pay calendar holds the time zone, and the days nobody works. Here the first of January is off."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c06a",
+     "frames": [
+      10904,
+      11002
+     ],
+     "source_from": 0.82,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c06a",
+     "frames": [
+      11002,
+      11099
+     ],
+     "source_from": 5.78,
+     "speed": 1.71
+    }
+   ]
+  },
+  {
+   "beat": 50,
+   "start": 369.967,
+   "seconds": 8.2,
+   "chapter": null,
+   "words": [
+    "A new schedule can be weekly, every two weeks, twice a month, monthly, or on your own dates. The next paydays appear as you choose."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c06b",
+     "frames": [
+      11099,
+      11144
+     ],
+     "source_from": 4.62,
+     "speed": 4.66
+    },
+    {
+     "kind": "recording",
+     "source": "c06b",
+     "frames": [
+      11144,
+      11188
+     ],
+     "source_from": 12.39,
+     "speed": 1.91
+    },
+    {
+     "kind": "recording",
+     "source": "c06b",
+     "frames": [
+      11188,
+      11244
+     ],
+     "source_from": 15.79,
+     "speed": 1.71
+    },
+    {
+     "kind": "recording",
+     "source": "c06b",
+     "frames": [
+      11244,
+      11289
+     ],
+     "source_from": 20.16,
+     "speed": 1.73
+    },
+    {
+     "kind": "recording",
+     "source": "c06b",
+     "frames": [
+      11289,
+      11345
+     ],
+     "source_from": 23.74,
+     "speed": 1.82
+    }
+   ]
+  },
+  {
+   "beat": 51,
+   "start": 378.167,
+   "seconds": 9.533,
+   "chapter": null,
+   "words": [
+    "When a payday falls on a day off, it moves to the working day before. The cut-off says how early the payroll is prepared, so there is time to check it."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c06c",
+     "frames": [
+      11345,
+      11488
+     ],
+     "source_from": 3.4,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c06c",
+     "frames": [
+      11488,
+      11631
+     ],
+     "source_from": 9.62,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 52,
+   "start": 387.7,
+   "seconds": 2.967,
+   "chapter": null,
+   "words": [
+    "Choose who is in it, and use the agreed pay."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c06c",
+     "frames": [
+      11631,
+      11720
+     ],
+     "source_from": 14.63,
+     "speed": 3.53
+    }
+   ]
+  },
+  {
+   "beat": 53,
+   "start": 390.667,
+   "seconds": 5.967,
+   "chapter": null,
+   "words": [
+    "Then read the promise at the bottom. The schedule prepares. It approves nothing, and pays nobody."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c06c",
+     "frames": [
+      11720,
+      11899
+     ],
+     "source_from": 27.49,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 54,
+   "start": 396.633,
+   "seconds": 3.367,
+   "chapter": null,
+   "words": [
+    "Start it, pause it, and resume it whenever you like."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c06c",
+     "frames": [
+      11899,
+      11933
+     ],
+     "source_from": 37.0,
+     "speed": 1.76
+    },
+    {
+     "kind": "recording",
+     "source": "c06c",
+     "frames": [
+      11933,
+      11966
+     ],
+     "source_from": 48.54,
+     "speed": 1.82
+    },
+    {
+     "kind": "recording",
+     "source": "c06c",
+     "frames": [
+      11966,
+      12000
+     ],
+     "source_from": 56.92,
+     "speed": 1.24
+    }
+   ]
+  },
+  {
+   "beat": 55,
+   "start": 400.0,
+   "seconds": 7.8,
+   "chapter": null,
+   "words": [
+    "Moments later the first payroll was there. The scheduler prepared it, with nobody on the page. Now it waits for a person."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c06c",
+     "frames": [
+      12000,
+      12130
+     ],
+     "source_from": 58.96,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c09a",
+     "frames": [
+      12130,
+      12234
+     ],
+     "source_from": 4.84,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 56,
+   "start": 407.8,
+   "seconds": 11.467,
+   "chapter": null,
+   "words": [
+    "A second schedule pays contractors twice a month. CONFPAY even noticed that these three were already in another run for the same day, and warned us before anyone was paid twice."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c06d",
+     "frames": [
+      12234,
+      12372
+     ],
+     "source_from": 17.22,
+     "speed": 2.21
+    },
+    {
+     "kind": "recording",
+     "source": "c06d",
+     "frames": [
+      12372,
+      12578
+     ],
+     "source_from": 71.42,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 57,
+   "start": 419.267,
+   "seconds": 4.467,
+   "chapter": 7,
+   "words": [
+    "Chapter seven. Payroll Studio and CSV import."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      12578,
+      12712
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 58,
+   "start": 423.733,
+   "seconds": 6.3,
+   "chapter": null,
+   "words": [
+    "Not everything repeats. Here Femi starts a one-time run, a launch bonus, and picks the people."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      12712,
+      12797
+     ],
+     "source_from": 6.54,
+     "speed": 7.17
+    },
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      12797,
+      12901
+     ],
+     "source_from": 27.85,
+     "speed": 10.77
+    }
+   ]
+  },
+  {
+   "beat": 59,
+   "start": 430.033,
+   "seconds": 8.467,
+   "chapter": null,
+   "words": [
+    "The amounts come from a file. CONFPAY reads the columns, and we say what each one holds: the name, the wallet, the bonus, and the reason."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      12901,
+      12998
+     ],
+     "source_from": 74.81,
+     "speed": 4.34
+    },
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      12998,
+      13155
+     ],
+     "source_from": 91.83,
+     "speed": 3.11
+    }
+   ]
+  },
+  {
+   "beat": 60,
+   "start": 438.5,
+   "seconds": 5.333,
+   "chapter": null,
+   "words": [
+    "Three rows need attention, and the messages are plain. Kenji is in the file twice."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      13155,
+      13315
+     ],
+     "source_from": 113.66,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 61,
+   "start": 443.833,
+   "seconds": 6.267,
+   "chapter": null,
+   "words": [
+    "One person is not in this organisation. And one amount is the words two hundred, not a number."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      13315,
+      13409
+     ],
+     "source_from": 116.46,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      13409,
+      13503
+     ],
+     "source_from": 117.66,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 62,
+   "start": 450.1,
+   "seconds": 6.6,
+   "chapter": null,
+   "words": [
+    "While one row has a problem, nothing is used. We load the corrected file, and all three rows are fine."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      13503,
+      13572
+     ],
+     "source_from": 131.41,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      13572,
+      13701
+     ],
+     "source_from": 138.02,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 63,
+   "start": 456.7,
+   "seconds": 7.233,
+   "chapter": null,
+   "words": [
+    "The run shows each amount with its reason, and the total. Review shows it all once more. It is still only a draft."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      13701,
+      13809
+     ],
+     "source_from": 145.47,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c07a",
+     "frames": [
+      13809,
+      13918
+     ],
+     "source_from": 159.81,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 64,
+   "start": 463.933,
+   "seconds": 10.167,
+   "chapter": null,
+   "words": [
+    "A run from a schedule is checked against the one before. New people, changed amounts and missing wallets are marked, and a surprising amount needs a written reason."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c09a",
+     "frames": [
+      13918,
+      14020
+     ],
+     "source_from": 16.21,
+     "speed": 1.18
+    },
+    {
+     "kind": "recording",
+     "source": "c09a",
+     "frames": [
+      14020,
+      14121
+     ],
+     "source_from": 36.88,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c09a",
+     "frames": [
+      14121,
+      14223
+     ],
+     "source_from": 42.31,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 65,
+   "start": 474.1,
+   "seconds": 3.1,
+   "chapter": 8,
+   "words": [
+    "Chapter eight. The AI copilot."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      14223,
+      14316
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 66,
+   "start": 477.2,
+   "seconds": 10.267,
+   "chapter": null,
+   "words": [
+    "The copilot is off until an owner turns it on. First it lists what the AI is sent, and what is never sent: names, wallets, and amounts from your records."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c08a",
+     "frames": [
+      14316,
+      14399
+     ],
+     "source_from": 0.82,
+     "speed": 1.08
+    },
+    {
+     "kind": "recording",
+     "source": "c08a",
+     "frames": [
+      14399,
+      14565
+     ],
+     "source_from": 19.54,
+     "speed": 1.08
+    },
+    {
+     "kind": "recording",
+     "source": "c08a",
+     "frames": [
+      14565,
+      14624
+     ],
+     "source_from": 30.61,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 67,
+   "start": 487.467,
+   "seconds": 9.733,
+   "chapter": null,
+   "words": [
+    "Femi types an everyday request: prepare the upcoming contractor payroll, compare it with the previous cycle, and identify unusual changes."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      14624,
+      14916
+     ],
+     "source_from": 2.44,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 68,
+   "start": 497.2,
+   "seconds": 9.2,
+   "chapter": null,
+   "words": [
+    "The copilot reads the pay dates, compares two cycles, and looks for recent changes. Each step uses only records Femi is allowed to see."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      14916,
+      15054
+     ],
+     "source_from": 13.5,
+     "speed": 3.59
+    },
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      15054,
+      15192
+     ],
+     "source_from": 30.0,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 69,
+   "start": 506.4,
+   "seconds": 11.3,
+   "chapter": null,
+   "words": [
+    "It found one thing worth a look. Lena would get fifty percent more than last time. That is right, because the agreed pay was raised after the last cycle. A person decides."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      15192,
+      15328
+     ],
+     "source_from": 39.65,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      15328,
+      15531
+     ],
+     "source_from": 43.4,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 70,
+   "start": 517.7,
+   "seconds": 8.3,
+   "chapter": null,
+   "words": [
+    "Save as draft creates a run for people to check. So what happens if we ask for more? Now approve it, sign it and pay everyone."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      15531,
+      15642
+     ],
+     "source_from": 49.17,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      15642,
+      15780
+     ],
+     "source_from": 52.07,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 71,
+   "start": 526.0,
+   "seconds": 10.7,
+   "chapter": null,
+   "words": [
+    "It refuses. The copilot has no way to approve, to sign, to move money, to change a role, or to open an encrypted balance. Those tools were never given to it."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      15780,
+      15926
+     ],
+     "source_from": 74.22,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      15926,
+      16101
+     ],
+     "source_from": 74.22,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 72,
+   "start": 536.7,
+   "seconds": 9.1,
+   "chapter": null,
+   "words": [
+    "When the free AI service is busy, the copilot waits, and says so. And if it is unavailable, everything else in CONFPAY still works."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c08b",
+     "frames": [
+      16101,
+      16374
+     ],
+     "source_from": 29.0,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 73,
+   "start": 545.8,
+   "seconds": 3.7,
+   "chapter": 9,
+   "words": [
+    "Chapter nine. Approval and authorisation."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      16374,
+      16485
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 74,
+   "start": 549.5,
+   "seconds": 6.167,
+   "chapter": null,
+   "words": [
+    "Femi sends the monthly payroll for approval. Femi prepared it, so there is no Approve button here."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c09a",
+     "frames": [
+      16485,
+      16577
+     ],
+     "source_from": 46.68,
+     "speed": 2.36
+    },
+    {
+     "kind": "recording",
+     "source": "c09a",
+     "frames": [
+      16577,
+      16670
+     ],
+     "source_from": 55.93,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 75,
+   "start": 555.667,
+   "seconds": 8.7,
+   "chapter": null,
+   "words": [
+    "Ada gets a notification, and opens the run. One bonus does not look right, so Ada rejects it. The run goes back to Femi."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c09b",
+     "frames": [
+      16670,
+      16730
+     ],
+     "source_from": 0.82,
+     "speed": 3.37
+    },
+    {
+     "kind": "recording",
+     "source": "c09b",
+     "frames": [
+      16730,
+      16804
+     ],
+     "source_from": 24.57,
+     "speed": 1.3
+    },
+    {
+     "kind": "recording",
+     "source": "c09b",
+     "frames": [
+      16804,
+      16871
+     ],
+     "source_from": 27.2,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c09b",
+     "frames": [
+      16871,
+      16931
+     ],
+     "source_from": 31.05,
+     "speed": 1.05
+    }
+   ]
+  },
+  {
+   "beat": 76,
+   "start": 564.367,
+   "seconds": 7.833,
+   "chapter": null,
+   "words": [
+    "Femi sees the rejection, corrects the amount, and sends it again. Each step stays in the history, with a name and a time."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c09c",
+     "frames": [
+      16931,
+      17015
+     ],
+     "source_from": 0.85,
+     "speed": 1.21
+    },
+    {
+     "kind": "recording",
+     "source": "c09c",
+     "frames": [
+      17015,
+      17082
+     ],
+     "source_from": 11.53,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c09b",
+     "frames": [
+      17082,
+      17166
+     ],
+     "source_from": 48.01,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 77,
+   "start": 572.2,
+   "seconds": 5.767,
+   "chapter": null,
+   "words": [
+    "This time Ada approves. But approval is not payment. The run now waits for a signature."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c09d",
+     "frames": [
+      17166,
+      17252
+     ],
+     "source_from": 3.83,
+     "speed": 1.78
+    },
+    {
+     "kind": "recording",
+     "source": "c09d",
+     "frames": [
+      17252,
+      17339
+     ],
+     "source_from": 8.92,
+     "speed": 1.1
+    }
+   ]
+  },
+  {
+   "beat": 78,
+   "start": 577.967,
+   "seconds": 9.8,
+   "chapter": null,
+   "words": [
+    "Only an appointed person can authorise, and only with the wallet used to sign in. If the wallet is on another account, CONFPAY asks for the right one."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c09d",
+     "frames": [
+      17339,
+      17633
+     ],
+     "source_from": 13.12,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 79,
+   "start": 587.767,
+   "seconds": 11.3,
+   "chapter": null,
+   "words": [
+    "The wallet shows what is being authorised: the run, the number of people, and a fingerprint of the exact amounts. Change one of them later, and this signature no longer counts."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c09e",
+     "frames": [
+      17633,
+      17715
+     ],
+     "source_from": 0.84,
+     "speed": 1.81
+    },
+    {
+     "kind": "recording",
+     "source": "c09e",
+     "frames": [
+      17715,
+      17890
+     ],
+     "source_from": 6.6,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c09e",
+     "frames": [
+      17890,
+      17972
+     ],
+     "source_from": 17.35,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 80,
+   "start": 599.067,
+   "seconds": 3.433,
+   "chapter": 10,
+   "words": [
+    "Chapter ten. The confidential payment."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      17972,
+      18075
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 81,
+   "start": 602.5,
+   "seconds": 6.7,
+   "chapter": null,
+   "words": [
+    "Now the treasury wallet is connected. The Payment Command Centre shows five people, and nothing sent yet."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      18075,
+      18276
+     ],
+     "source_from": 0.83,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 82,
+   "start": 609.2,
+   "seconds": 8.567,
+   "chapter": null,
+   "words": [
+    "Before the first payment it checks everything again: who you are, the approval, the treasury, each recipient wallet, the balance and the network."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      18276,
+      18533
+     ],
+     "source_from": 6.21,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 83,
+   "start": 617.767,
+   "seconds": 8.233,
+   "chapter": null,
+   "words": [
+    "Read the summary carefully. Five people, fifteen thousand, five separate transactions. A payment cannot be taken back."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      18533,
+      18657
+     ],
+     "source_from": 13.87,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      18657,
+      18780
+     ],
+     "source_from": 19.07,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 84,
+   "start": 626.0,
+   "seconds": 4.433,
+   "chapter": null,
+   "words": [
+    "To check the balance, the treasury opens it once more, with a signature."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      18780,
+      18913
+     ],
+     "source_from": 27.62,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 85,
+   "start": 630.433,
+   "seconds": 8.267,
+   "chapter": null,
+   "words": [
+    "Then the amount for Amara is encrypted inside this browser. Only the encrypted form is handed to the wallet, and to the network."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      18913,
+      19012
+     ],
+     "source_from": 23.72,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      19012,
+      19161
+     ],
+     "source_from": 32.24,
+     "speed": 4.49
+    }
+   ]
+  },
+  {
+   "beat": 86,
+   "start": 638.7,
+   "seconds": 9.133,
+   "chapter": null,
+   "words": [
+    "The wallet shows the transaction: BNB testnet, the token contract, a tiny network fee. No amount, because it cannot read it either."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      19161,
+      19435
+     ],
+     "source_from": 55.72,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 87,
+   "start": 647.833,
+   "seconds": 9.267,
+   "chapter": null,
+   "words": [
+    "The network records it, and CONFPAY compares the chain with the approved payment. Only then does it say Paid. The same happens for each of the five."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      19435,
+      19551
+     ],
+     "source_from": 58.88,
+     "speed": 8.2
+    },
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      19551,
+      19713
+     ],
+     "source_from": 93.55,
+     "speed": 18.88
+    }
+   ]
+  },
+  {
+   "beat": 88,
+   "start": 657.1,
+   "seconds": 6.833,
+   "chapter": null,
+   "words": [
+    "Five of five. Every payment was matched with the blockchain, and each one has its own transaction to look up."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      19713,
+      19781
+     ],
+     "source_from": 224.7,
+     "speed": 2.44
+    },
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      19781,
+      19849
+     ],
+     "source_from": 231.58,
+     "speed": 1.32
+    },
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      19849,
+      19918
+     ],
+     "source_from": 236.19,
+     "speed": 1.74
+    }
+   ]
+  },
+  {
+   "beat": 89,
+   "start": 663.933,
+   "seconds": 17.733,
+   "chapter": null,
+   "words": [
+    "What does the public see? This is the record of the payment to Amara, read from a BNB testnet node.",
+    "The sender, the recipient and the time are readable by anyone.",
+    "The amount is not. In its place is a handle, a pointer to encrypted data that Zama's network guards."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      19918,
+      20450
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 90,
+   "start": 681.667,
+   "seconds": 10.333,
+   "chapter": null,
+   "words": [
+    "Two wallets can open that amount: the treasury that paid, and the person who was paid. Colleagues, rivals and CONFPAY itself cannot read it from the chain."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      20450,
+      20605
+     ],
+     "source_from": 249.87,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c10a",
+     "frames": [
+      20605,
+      20760
+     ],
+     "source_from": 259.7,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 91,
+   "start": 692.0,
+   "seconds": 3.467,
+   "chapter": 11,
+   "words": [
+    "Chapter eleven. When something goes wrong."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      20760,
+      20864
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 92,
+   "start": 695.467,
+   "seconds": 5.7,
+   "chapter": null,
+   "words": [
+    "Things go wrong in real life, so we made them go wrong on purpose. First, too little money."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c11b",
+     "frames": [
+      20864,
+      21035
+     ],
+     "source_from": 0.84,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 93,
+   "start": 701.167,
+   "seconds": 5.6,
+   "chapter": null,
+   "words": [
+    "The treasury is short by two thousand, nine hundred and twenty-five, and the page says so."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c11b",
+     "frames": [
+      21035,
+      21203
+     ],
+     "source_from": 13.03,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 94,
+   "start": 706.767,
+   "seconds": 8.067,
+   "chapter": null,
+   "words": [
+    "If you press on anyway, CONFPAY refuses before the wallet even opens. Nothing was sent. So we shield more tokens."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c11b",
+     "frames": [
+      21203,
+      21324
+     ],
+     "source_from": 20.53,
+     "speed": 4.14
+    },
+    {
+     "kind": "recording",
+     "source": "c11b",
+     "frames": [
+      21324,
+      21445
+     ],
+     "source_from": 42.22,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 95,
+   "start": 714.833,
+   "seconds": 5.9,
+   "chapter": null,
+   "words": [
+    "Second, a refusal in the wallet. Kenji is paid. Then, for Lena, we press Cancel."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c11c",
+     "frames": [
+      21445,
+      21533
+     ],
+     "source_from": 51.25,
+     "speed": 4.91
+    },
+    {
+     "kind": "recording",
+     "source": "c11c",
+     "frames": [
+      21533,
+      21622
+     ],
+     "source_from": 67.46,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 96,
+   "start": 720.733,
+   "seconds": 7.333,
+   "chapter": null,
+   "words": [
+    "The run stops. One of three is paid, one was declined, one is waiting. Nobody who was paid is asked again."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c11c",
+     "frames": [
+      21622,
+      21842
+     ],
+     "source_from": 74.47,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 97,
+   "start": 728.067,
+   "seconds": 5.533,
+   "chapter": null,
+   "words": [
+    "Third, the wrong network. The Pay button disappears, and a Switch button takes its place."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c11c",
+     "frames": [
+      21842,
+      21946
+     ],
+     "source_from": 102.85,
+     "speed": 1.15
+    },
+    {
+     "kind": "recording",
+     "source": "c11c",
+     "frames": [
+      21946,
+      22008
+     ],
+     "source_from": 116.19,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 98,
+   "start": 733.6,
+   "seconds": 7.867,
+   "chapter": null,
+   "words": [
+    "Now a safe retry. The list holds only the two who are still unpaid. Two confirmations later, the run is complete."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c11c",
+     "frames": [
+      22008,
+      22089
+     ],
+     "source_from": 119.97,
+     "speed": 1.11
+    },
+    {
+     "kind": "recording",
+     "source": "c11c",
+     "frames": [
+      22089,
+      22162
+     ],
+     "source_from": 143.71,
+     "speed": 12.53
+    },
+    {
+     "kind": "recording",
+     "source": "c11c",
+     "frames": [
+      22162,
+      22244
+     ],
+     "source_from": 191.61,
+     "speed": 1.1
+    }
+   ]
+  },
+  {
+   "beat": 99,
+   "start": 741.467,
+   "seconds": 7.233,
+   "chapter": null,
+   "words": [
+    "And if a transaction is slow, you can close the page. CONFPAY keeps watching it, and will not send it a second time."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c11c",
+     "frames": [
+      22244,
+      22461
+     ],
+     "source_from": 147.71,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 100,
+   "start": 748.7,
+   "seconds": 7.233,
+   "chapter": null,
+   "words": [
+    "A run that should not go ahead can be cancelled before it is paid. It asks for a reason, and stays on record."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c11a",
+     "frames": [
+      22461,
+      22589
+     ],
+     "source_from": 3.63,
+     "speed": 1.64
+    },
+    {
+     "kind": "recording",
+     "source": "c11a",
+     "frames": [
+      22589,
+      22678
+     ],
+     "source_from": 11.86,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 101,
+   "start": 755.933,
+   "seconds": 3.233,
+   "chapter": 12,
+   "words": [
+    "Chapter twelve. The employee portal."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      22678,
+      22775
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 102,
+   "start": 759.167,
+   "seconds": 5.1,
+   "chapter": null,
+   "words": [
+    "Amara signs in with the wallet that was invited. No email, no password."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      22775,
+      22843
+     ],
+     "source_from": 4.9,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      22843,
+      22928
+     ],
+     "source_from": 13.7,
+     "speed": 1.06
+    }
+   ]
+  },
+  {
+   "beat": 103,
+   "start": 764.267,
+   "seconds": 5.8,
+   "chapter": null,
+   "words": [
+    "The next payday is at the top. The balance is sealed until Amara asks for it, and signs."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      22928,
+      22986
+     ],
+     "source_from": 16.44,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      22986,
+      23044
+     ],
+     "source_from": 19.35,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      23044,
+      23102
+     ],
+     "source_from": 21.84,
+     "speed": 2.77
+    }
+   ]
+  },
+  {
+   "beat": 104,
+   "start": 770.067,
+   "seconds": 7.033,
+   "chapter": null,
+   "words": [
+    "Four thousand, two hundred and fifty. It was decrypted for this wallet, on this screen, straight from the blockchain."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      23102,
+      23313
+     ],
+     "source_from": 26.8,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 105,
+   "start": 777.1,
+   "seconds": 5.633,
+   "chapter": null,
+   "words": [
+    "The portal also explains who sees this pay. The payroll team does. Colleagues do not."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      23313,
+      23482
+     ],
+     "source_from": 33.89,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 106,
+   "start": 782.733,
+   "seconds": 9.133,
+   "chapter": null,
+   "words": [
+    "Payments lists everything received. Inside one payment, two figures are kept apart: what the blockchain says, and what the employer wrote down."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      23482,
+      23556
+     ],
+     "source_from": 45.55,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      23556,
+      23629
+     ],
+     "source_from": 50.12,
+     "speed": 3.92
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      23629,
+      23756
+     ],
+     "source_from": 59.65,
+     "speed": 1.57
+    }
+   ]
+  },
+  {
+   "beat": 107,
+   "start": 791.867,
+   "seconds": 7.033,
+   "chapter": null,
+   "words": [
+    "Below is the receipt, which can be downloaded with or without the amount, and a plain list of what others can see."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      23756,
+      23861
+     ],
+     "source_from": 66.52,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      23861,
+      23967
+     ],
+     "source_from": 70.76,
+     "speed": 1.13
+    }
+   ]
+  },
+  {
+   "beat": 108,
+   "start": 798.9,
+   "seconds": 6.133,
+   "chapter": null,
+   "words": [
+    "There is a payslip for each payment, a calendar of upcoming paydays, and the wallet that gets paid."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      23967,
+      24028
+     ],
+     "source_from": 83.71,
+     "speed": 1.48
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      24028,
+      24090
+     ],
+     "source_from": 92.99,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      24090,
+      24151
+     ],
+     "source_from": 99.37,
+     "speed": 1.33
+    }
+   ]
+  },
+  {
+   "beat": 109,
+   "start": 805.033,
+   "seconds": 4.767,
+   "chapter": null,
+   "words": [
+    "Notifications tell Amara what changed, and the profile can be edited here."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      24151,
+      24223
+     ],
+     "source_from": 114.13,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      24223,
+      24294
+     ],
+     "source_from": 119.61,
+     "speed": 1.44
+    }
+   ]
+  },
+  {
+   "beat": 110,
+   "start": 809.8,
+   "seconds": 10.833,
+   "chapter": null,
+   "words": [
+    "Now the important test. Signed in as Amara, we open the exact address of Kenji's payment. Page not found. The app does not even admit that it exists."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12b",
+     "frames": [
+      24294,
+      24416
+     ],
+     "source_from": 7.57,
+     "speed": 1.19
+    },
+    {
+     "kind": "recording",
+     "source": "c12b",
+     "frames": [
+      24416,
+      24619
+     ],
+     "source_from": 12.82,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 111,
+   "start": 820.633,
+   "seconds": 7.767,
+   "chapter": null,
+   "words": [
+    "And the employer area? Amara is sent straight back to the employee portal. The server decides this, not a hidden button."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c12b",
+     "frames": [
+      24619,
+      24852
+     ],
+     "source_from": 15.04,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 112,
+   "start": 828.4,
+   "seconds": 3.933,
+   "chapter": 13,
+   "words": [
+    "Chapter thirteen. Notifications and Gmail."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      24852,
+      24970
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 113,
+   "start": 832.333,
+   "seconds": 8.0,
+   "chapter": null,
+   "words": [
+    "Notifications inside CONFPAY work for everyone, with nothing to set up. They leave out amounts, because screens get seen."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c09b",
+     "frames": [
+      24970,
+      25090
+     ],
+     "source_from": 5.95,
+     "speed": 1.25
+    },
+    {
+     "kind": "recording",
+     "source": "c12a",
+     "frames": [
+      25090,
+      25210
+     ],
+     "source_from": 114.33,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 114,
+   "start": 840.333,
+   "seconds": 7.767,
+   "chapter": null,
+   "words": [
+    "Email is optional. An organisation may connect a Gmail account, to send invitations and payday reminders."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c13a",
+     "frames": [
+      25210,
+      25443
+     ],
+     "source_from": 5.17,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 115,
+   "start": 848.1,
+   "seconds": 7.1,
+   "chapter": null,
+   "words": [
+    "Baobab Studio has not connected one, and that is what you see: not connected, and nothing is sent by email."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c13a",
+     "frames": [
+      25443,
+      25656
+     ],
+     "source_from": 5.57,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 116,
+   "start": 855.2,
+   "seconds": 12.2,
+   "chapter": null,
+   "words": [
+    "If it is connected, CONFPAY asks Google only for permission to send. It cannot read an inbox. Emails never contain an amount, and nobody signs in, approves or pays by email."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c13a",
+     "frames": [
+      25656,
+      25839
+     ],
+     "source_from": 8.92,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c13a",
+     "frames": [
+      25839,
+      26022
+     ],
+     "source_from": 11.55,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 117,
+   "start": 867.4,
+   "seconds": 6.933,
+   "chapter": null,
+   "words": [
+    "Google has not yet reviewed the app for public use, so for now only invited test accounts can connect."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c13a",
+     "frames": [
+      26022,
+      26230
+     ],
+     "source_from": 6.17,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 118,
+   "start": 874.333,
+   "seconds": 4.1,
+   "chapter": 14,
+   "words": [
+    "Chapter fourteen. Reports, audit and settings."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      26230,
+      26353
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 119,
+   "start": 878.433,
+   "seconds": 7.267,
+   "chapter": null,
+   "words": [
+    "Transactions shows each payment, and where it stands. Open one to follow it from preparation to confirmation."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c14a",
+     "frames": [
+      26353,
+      26462
+     ],
+     "source_from": 5.18,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c14a",
+     "frames": [
+      26462,
+      26571
+     ],
+     "source_from": 10.71,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 120,
+   "start": 885.7,
+   "seconds": 9.6,
+   "chapter": null,
+   "words": [
+    "Reports add up what payroll has cost, by month, by department, for employees and for contractors. Only payments confirmed on the chain are counted."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c14a",
+     "frames": [
+      26571,
+      26715
+     ],
+     "source_from": 17.19,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c14a",
+     "frames": [
+      26715,
+      26859
+     ],
+     "source_from": 20.53,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 121,
+   "start": 895.3,
+   "seconds": 8.867,
+   "chapter": null,
+   "words": [
+    "Activity is the audit trail. Who prepared, who approved, who paid, and when. Entries cannot be edited or deleted in CONFPAY."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c14b",
+     "frames": [
+      26859,
+      27125
+     ],
+     "source_from": 15.88,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 122,
+   "start": 904.167,
+   "seconds": 7.067,
+   "chapter": null,
+   "words": [
+    "Roles are enforced. Femi can read the payment rules, but not change them, and does not see the activity log."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c14r",
+     "frames": [
+      27125,
+      27243
+     ],
+     "source_from": 0.83,
+     "speed": 1
+    },
+    {
+     "kind": "recording",
+     "source": "c14r",
+     "frames": [
+      27243,
+      27337
+     ],
+     "source_from": 7.47,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 123,
+   "start": 911.233,
+   "seconds": 5.0,
+   "chapter": null,
+   "words": [
+    "Your account holds your profile, your sign-in wallets, and your notification choices."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c14b",
+     "frames": [
+      27337,
+      27487
+     ],
+     "source_from": 25.62,
+     "speed": 1
+    }
+   ]
+  },
+  {
+   "beat": 124,
+   "start": 916.233,
+   "seconds": 3.0,
+   "chapter": null,
+   "words": [
+    "And the whole app has a light and a dark theme."
+   ],
+   "shots": [
+    {
+     "kind": "recording",
+     "source": "c14b",
+     "frames": [
+      27487,
+      27577
+     ],
+     "source_from": 54.97,
+     "speed": 2.91
+    }
+   ]
+  },
+  {
+   "beat": 125,
+   "start": 919.233,
+   "seconds": 3.1,
+   "chapter": 15,
+   "words": [
+    "Chapter fifteen. Recap."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      27577,
+      27670
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 126,
+   "start": 922.333,
+   "seconds": 12.3,
+   "chapter": null,
+   "words": [
+    "That is the whole journey. Sign in with a wallet. Invite your people. Shield test tokens. Prepare, approve, authorise, and pay. And each person opens only their own salary."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      27670,
+      28039
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 127,
+   "start": 934.633,
+   "seconds": 12.367,
+   "chapter": null,
+   "words": [
+    "Go back to the five situations. The rival, the colleague, the stranger, the contractor and the criminal all look at the same public chain.",
+    "They see that a payment happened. They do not see what it was worth."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      28039,
+      28410
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 128,
+   "start": 947.0,
+   "seconds": 14.533,
+   "chapter": null,
+   "words": [
+    "Know the limits too. CONFPAY runs on a test network. It has been tested by its makers, but no independent audit has been done. Addresses, times, and money moving in or out of the public token stay visible."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      28410,
+      28846
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  },
+  {
+   "beat": 129,
+   "start": 961.533,
+   "seconds": 11.167,
+   "chapter": null,
+   "words": [
+    "CONFPAY. Confidential payroll. Intelligent payouts.",
+    "Try it at confpay dot vercel dot app."
+   ],
+   "shots": [
+    {
+     "kind": "drawing",
+     "source": "cards.html",
+     "frames": [
+      28846,
+      29181
+     ],
+     "source_from": null,
+     "speed": null
+    }
+   ]
+  }
+ ]
+}
