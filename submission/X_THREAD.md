@@ -1,106 +1,159 @@
-# X thread, ready to publish
+# X thread for the demo video, ready to publish
 
-Nine posts, each under 280 characters. Publish them as one thread, in this order. HackQuest needs the link to the **first** post.
+11 tweets, each within X's 280 characters. Publish them as one thread, in this order. HackQuest needs the link to the **first** tweet.
 
-Before you publish:
+The film is 2 minutes 51 seconds. X lets a standard account upload videos of up to about 2 minutes 20 seconds; longer ones need X Premium. If yours cannot upload this one, put it on YouTube and paste the link into tweet 1, or attach the 42-second trailer.
 
-1. Attach the demo video, `video-production/01-hackathon-demo/CONFPAY_HACKATHON_DEMO.mp4`, to post 1. If your account
-   cannot upload a video of almost three minutes, attach the 42-second trailer from `video-production/03-launch-trailer` instead.
-2. Check that your account is public.
+The thread for the tutorial is in [X_THREAD_TUTORIAL.md](./X_THREAD_TUTORIAL.md).
 
----
+## Tweet 1
 
-**1**
+Attach the video: `video-production/01-hackathon-demo/CONFPAY_HACKATHON_DEMO.mp4`
 
-Pay your team on a public blockchain and everyone can read what they earn.
+```text
+INTRODUCING CONFPAY 📢📢📢
 
-We built CONFPAY: confidential payroll on BNB Chain, powered by @zama FHE.
+Confidential Payroll & Intelligent Payouts, built on @BNBCHAIN and powered by @zama FHE.
 
-Salaries are encrypted before they leave the browser. Live on testnet.
+Pay your whole team onchain WITHOUT publishing what anyone earns.
 
-#ZamaDeveloperProgram @BNBCHAIN
+Watch the full demo 🎥 then see 6 real problems it solves 🧵👇
 
----
+#ZamaDeveloperProgram
+```
 
-**2**
+## Tweet 2
 
-Why it matters:
+Attach: [`demo-tweet-02-two-sides.png`](./x-graphics/demo-tweet-02-two-sides.png)
 
-→ A rival sees what you pay your best engineer, and offers a little more
-→ Colleagues compare salaries. One feels cheated, one stops trying
-→ Anyone can watch your treasury run low
+```text
+WHAT IS CONFPAY???
 
-That is payroll on a public chain today.
+One payroll, two private sides:
 
----
+✅ Employers invite, schedule, approve and pay in one workspace
+✅ Employees and contractors open their OWN pay in another
 
-**3**
+Your wallet is your login. Amounts are encrypted with @zama FHE on @BNBCHAIN testnet.
+```
 
-With CONFPAY the amount is encrypted with fully homomorphic encryption.
+## Tweet 3
 
-The token contract adds and subtracts balances it can never read.
+Attach: [`demo-tweet-03-rivals.png`](./x-graphics/demo-tweet-03-rivals.png)
 
-The payer can open the amount. The person paid can open it. Everyone else sees a sealed code.
+```text
+1️⃣ RIVALS POACH YOUR BEST PEOPLE
 
----
+Problem: salaries paid on a public chain can be read by anyone. A rival checks what your best engineer earns, then offers a little more 👀
 
-**4**
+✅ With CONFPAY, they can see that a payment happened. How much??? Encrypted 🔐
+```
 
-For employers:
+## Tweet 4
 
-✅ Invite people by wallet address
-✅ Weekly to monthly schedules that prepare themselves
-✅ One person prepares, another approves
-✅ A signature over the exact list, then one confidential payment per person
+Attach: [`demo-tweet-04-colleagues.png`](./x-graphics/demo-tweet-04-colleagues.png)
 
----
+```text
+2️⃣ COLLEAGUES COMPARE SALARIES
 
-**5**
+Problem: one person finds out a teammate earns more and jealousy enters. Another sees they earn the most and stops trying.
 
-The AI Payout Copilot compares this payroll with the last one, flags what changed and drafts the run.
+✅ With CONFPAY, each employee opens only their OWN pay. Try a colleague's payment page??? "Page not found" 🔐
+```
 
-We asked it to approve, sign and pay everyone. It refused.
+## Tweet 5
 
-It has no tool that can. AI prepares, people decide.
+Attach: [`demo-tweet-05-treasury.png`](./x-graphics/demo-tweet-05-treasury.png)
 
----
+```text
+3️⃣ STRANGERS WATCH YOUR TREASURY
 
-**6**
+Problem: a public balance tells the whole world when your money is running low. Rivals and staff can panic before you say a word.
 
-For employees:
+✅ With CONFPAY, your confidential balance is sealed. Only the treasury wallet can open it 🔐
+```
 
-Sign in with a wallet. No email, no password.
+## Tweet 6
 
-See your next payday, open your own balance with a signature, download your payslip.
+No picture
 
-Try to open a colleague's payment? Page not found.
+```text
+4️⃣ CONTRACTORS COMPARE RATES
 
----
+Problem: you pay two contractors differently, for good reasons. One looks up the other's payment and your next negotiation starts with a screenshot 🤦‍♂️
 
-**7**
+✅ With CONFPAY, each contractor opens only their own amount. Every deal stands alone.
+```
 
-What stays public, because we would rather say it ourselves:
+## Tweet 7
 
-• who paid whom, and when
-• amounts moved into or out of the confidential token
+No picture
 
-CONFPAY gives you confidentiality, not anonymity.
+```text
+5️⃣ HIGH EARNERS BECOME TARGETS
 
----
+Problem: scammers can sort a public payment list by amount and go straight for the people who earn the most.
 
-**8**
+✅ With CONFPAY, there are no readable amounts to sort. Wallet addresses stay public, but the payment never says who earns more.
+```
 
-It is a testnet build with test money. It has not been independently audited, and it says so.
+## Tweet 8
 
-Our own security review, what we fixed and what is still open are all in the repo.
+Attach: [`demo-tweet-08-copilot.png`](./x-graphics/demo-tweet-08-copilot.png)
 
----
+```text
+6️⃣ ONE WRONG CLICK ON PAYDAY
 
-**9**
+Problem: a wrong amount goes out because nobody noticed.
 
-Try it: https://confpay.vercel.app
-Code: https://github.com/Somtiee/confpay
+✅ AI Copilot compares with the last payroll and flags what changed
+✅ A person approves, an appointed wallet signs
 
-Built for the BNB Chain Privacy Hackathon, Zama track.
+We even told the AI to approve and pay everyone. It REFUSED 😂
+```
 
-Confidential payroll. Intelligent payouts.
+## Tweet 9
+
+Attach: [`demo-tweet-09-how-it-works.png`](./x-graphics/demo-tweet-09-how-it-works.png)
+
+```text
+SO HOW DOES IT WORK???
+
+✅ Your browser encrypts each amount before the wallet signs
+✅ The token contract on @BNBCHAIN updates balances it can never read, thanks to @zama FHE
+✅ Only the payer and the person paid can open the amount onchain
+
+Everyone else sees a sealed code 🔐
+```
+
+## Tweet 10
+
+No picture
+
+```text
+WHAT STAYS PUBLIC??? Let's be honest 👇
+
+👀 Who paid whom, and when
+👀 Deposits into and withdrawals from the confidential token
+
+CONFPAY gives you confidentiality, NOT anonymity.
+
+It is a testnet build with test money, and it has not been independently audited yet.
+```
+
+## Tweet 11
+
+No picture
+
+```text
+TRY CONFPAY 😉
+
+🌐 https://confpay.vercel.app
+💻 https://github.com/Somtiee/confpay
+
+Built on @BNBCHAIN with @zama FHE, for the BNB Chain Privacy Hackathon.
+
+Confidential Payroll. Intelligent Payouts.
+
+Which of the 6 problems have you seen at work??? Tell us 👇
+```
